@@ -90,10 +90,36 @@
   .toc-head h2{ font-size:22px; }
   .toc-head span{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-faint); }
   .toc-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
-  .toc-card{ background:var(--paper); padding:22px; transition:background .15s ease; }
-  .toc-card:hover{ background:var(--paper-dark); }
+  .toc-card{
+    background:var(--paper);
+    padding:22px;
+    border:1px solid transparent;
+    transition:background .15s ease,
+      transform .28s cubic-bezier(.34,1.56,.64,1),
+      box-shadow .28s cubic-bezier(.34,1.56,.64,1),
+      border-color .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .toc-card:hover, .toc-card:focus-within{
+    background:var(--paper-dark);
+    transform:translateY(-6px);
+    box-shadow:0 8px 20px rgba(181,68,46,.18);
+    border-color:var(--rust);
+  }
   .toc-card-link{ display:block; text-decoration:none; color:var(--ink); }
-  .toc-num{ font-family:'JetBrains Mono',monospace; color:var(--rust); font-size:13px; }
+  .toc-num{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--rust);
+    font-size:13px;
+    display:inline-block;
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1),
+      text-shadow .28s cubic-bezier(.34,1.56,.64,1),
+      letter-spacing .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .toc-card:hover .toc-num, .toc-card:focus-within .toc-num{
+    transform:scale(1.08);
+    letter-spacing:.03em;
+    text-shadow:0 1px 8px rgba(181,68,46,.35);
+  }
   .toc-card h3{ font-size:20px; margin-top:8px; }
   .toc-card p{ margin:8px 0 0; font-size:14px; color:var(--ink-soft); }
   .toc-learn-more{
@@ -240,6 +266,16 @@
   }
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+    .toc-card:hover, .toc-card:focus-within{
+      transform:none;
+      box-shadow:none;
+      border-color:transparent;
+    }
+    .toc-card:hover .toc-num, .toc-card:focus-within .toc-num{
+      transform:none;
+      text-shadow:none;
+      letter-spacing:normal;
+    }
   }
 
   /* bar/svg element helpers */
