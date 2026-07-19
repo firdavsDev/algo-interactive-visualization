@@ -30,43 +30,46 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of two pointers stepping inward to find a pair that sums to a target"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture a long shelf of books arranged by page count, thinnest on the left, thickest on the right, and you need to find two books whose page counts add up to exactly 500 for a joint report. Checking every possible pair means picking up book one and comparing it against every other book, then book two against every other book, and so on — a lot of wasted comparisons. Instead, put one hand on the thinnest book at the far left and your other hand on the thickest book at the far right, and add their page counts together.</p>
-      <p>If that sum comes in too small, there's only one hand worth moving: the left one. Sliding it one book to the right trades a thin book for a slightly thicker one, which is the only move that can raise the sum — sliding the right hand inward would trade a thick book for a thinner one and push the sum down even further, exactly the wrong direction. If the sum comes in too big, it's the mirror move: pull the right hand one book inward toward a thinner book, and leave the left hand alone. Either way, exactly one hand moves per check, always toward the middle, never back outward.</p>
-      <p>That's two pointers: a left index and a right index that start at opposite ends of a sorted array and step toward each other, guided entirely by whether the current pair's sum is too small or too big. Because the shelf is sorted, every step is informed — a too-small sum can only be fixed by moving left up, a too-big sum only by moving right down, so no comparison is ever repeated and no pair is checked twice. The two hands can pass each other after at most n steps total, which is why this beats checking every pair by a wide margin.</p>
+      <p>Watch the bars below: one pointer starts at each end and steps inward — too small, move left up; too big, move right down — until they meet or find a pair that sums to the target.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Sahifalar soni bo'yicha tartiblangan uzun kitob javonini tasavvur qiling — chapda eng yupqasi, o'ngda eng qalini, va sizga birgalikdagi hisobot uchun sahifalari yig'indisi aynan 500 ga teng bo'lgan ikkita kitobni topish kerak. Har bir mumkin bo'lgan juftlikni tekshirish — birinchi kitobni qolgan hamma kitob bilan solishtirish, keyin ikkinchisini qolganlari bilan, va hokazo — juda ko'p behuda solishtirish demakdir. Buning o'rniga, bir qo'lingizni eng chapdagi eng yupqa kitobga, ikkinchi qo'lingizni eng o'ngdagi eng qalin kitobga qo'ying va ularning sahifalari yig'indisini hisoblang.</p>
-      <p>Agar bu yig'indi juda kichik chiqsa, faqat bitta qo'lni siljitish ma'noli: chap qo'l. Uni bir kitob o'ngga surish yupqa kitobni biroz qalinroqqa almashtiradi — bu yig'indini oshirishning yagona yo'li. O'ng qo'lni ichkariga surish esa qalin kitobni yupqaroqqa almashtirib, yig'indini yanada pasaytirar edi — bu butunlay noto'g'ri yo'nalish. Agar yig'indi juda katta chiqsa, aksincha harakat qilinadi: o'ng qo'lni bir kitob ichkariga, yupqaroq tomonga torting, chap qo'lni esa tinch qoldiring. Har ikki holatda ham har bir tekshiruvda aynan bitta qo'l harakat qiladi — har doim o'rtaga tomon, hech qachon orqaga emas.</p>
-      <p>Aynan shu — two pointers: saralangan array'ning qarama-qarshi uchlaridan boshlanadigan va bir-biriga tomon qadam-baqadam yaqinlashadigan left pointer va right pointer. Har bir qadam joriy juftlik yig'indisi juda kichik yoki juda kattaligiga qarab boshqariladi. Javon saralangan bo'lgani uchun har bir qadam asosli: juda kichik yig'indi faqat left pointer'ni oldinga surish bilan, juda katta yig'indi esa faqat right pointer'ni orqaga tortish bilan tuzatiladi — shuning uchun hech qanday solishtirish takrorlanmaydi va hech qanday juftlik ikki marta tekshirilmaydi. Ikki qo'l ko'pi bilan n qadamdan so'ng bir-birini kesib o'tishi mumkin, va aynan shuning uchun bu usul har bir juftlikni tekshirishdan ancha ustun turadi.</p>
+      <p>Quyidagi ustunlarga qarang: bitta pointer har uchdan boshlanadi va ichkariga qadam tashlaydi — yig'indi kichik bo'lsa, left'ni oldinga suring; katta bo'lsa, right'ni orqaga torting — toki ular uchrashguncha yoki yig'indisi target'ga teng juftlik topilguncha.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="Two pointers step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Set two pointers: <code>left = 0</code> and <code>right = len(arr) - 1</code>, pointing at the two ends of the sorted array.</li>
-        <li>While <code>left &lt; right</code>, there are still two distinct elements to check, so compute the current pair sum: <code>arr[left] + arr[right]</code>.</li>
-        <li>If the sum equals <code>target</code>, you've found the pair — return the two indices right away.</li>
-        <li>If the sum is smaller than <code>target</code>, the only move that can raise it is dropping the smallest value still in play — move <code>left += 1</code>. Moving <code>right</code> down would replace a large value with a smaller one and push the sum even further from target.</li>
-        <li>If the sum is bigger than <code>target</code>, the mirror move applies: drop the largest value still in play by moving <code>right -= 1</code>, and leave <code>left</code> alone.</li>
-        <li>Go back to step 2 with the narrowed <code>[left, right]</code> range — exactly one pointer has moved one step closer to the other.</li>
-        <li>Stop when <code>left</code> meets or crosses <code>right</code>: every possible pair has been considered exactly once, and none summed to <code>target</code>, so no answer exists.</li>
+        <li data-step="1">Set two pointers: <code>left = 0</code> and <code>right = len(arr) - 1</code>, pointing at the two ends of the sorted array.</li>
+        <li data-step="2">While <code>left &lt; right</code>, there are still two distinct elements to check, so compute the current pair sum: <code>arr[left] + arr[right]</code>.</li>
+        <li data-step="3">If the sum equals <code>target</code>, you've found the pair — return the two indices right away.</li>
+        <li data-step="4">If the sum is smaller than <code>target</code>, the only move that can raise it is dropping the smallest value still in play — move <code>left += 1</code>. Moving <code>right</code> down would replace a large value with a smaller one and push the sum even further from target.</li>
+        <li data-step="5">If the sum is bigger than <code>target</code>, the mirror move applies: drop the largest value still in play by moving <code>right -= 1</code>, and leave <code>left</code> alone.</li>
+        <li data-step="6">Go back to step 2 with the narrowed <code>[left, right]</code> range — exactly one pointer has moved one step closer to the other.</li>
+        <li data-step="7">Stop when <code>left</code> meets or crosses <code>right</code>: every possible pair has been considered exactly once, and none summed to <code>target</code>, so no answer exists.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Ikkita pointer o'rnating: <code>left = 0</code> va <code>right = len(arr) - 1</code> — bular saralangan array'ning ikki uchini ko'rsatadi.</li>
-        <li><code>left &lt; right</code> bo'lar ekan, hali tekshirish uchun ikkita alohida element bor, shuning uchun joriy juftlik yig'indisini hisoblang: <code>arr[left] + arr[right]</code>.</li>
-        <li>Agar yig'indi <code>target</code>ga teng bo'lsa — juftlik topildi, darhol ikkala indeksni qaytaring.</li>
-        <li>Agar yig'indi <code>target</code>dan kichik bo'lsa, uni oshirishning yagona yo'li — hozircha ishtirokdagi eng kichik qiymatni tashlab yuborish: <code>left += 1</code> qiling. <code>right</code>ni orqaga surish esa katta qiymatni kichikroqqa almashtirib, yig'indini target'dan yanada uzoqlashtirar edi.</li>
-        <li>Agar yig'indi <code>target</code>dan katta bo'lsa, aksincha harakat qiling: hozircha ishtirokdagi eng katta qiymatni tashlab yuborish uchun <code>right -= 1</code> qiling, <code>left</code>ni esa tinch qoldiring.</li>
-        <li>Yangi, toraygan <code>[left, right]</code> maydoni bilan 2-qadamga qayting — aynan bitta pointer ikkinchisiga bir qadam yaqinlashdi.</li>
-        <li><code>left</code> <code>right</code>ga yetganda yoki undan oshib ketganda to'xtang: har bir mumkin bo'lgan juftlik aynan bir marta ko'rib chiqildi va hech biri <code>target</code>ga teng yig'indi bermadi, demak javob yo'q.</li>
+        <li data-step="1">Ikkita pointer o'rnating: <code>left = 0</code> va <code>right = len(arr) - 1</code> — bular saralangan array'ning ikki uchini ko'rsatadi.</li>
+        <li data-step="2"><code>left &lt; right</code> bo'lar ekan, hali tekshirish uchun ikkita alohida element bor, shuning uchun joriy juftlik yig'indisini hisoblang: <code>arr[left] + arr[right]</code>.</li>
+        <li data-step="3">Agar yig'indi <code>target</code>ga teng bo'lsa — juftlik topildi, darhol ikkala indeksni qaytaring.</li>
+        <li data-step="4">Agar yig'indi <code>target</code>dan kichik bo'lsa, uni oshirishning yagona yo'li — hozircha ishtirokdagi eng kichik qiymatni tashlab yuborish: <code>left += 1</code> qiling. <code>right</code>ni orqaga surish esa katta qiymatni kichikroqqa almashtirib, yig'indini target'dan yanada uzoqlashtirar edi.</li>
+        <li data-step="5">Agar yig'indi <code>target</code>dan katta bo'lsa, aksincha harakat qiling: hozircha ishtirokdagi eng katta qiymatni tashlab yuborish uchun <code>right -= 1</code> qiling, <code>left</code>ni esa tinch qoldiring.</li>
+        <li data-step="6">Yangi, toraygan <code>[left, right]</code> maydoni bilan 2-qadamga qayting — aynan bitta pointer ikkinchisiga bir qadam yaqinlashdi.</li>
+        <li data-step="7"><code>left</code> <code>right</code>ga yetganda yoki undan oshib ketganda to'xtang: har bir mumkin bo'lgan juftlik aynan bir marta ko'rib chiqildi va hech biri <code>target</code>ga teng yig'indi bermadi, demak javob yo'q.</li>
       </ol>
     </div>
   </section>
@@ -258,5 +261,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-two-pointers.js" defer></script>
 </body>
 </html>
