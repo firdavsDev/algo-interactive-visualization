@@ -45,28 +45,31 @@
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="Binary search step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Set two boundaries: <code>lo = 0</code> and <code>hi = len(arr) - 1</code>, marking the entire array as the current search range.</li>
-        <li>While <code>lo &lt;= hi</code>, the range still has at least one candidate left, so compute the middle index: <code>mid = (lo + hi) // 2</code> (or <code>lo + (hi - lo) // 2</code> to dodge overflow — more on that below).</li>
-        <li>Compare <code>arr[mid]</code> to the <code>target</code>. If they're equal, you've found it — return <code>mid</code> right away.</li>
-        <li>If <code>arr[mid]</code> is less than <code>target</code>, the target can only be to the right (the array is sorted, so everything at or before <code>mid</code> is too small) — move <code>lo = mid + 1</code>, discarding the left half and the middle.</li>
-        <li>If <code>arr[mid]</code> is greater than <code>target</code>, the target can only be to the left — move <code>hi = mid - 1</code>, discarding the right half and the middle.</li>
-        <li>Go back to step 2 with the new, smaller <code>[lo, hi]</code> range. Each round the range is roughly half the size of the round before.</li>
-        <li>If <code>lo</code> ever ends up greater than <code>hi</code>, the range has shrunk to nothing — the target isn't in the array. Return <code>-1</code>.</li>
+        <li data-step="1">Set two boundaries: <code>lo = 0</code> and <code>hi = len(arr) - 1</code>, marking the entire array as the current search range.</li>
+        <li data-step="2">While <code>lo &lt;= hi</code>, the range still has at least one candidate left, so compute the middle index: <code>mid = (lo + hi) // 2</code> (or <code>lo + (hi - lo) // 2</code> to dodge overflow — more on that below).</li>
+        <li data-step="3">Compare <code>arr[mid]</code> to the <code>target</code>. If they're equal, you've found it — return <code>mid</code> right away.</li>
+        <li data-step="4">If <code>arr[mid]</code> is less than <code>target</code>, the target can only be to the right (the array is sorted, so everything at or before <code>mid</code> is too small) — move <code>lo = mid + 1</code>, discarding the left half and the middle.</li>
+        <li data-step="5">If <code>arr[mid]</code> is greater than <code>target</code>, the target can only be to the left — move <code>hi = mid - 1</code>, discarding the right half and the middle.</li>
+        <li data-step="6">Go back to step 2 with the new, smaller <code>[lo, hi]</code> range. Each round the range is roughly half the size of the round before.</li>
+        <li data-step="7">If <code>lo</code> ever ends up greater than <code>hi</code>, the range has shrunk to nothing — the target isn't in the array. Return <code>-1</code>.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Ikkita chegara belgilang: <code>lo = 0</code> va <code>hi = len(arr) - 1</code> — bu butun array'ni joriy qidiruv maydoni sifatida belgilaydi.</li>
-        <li><code>lo &lt;= hi</code> bo'lar ekan, maydonda hali kamida bitta nomzod bor demakdir — shuning uchun o'rta indeksni hisoblang: <code>mid = (lo + hi) // 2</code> (yoki overflow'dan qochish uchun <code>lo + (hi - lo) // 2</code> — bu haqda pastda batafsil).</li>
-        <li><code>arr[mid]</code> ni <code>target</code> bilan solishtiring. Agar teng bo'lsa — topdingiz, darhol <code>mid</code> ni qaytaring.</li>
-        <li>Agar <code>arr[mid]</code> <code>target</code>dan kichik bo'lsa, target faqat o'ngda bo'lishi mumkin (array saralangan, shuning uchun <code>mid</code> va undan oldingi hamma narsa juda kichik) — <code>lo = mid + 1</code> qiling, chap yarmi va o'rtadagi elementni tashlab yuboring.</li>
-        <li>Agar <code>arr[mid]</code> <code>target</code>dan katta bo'lsa, target faqat chapda bo'lishi mumkin — <code>hi = mid - 1</code> qiling, o'ng yarmi va o'rtadagi elementni tashlab yuboring.</li>
-        <li>Yangi, kichikroq <code>[lo, hi]</code> maydoni bilan 2-qadamga qayting. Har bosqichda maydon avvalgisining taxminan yarmiga teng bo'ladi.</li>
-        <li>Agar <code>lo</code> biror payt <code>hi</code>dan katta bo'lib qolsa, maydon butunlay tugagan — target array'da yo'q. <code>-1</code> qaytaring.</li>
+        <li data-step="1">Ikkita chegara belgilang: <code>lo = 0</code> va <code>hi = len(arr) - 1</code> — bu butun array'ni joriy qidiruv maydoni sifatida belgilaydi.</li>
+        <li data-step="2"><code>lo &lt;= hi</code> bo'lar ekan, maydonda hali kamida bitta nomzod bor demakdir — shuning uchun o'rta indeksni hisoblang: <code>mid = (lo + hi) // 2</code> (yoki overflow'dan qochish uchun <code>lo + (hi - lo) // 2</code> — bu haqda pastda batafsil).</li>
+        <li data-step="3"><code>arr[mid]</code> ni <code>target</code> bilan solishtiring. Agar teng bo'lsa — topdingiz, darhol <code>mid</code> ni qaytaring.</li>
+        <li data-step="4">Agar <code>arr[mid]</code> <code>target</code>dan kichik bo'lsa, target faqat o'ngda bo'lishi mumkin (array saralangan, shuning uchun <code>mid</code> va undan oldingi hamma narsa juda kichik) — <code>lo = mid + 1</code> qiling, chap yarmi va o'rtadagi elementni tashlab yuboring.</li>
+        <li data-step="5">Agar <code>arr[mid]</code> <code>target</code>dan katta bo'lsa, target faqat chapda bo'lishi mumkin — <code>hi = mid - 1</code> qiling, o'ng yarmi va o'rtadagi elementni tashlab yuboring.</li>
+        <li data-step="6">Yangi, kichikroq <code>[lo, hi]</code> maydoni bilan 2-qadamga qayting. Har bosqichda maydon avvalgisining taxminan yarmiga teng bo'ladi.</li>
+        <li data-step="7">Agar <code>lo</code> biror payt <code>hi</code>dan katta bo'lib qolsa, maydon butunlay tugagan — target array'da yo'q. <code>-1</code> qaytaring.</li>
       </ol>
     </div>
   </section>

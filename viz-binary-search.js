@@ -143,5 +143,30 @@
         replayBtn.addEventListener('click', function(){ player.play(); });
       }
     }
+
+    var howItWorksSvg = document.getElementById('bs-howitworks-svg');
+    if (howItWorksSvg) {
+      var found = buildSearchFrames([2, 5, 8, 12, 16, 23, 38], 16);
+      var notFound = buildSearchFrames([2, 5, 8, 12, 16, 23, 38], 17);
+      var stepFrames = [found[0], found[1], found[6], found[2], found[4], found[3], notFound[6]];
+      var stepEls = document.querySelectorAll('#how-it-works [data-step]');
+
+      function setActiveStep(step){
+        stepEls.forEach(function(el){
+          el.classList.toggle('active', el.getAttribute('data-step') === String(step));
+        });
+      }
+
+      stepEls.forEach(function(el){
+        el.addEventListener('click', function(){
+          var step = parseInt(el.getAttribute('data-step'), 10);
+          renderFrame(howItWorksSvg, stepFrames[step - 1]);
+          setActiveStep(step);
+        });
+      });
+
+      renderFrame(howItWorksSvg, stepFrames[0]);
+      setActiveStep(1);
+    }
   });
 })();
