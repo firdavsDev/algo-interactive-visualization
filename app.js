@@ -239,6 +239,47 @@
   })();
 
   /* ============================================================
+     TOC — animated 00→09 count-up on the "CATALOGUED" label.
+     ============================================================ */
+  (function tocCounter(){
+    const elCount = document.querySelector('[data-i18n="tocCount"]');
+    const grid = document.querySelector('.toc-grid');
+    if (!elCount || !grid) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const TARGET = 9;
+    const DURATION = 900;
+    let played = false;
+
+    function setCount(n, suffix){
+      elCount.textContent = String(n).padStart(2, '0') + ' ' + suffix;
+    }
+
+    function play(){
+      if (played) return;
+      played = true;
+      const suffix = (elCount.textContent || '').replace(/^\d+\s*/, '');
+      const start = performance.now();
+      function frame(now){
+        const t = Math.min(1, (now - start) / DURATION);
+        setCount(Math.round(t * TARGET), suffix);
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        play();
+        io.unobserve(grid);
+      });
+    }, { threshold: 0.2, rootMargin: '-10% 0px' });
+    io.observe(grid);
+  })();
+
+  /* ============================================================
      HERO — FIG. 0 live specimen: bubble sort on an endless loop.
      Shows visitors what the whole site does before they read a word.
      ============================================================ */
