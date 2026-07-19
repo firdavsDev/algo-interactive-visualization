@@ -213,6 +213,32 @@
   })();
 
   /* ============================================================
+     TOC — scroll-triggered stagger entrance for the specimen cards.
+     ============================================================ */
+  (function tocEntrance(){
+    const grid = document.querySelector('.toc-grid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.toc-card'));
+    if (!cards.length) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    cards.forEach((card, i) => {
+      card.classList.add('toc-anim');
+      card.style.transitionDelay = (i * 90) + 'ms';
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        cards.forEach(card => card.classList.add('toc-anim-visible'));
+        io.unobserve(grid);
+      });
+    }, { threshold: 0.2, rootMargin: '-10% 0px' });
+    io.observe(grid);
+  })();
+
+  /* ============================================================
      HERO — FIG. 0 live specimen: bubble sort on an endless loop.
      Shows visitors what the whole site does before they read a word.
      ============================================================ */

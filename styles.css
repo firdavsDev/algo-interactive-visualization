@@ -120,6 +120,16 @@
     letter-spacing:.03em;
     text-shadow:0 1px 8px rgba(181,68,46,.35);
   }
+  .toc-card.toc-anim{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .42s cubic-bezier(.34,1.56,.64,1),
+      transform .42s cubic-bezier(.34,1.56,.64,1);
+  }
+  .toc-card.toc-anim.toc-anim-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
   .toc-card h3{ font-size:20px; margin-top:8px; }
   .toc-card p{ margin:8px 0 0; font-size:14px; color:var(--ink-soft); }
   .toc-learn-more{
