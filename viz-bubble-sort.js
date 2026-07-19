@@ -157,6 +157,21 @@
     return { play: play };
   }
 
+  /* ---------- complexity staircase ---------- */
+
+  function buildComplexityFrames(){
+    var counts = [6, 5, 4, 3, 2, 1];
+    var frames = [];
+    for (var k = 0; k < counts.length; k++) {
+      var bars = counts.map(function(count, i){
+        if (i <= k) return { id: i, value: count, position: i, state: 'sorted' };
+        return { id: i, value: 0, position: i, state: 'default' };
+      });
+      frames.push({ bars: bars, holdMs: k === counts.length - 1 ? 1200 : 650 });
+    }
+    return frames;
+  }
+
   /* ---------- wiring ---------- */
 
   document.addEventListener('DOMContentLoaded', function(){
@@ -194,6 +209,18 @@
 
       renderFrame(howItWorksSvg, stepFrames[0]);
       setActiveStep(1);
+    }
+
+    var complexitySvg = document.getElementById('bs-complexity-svg');
+    if (complexitySvg) {
+      var complexityFrames = buildComplexityFrames();
+      var complexityPlayer = createPlayer(complexitySvg, complexityFrames);
+      complexityPlayer.play();
+
+      var complexityReplayBtn = document.getElementById('bs-complexity-replay');
+      if (complexityReplayBtn) {
+        complexityReplayBtn.addEventListener('click', function(){ complexityPlayer.play(); });
+      }
     }
   });
 })();

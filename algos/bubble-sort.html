@@ -73,6 +73,10 @@
   </section>
 
   <section class="explain-section" id="complexity">
+    <div class="viz-plate">
+      <svg id="bs-complexity-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of comparison counts shrinking across bubble sort's passes"></svg>
+      <button type="button" class="viz-replay" id="bs-complexity-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Complexity</h2>
       <p><strong>Time: O(n²)</strong> in the average and worst case. For roughly every one of the n elements, a pass may need to compare across almost the full remaining range to bubble the right value into place — about n passes of up to n comparisons each multiply out to n² work. With the early-exit check in place, the best case (an already-sorted array) drops to O(n): one pass confirms nothing needs swapping, and the algorithm stops immediately.</p>
