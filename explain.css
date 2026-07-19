@@ -1,0 +1,118 @@
+/* ============================================================
+   explain.css — shared styles for algorithm explanation pages
+   (algos/*.html).
+
+   Load order on those pages: styles.css first (paper texture,
+   custom properties, Fraunces/Spectral/JetBrains Mono fonts,
+   .sound-toggle/.lang-toggle button chrome), then this file.
+   This stylesheet only adds the page-specific layer: the
+   explanation column, header, content sections, code blocks,
+   quiz widget and prev/next nav.
+   ============================================================ */
+
+/* ---------- language visibility ---------- */
+body.lang-en .i-uz{ display:none !important; }
+body.lang-uz .i-en{ display:none !important; }
+
+/* ---------- page column ---------- */
+.explain-wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:48px 28px 90px;
+}
+
+/* ---------- header ---------- */
+.explain-header{
+  padding-bottom:32px;
+  margin-bottom:36px;
+  border-bottom:1px solid var(--line);
+}
+.explain-num{
+  display:flex; align-items:center; gap:10px;
+  font-family:'JetBrains Mono', monospace; font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--rust);
+  margin-bottom:16px;
+}
+.explain-num::before{ content:""; width:26px; height:1px; background:var(--rust); display:inline-block; }
+.explain-header h1{ font-size:clamp(30px,4.4vw,44px); line-height:1.05; }
+.explain-tagline{ margin-top:14px; max-width:56ch; color:var(--ink-soft); font-size:17px; }
+.explain-back{
+  display:inline-flex; align-items:center; gap:6px; margin-top:24px;
+  font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.03em;
+  color:var(--ink); text-decoration:none;
+}
+.explain-back:hover{ color:var(--rust); }
+
+/* ---------- content sections ---------- */
+.explain-section{ margin-bottom:44px; }
+.explain-section:last-of-type{ margin-bottom:0; }
+.explain-section h2{ font-size:22px; margin-bottom:14px; }
+.explain-section p{ color:var(--ink-soft); }
+.explain-section p + p{ margin-top:14px; }
+.explain-section ul,
+.explain-section ol{ color:var(--ink-soft); padding-left:22px; }
+.explain-section li + li{ margin-top:6px; }
+
+/* ---------- python code blocks ---------- */
+/* reuses the dark code-plate look from styles.css's .code-col/.code-block */
+pre.code{
+  margin:20px 0 0;
+  padding:16px 18px;
+  background:#26443A;
+  border:1px solid var(--ink);
+  color:#CBD9CF;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12.5px;
+  line-height:1.9;
+  overflow-x:auto;
+}
+pre.code code{ background:none; color:inherit; font-family:inherit; }
+
+/* ---------- quiz ---------- */
+.quiz-item{
+  margin-bottom:14px;
+  border:1px solid var(--line);
+  background:var(--plate);
+}
+.quiz-item:last-child{ margin-bottom:0; }
+.quiz-q{
+  display:flex; align-items:center; gap:10px;
+  width:100%;
+  padding:16px 18px;
+  border:none; background:none;
+  font-family:'JetBrains Mono', monospace; font-size:14px;
+  color:var(--ink); text-align:left;
+  cursor:pointer;
+}
+.quiz-q::before{ content:"Q"; color:var(--rust); font-weight:600; }
+.quiz-q:hover{ background:var(--paper-dark); }
+.quiz-a{
+  padding:0 18px 18px 42px;
+  color:var(--ink-soft);
+  font-size:15px;
+}
+.quiz-a[hidden]{ display:none; }
+
+/* ---------- prev/next nav ---------- */
+.pn-nav{
+  display:flex; justify-content:space-between; gap:16px;
+  margin-top:56px; padding-top:28px;
+  border-top:1px solid var(--line);
+}
+.pn-nav a{
+  display:flex; flex-direction:column; gap:4px;
+  max-width:46%;
+  font-family:'JetBrains Mono', monospace; font-size:13px;
+  color:var(--ink); text-decoration:none;
+}
+.pn-nav a:hover{ color:var(--rust); }
+.pn-nav .pn-dir{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+.pn-nav a:hover .pn-dir{ color:var(--rust); }
+.pn-nav .pn-next{ margin-left:auto; align-items:flex-end; text-align:right; }
+
+@media (max-width:600px){
+  .explain-wrap{ padding:36px 20px 70px; }
+  .pn-nav{ flex-direction:column; }
+  .pn-nav a{ max-width:100%; }
+  .pn-nav .pn-next{ margin-left:0; align-items:flex-start; text-align:left; }
+}
