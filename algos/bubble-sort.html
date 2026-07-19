@@ -45,26 +45,29 @@
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="Bubble sort step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Start at the beginning of the array, comparing the first two elements, <code>arr[0]</code> and <code>arr[1]</code>.</li>
-        <li>If the left value is greater than the right value, swap them so the smaller one moves left.</li>
-        <li>Move one position to the right and compare the next pair. Keep going until you reach the end of the array — that full walk is called a pass.</li>
-        <li>By the end of a pass, the largest value among the elements you scanned has been pushed all the way to the last position of that range.</li>
-        <li>Shrink the range by one from the right — the last element is already correct, so the next pass doesn't need to check it again.</li>
-        <li>Repeat passes, each one shorter than the last, until a pass finishes with zero swaps — at that point the array is fully sorted, and you can stop early.</li>
+        <li data-step="1">Start at the beginning of the array, comparing the first two elements, <code>arr[0]</code> and <code>arr[1]</code>.</li>
+        <li data-step="2">If the left value is greater than the right value, swap them so the smaller one moves left.</li>
+        <li data-step="3">Move one position to the right and compare the next pair. Keep going until you reach the end of the array — that full walk is called a pass.</li>
+        <li data-step="4">By the end of a pass, the largest value among the elements you scanned has been pushed all the way to the last position of that range.</li>
+        <li data-step="5">Shrink the range by one from the right — the last element is already correct, so the next pass doesn't need to check it again.</li>
+        <li data-step="6">Repeat passes, each one shorter than the last, until a pass finishes with zero swaps — at that point the array is fully sorted, and you can stop early.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Array boshidan boshlang: birinchi ikkita elementni, <code>arr[0]</code> va <code>arr[1]</code> ni, solishtiring.</li>
-        <li>Agar chapdagi qiymat o'ngdagisidan katta bo'lsa, ularni swap qiling — shunda kichikroq qiymat chapga o'tadi.</li>
-        <li>Bir pozitsiyaga o'ngga siljing va keyingi juftlikni solishtiring. Array oxirigacha shu tarzda davom eting — bu to'liq yurish pass deb ataladi.</li>
-        <li>Pass oxiriga kelganda, tekshirilgan qism ichidagi eng katta qiymat o'sha qismning eng oxirgi o'rniga suriladi.</li>
-        <li>Qismning o'ng chetidan bitta elementni qisqartiring — oxirgi element allaqachon to'g'ri joyda, shuning uchun keyingi pass'da uni qayta tekshirish shart emas.</li>
-        <li>Pass'larni takrorlang, har biri avvalgisidan qisqaroq bo'lsin — biror pass hech qanday swap qilmasdan tugaguncha. Shu vaqtda array to'liq saralangan bo'ladi va erta to'xtash mumkin.</li>
+        <li data-step="1">Array boshidan boshlang: birinchi ikkita elementni, <code>arr[0]</code> va <code>arr[1]</code> ni, solishtiring.</li>
+        <li data-step="2">Agar chapdagi qiymat o'ngdagisidan katta bo'lsa, ularni swap qiling — shunda kichikroq qiymat chapga o'tadi.</li>
+        <li data-step="3">Bir pozitsiyaga o'ngga siljing va keyingi juftlikni solishtiring. Array oxirigacha shu tarzda davom eting — bu to'liq yurish pass deb ataladi.</li>
+        <li data-step="4">Pass oxiriga kelganda, tekshirilgan qism ichidagi eng katta qiymat o'sha qismning eng oxirgi o'rniga suriladi.</li>
+        <li data-step="5">Qismning o'ng chetidan bitta elementni qisqartiring — oxirgi element allaqachon to'g'ri joyda, shuning uchun keyingi pass'da uni qayta tekshirish shart emas.</li>
+        <li data-step="6">Pass'larni takrorlang, har biri avvalgisidan qisqaroq bo'lsin — biror pass hech qanday swap qilmasdan tugaguncha. Shu vaqtda array to'liq saralangan bo'ladi va erta to'xtash mumkin.</li>
       </ol>
     </div>
   </section>

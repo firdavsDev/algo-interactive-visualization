@@ -53,6 +53,16 @@ body.lang-uz .i-en{ display:none !important; }
 .explain-section ol{ color:var(--ink-soft); padding-left:22px; }
 .explain-section li + li{ margin-top:6px; }
 
+#how-it-works li[data-step]{
+  cursor:pointer;
+  padding:2px 6px;
+  margin:-2px -6px;
+}
+#how-it-works li[data-step]:hover,
+#how-it-works li[data-step].active{
+  background:var(--paper-dark);
+}
+
 /* ---------- animation figures ---------- */
 .viz-plate{
   position:relative;

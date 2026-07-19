@@ -56,6 +56,33 @@
     return frames;
   }
 
+  function hasState(frame, state){
+    return frame.bars.some(function(bar){ return bar.state === state; });
+  }
+
+  function countState(frame, state){
+    return frame.bars.filter(function(bar){ return bar.state === state; }).length;
+  }
+
+  function selectHowItWorksFrames(frames){
+    var step1 = frames[0];
+    var step2 = frames[frames.findIndex(function(f){ return hasState(f, 'swapping'); })];
+
+    var firstSortedIndex = frames.findIndex(function(f){ return hasState(f, 'sorted'); });
+    var step3 = frames[firstSortedIndex - 1];
+    var step4 = frames[firstSortedIndex];
+
+    var secondSortedIndex = firstSortedIndex;
+    for (var i = firstSortedIndex; i < frames.length; i++) {
+      if (countState(frames[i], 'sorted') >= 2) { secondSortedIndex = i; break; }
+    }
+    var step5 = frames[secondSortedIndex - 1];
+
+    var step6 = frames[frames.length - 1];
+
+    return [step1, step2, step3, step4, step5, step6];
+  }
+
   /* ---------- rendering ---------- */
 
   function stateColors(state){
@@ -143,6 +170,30 @@
     var replayBtn = document.getElementById('bs-viz-replay');
     if (replayBtn) {
       replayBtn.addEventListener('click', function(){ player.play(); });
+    }
+
+    var howItWorksSvg = document.getElementById('bs-howitworks-svg');
+    if (howItWorksSvg) {
+      var howItWorksFrames = buildBubbleSortFrames([5, 3, 8, 1, 7, 2, 6]);
+      var stepFrames = selectHowItWorksFrames(howItWorksFrames);
+      var stepEls = document.querySelectorAll('#how-it-works [data-step]');
+
+      function setActiveStep(step){
+        stepEls.forEach(function(el){
+          el.classList.toggle('active', el.getAttribute('data-step') === String(step));
+        });
+      }
+
+      stepEls.forEach(function(el){
+        el.addEventListener('click', function(){
+          var step = parseInt(el.getAttribute('data-step'), 10);
+          renderFrame(howItWorksSvg, stepFrames[step - 1]);
+          setActiveStep(step);
+        });
+      });
+
+      renderFrame(howItWorksSvg, stepFrames[0]);
+      setActiveStep(1);
     }
   });
 })();
