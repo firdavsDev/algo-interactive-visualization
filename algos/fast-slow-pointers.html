@@ -185,7 +185,7 @@
       <h2>Check Yourself</h2>
       <div class="quiz-item">
         <button class="quiz-q">Once both pointers are inside a cycle, why are they guaranteed to eventually land on the exact same node, instead of just orbiting forever always slightly apart?</button>
-        <div class="quiz-a" hidden>Because fast moves 2 nodes per step and slow moves 1, the gap between them (measured forward from slow to fast around the loop) shrinks by exactly one node every single step. A quantity that starts somewhere between 0 and the cycle's length, and decreases by exactly 1 each step, can't skip over 0 — it must hit exactly 0 at some step, which is precisely the moment the two pointers occupy the same node.</div>
+        <div class="quiz-a" hidden>Because fast moves 2 nodes per step and slow moves 1, fast's remaining catch-up distance to slow — measured forward from fast to slow around the loop — shrinks by exactly one node every single step. A quantity that starts somewhere between 0 and the cycle's length, and decreases by exactly 1 each step, can't skip over 0 — it must hit exactly 0 at some step, which is precisely the moment the two pointers occupy the same node.</div>
       </div>
       <div class="quiz-item">
         <button class="quiz-q">Why does fast move two nodes per step instead of, say, three or four? Would any speed ratio work?</button>
@@ -200,7 +200,7 @@
       <h2>O'zingizni Sinang</h2>
       <div class="quiz-item">
         <button class="quiz-q">Ikkala pointer cycle ichiga kirgandan so'ng, nega ular abadiy bir-biridan sal uzoqroqda aylanib yurish o'rniga, oxir-oqibat aynan bitta node'da uchrashishi kafolatlangan?</button>
-        <div class="quiz-a" hidden>Chunki fast har qadamda 2 ta node, slow esa 1 ta node bosib o'tadi, shuning uchun ular orasidagi masofa (slow'dan fast'gacha loop bo'ylab oldinga hisoblanganda) har bir qadamda aynan bitta node'ga qisqaradi. 0 bilan cycle'ning uzunligi orasidagi biror qiymatdan boshlanib, har qadamda aynan 1 taga kamayadigan miqdor noldan "sakrab o'ta" olmaydi — u qandaydir qadamda aynan nolga tushishi shart, va bu aynan ikkala pointer bir xil node'da turgan payt.</div>
+        <div class="quiz-a" hidden>Chunki fast har qadamda 2 ta node, slow esa 1 ta node bosib o'tadi, fast'ning slow'ni quvib yetishigacha qolgan masofasi — fast'dan slow'gacha loop bo'ylab oldinga hisoblanganda — har bir qadamda aynan bitta node'ga qisqaradi. 0 bilan cycle'ning uzunligi orasidagi biror qiymatdan boshlanib, har qadamda aynan 1 taga kamayadigan miqdor noldan "sakrab o'ta" olmaydi — u qandaydir qadamda aynan nolga tushishi shart, va bu aynan ikkala pointer bir xil node'da turgan payt.</div>
       </div>
       <div class="quiz-item">
         <button class="quiz-q">Nega fast har qadamda ikkita node siljiydi, uchta yoki to'rtta emas? Har qanday tezlik nisbati ishlaydimi?</button>
