@@ -207,7 +207,7 @@
       <h2>Check Yourself</h2>
       <div class="quiz-item">
         <button class="quiz-q">In the equation <code>prefix[j] − prefix[i] = k</code>, what does <code>prefix[j] − prefix[i]</code> represent in terms of the original array?</button>
-        <div class="quiz-a" hidden>It's the sum of the elements strictly after position i up through position j — i.e. <code>nums[i+1] + nums[i+2] + ... + nums[j]</code>. <code>prefix[j]</code> is the sum of everything from the start through j, and <code>prefix[i]</code> is the sum of everything from the start through i; subtracting removes exactly the first i+1 elements, leaving the subarray that starts right after i and ends at j.</div>
+        <div class="quiz-a" hidden>It's the sum of <code>nums[i..j-1]</code> — the subarray that starts at index i and ends right before j. <code>prefix[j]</code> is the sum of everything from the start through index j-1, and <code>prefix[i]</code> is the sum of everything from the start through index i-1; subtracting removes exactly the first i elements, leaving the subarray from i up to (but not including) j.</div>
       </div>
       <div class="quiz-item">
         <button class="quiz-q">Why does storing running totals in a hash map turn subarray counting into an O(n) algorithm instead of O(n²)?</button>
@@ -222,7 +222,7 @@
       <h2>O'zingizni Sinang</h2>
       <div class="quiz-item">
         <button class="quiz-q"><code>prefix[j] − prefix[i] = k</code> tenglamasida, <code>prefix[j] − prefix[i]</code> miqdori original array bo'yicha nimani anglatadi?</button>
-        <div class="quiz-a" hidden>Bu i pozitsiyadan qat'iy keyin boshlanib, j pozitsiyagacha bo'lgan elementlarning yig'indisi — ya'ni <code>nums[i+1] + nums[i+2] + ... + nums[j]</code>. <code>prefix[j]</code> — boshidan j'gacha bo'lgan hamma narsaning yig'indisi, <code>prefix[i]</code> esa boshidan i'gacha bo'lgan hamma narsaning yig'indisi; ayirish aynan birinchi i+1 ta elementni olib tashlaydi, va i'dan darhol keyin boshlanib j'da tugaydigan subarray qoladi.</div>
+        <div class="quiz-a" hidden>Bu <code>nums[i..j-1]</code>ning yig'indisi — i indeksidan boshlanib, j'dan darhol oldin tugaydigan subarray. <code>prefix[j]</code> — boshidan (j-1)-indeksgacha bo'lgan hamma narsaning yig'indisi, <code>prefix[i]</code> esa boshidan (i-1)-indeksgacha bo'lgan hamma narsaning yig'indisi; ayirish aynan birinchi i ta elementni olib tashlaydi, va i'dan boshlanib j'gacha (j'ni o'z ichiga olmagan holda) davom etadigan subarray qoladi.</div>
       </div>
       <div class="quiz-item">
         <button class="quiz-q">Nega running total'larni hash map'da saqlash subarray sanashni O(n²) o'rniga O(n) algoritmga aylantiradi?</button>
