@@ -30,43 +30,46 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of a fixed-size window sliding across an array to find the best sum"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Imagine a weather station logging one temperature reading per day, and you want a smoothed 3-day rolling average so a single freak-hot or freak-cold day doesn't throw off the trend. The obvious way: for every group of 3 consecutive days, add up the three readings and divide by three. Do that once — fine. Do it for every group of 3 days across a full year of readings, and you're re-adding the same numbers over and over, because two out of every three days in one window are still sitting in the next window too.</p>
-      <p>Look closer at what actually changes when the 3-day window slides forward by one day. Two of the three readings are exactly the same as before — they were inside yesterday's window and they're still inside today's window. Only two things happen: the oldest day in the old window drops out of view, and a brand-new day slides into view on the other side. So instead of re-adding three numbers, you only need two operations: subtract the day that left, add the day that arrived.</p>
-      <p>That's the sliding window: keep a running total for a window of fixed size k, and when the window moves one step forward, update the total by subtracting the value at the trailing edge and adding the value at the leading edge — never touching the values that stayed put in the middle. The "window" is really just a fixed-size range of indices into the array, and sliding it costs a constant amount of work no matter how big k is, because only the two boundary values ever change.</p>
+      <p>Watch the bars below: the dashed box is the current window sliding one step at a time — only the two edge values change each step, and the gold bars mark the best window found so far.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Ob-havo stansiyasi har kuni bitta harorat o'lchovini yozib boradi, deb tasavvur qiling, va sizga tendensiyani buzib yubormasligi uchun tekislangan 3 kunlik rolling average kerak — shunda bitta g'alati issiq yoki sovuq kun tendensiyani chalg'itmaydi. Aniq yo'l: har bir ketma-ket 3 kunlik guruh uchun uchta o'lchovni qo'shib, uchga bo'ling. Buni bir marta qilish — yaxshi. Lekin butun yillik o'lchovlar bo'ylab har bir 3 kunlik guruh uchun buni qilish — bir xil sonlarni qayta-qayta qo'shish demak, chunki bitta window'dagi uchta kundan ikkitasi keyingi window'da ham bor.</p>
-      <p>3 kunlik window bir kunga siljiganda aslida nima o'zgarishiga yaqinroq qarang. Uchta o'lchovdan ikkitasi avvalgi bilan aynan bir xil — ular kechagi window ichida edi va bugungi window ichida ham qolmoqda. Faqat ikkita narsa sodir bo'ladi: eski window'dagi eng qadimgi kun ko'rinishdan chiqadi, va ikkinchi tomondan yangi kun kirib keladi. Shunday qilib, uchta sonni qayta qo'shish o'rniga, sizga faqat ikkita amal kerak: chiqib ketgan kunni ayiring, kirib kelgan kunni qo'shing.</p>
-      <p>Aynan shu — sliding window: belgilangan k o'lchamdagi window uchun running total saqlang, va window bir qadam oldinga siljiganda, orqa chetdagi qiymatni ayirib, old chetdagi qiymatni qo'shib totalni yangilang — o'rtada qolgan qiymatlarga hech tegmang. "Window" aslida array ichidagi belgilangan o'lchamli indekslar oralig'i, xolos, va uni siljitish k qanchalik katta bo'lishidan qat'i nazar doimiy miqdordagi ishni talab qiladi, chunki faqat ikkita chegara qiymati o'zgaradi.</p>
+      <p>Quyidagi ustunlarga qarang: shtrixli quti — bir qadamda bir marta siljiydigan joriy window — har qadamda faqat ikkita chekka qiymat o'zgaradi, oltin ustunlar esa hozirgacha topilgan eng yaxshi window'ni belgilaydi.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="Sliding window step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Fix the window size <code>k</code> (given by the problem) and check that the array has at least <code>k</code> elements — with fewer than <code>k</code> elements, no window of that size exists.</li>
-        <li>Build the first window by summing its <code>k</code> elements directly: <code>window_sum = sum(arr[0:k])</code>. This one-time cost covers indices <code>0</code> through <code>k - 1</code>.</li>
-        <li>Record whatever the first window tells you — e.g. set <code>best = window_sum</code>, since it's the only window seen so far.</li>
-        <li>Slide the window one index at a time: for each next right edge <code>i</code> from <code>k</code> to <code>len(arr) - 1</code>, update the running total by subtracting the element leaving on the left, <code>arr[i - k]</code>, and adding the element entering on the right, <code>arr[i]</code>.</li>
-        <li>After each slide, the running total is exactly the sum of the current window <code>[i - k + 1, i]</code> — no re-summing needed — so compare it against <code>best</code> and update if it's better.</li>
-        <li>Repeat steps 4–5 until <code>i</code> reaches the last index of the array; at that point every window of size <code>k</code> has been visited exactly once.</li>
-        <li>Return whatever the problem asks for, derived from <code>best</code> — a sum, a max, or (as in LC 643) an average obtained by dividing <code>best</code> by <code>k</code>.</li>
+        <li data-step="1">Fix the window size <code>k</code> (given by the problem) and check that the array has at least <code>k</code> elements — with fewer than <code>k</code> elements, no window of that size exists.</li>
+        <li data-step="2">Build the first window by summing its <code>k</code> elements directly: <code>window_sum = sum(arr[0:k])</code>. This one-time cost covers indices <code>0</code> through <code>k - 1</code>.</li>
+        <li data-step="3">Record whatever the first window tells you — e.g. set <code>best = window_sum</code>, since it's the only window seen so far.</li>
+        <li data-step="4">Slide the window one index at a time: for each next right edge <code>i</code> from <code>k</code> to <code>len(arr) - 1</code>, update the running total by subtracting the element leaving on the left, <code>arr[i - k]</code>, and adding the element entering on the right, <code>arr[i]</code>.</li>
+        <li data-step="5">After each slide, the running total is exactly the sum of the current window <code>[i - k + 1, i]</code> — no re-summing needed — so compare it against <code>best</code> and update if it's better.</li>
+        <li data-step="6">Repeat steps 4–5 until <code>i</code> reaches the last index of the array; at that point every window of size <code>k</code> has been visited exactly once.</li>
+        <li data-step="7">Return whatever the problem asks for, derived from <code>best</code> — a sum, a max, or (as in LC 643) an average obtained by dividing <code>best</code> by <code>k</code>.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Window o'lchami <code>k</code>ni belgilang (masala bergan) va array'da kamida <code>k</code> ta element borligini tekshiring — <code>k</code> tadan kam element bo'lsa, shunday o'lchamdagi window umuman mavjud emas.</li>
-        <li>Birinchi window'ni uning <code>k</code> ta elementini to'g'ridan-to'g'ri qo'shib quring: <code>window_sum = sum(arr[0:k])</code>. Bu bir martalik xarajat <code>0</code> dan <code>k - 1</code> gacha bo'lgan indekslarni qamrab oladi.</li>
-        <li>Birinchi window sizga nima aytayotganini qayd eting — masalan, <code>best = window_sum</code> deb belgilang, chunki bu hozircha ko'rilgan yagona window.</li>
-        <li>Window'ni bir indeksdan siljiting: har bir keyingi o'ng chet <code>i</code> uchun (<code>k</code> dan <code>len(arr) - 1</code> gacha), chapdan chiqib ketayotgan elementni, <code>arr[i - k]</code>ni, ayirib va o'ngdan kirib kelayotgan elementni, <code>arr[i]</code>ni, qo'shib running total'ni yangilang.</li>
-        <li>Har bir siljishdan so'ng, running total aynan joriy window <code>[i - k + 1, i]</code>ning yig'indisiga teng — qayta qo'shish shart emas — shuning uchun uni <code>best</code> bilan solishtiring va yaxshiroq bo'lsa yangilang.</li>
-        <li><code>i</code> array'ning oxirgi indeksiga yetguncha 4–5-qadamlarni takrorlang; shu nuqtada har bir <code>k</code> o'lchamdagi window aynan bir marta ko'rib chiqilgan bo'ladi.</li>
-        <li>Masala talab qilgan narsani, <code>best</code>dan kelib chiqib qaytaring — yig'indi, maksimum, yoki (LC 643'dagidek) <code>best</code>ni <code>k</code>ga bo'lish orqali olingan average.</li>
+        <li data-step="1">Window o'lchami <code>k</code>ni belgilang (masala bergan) va array'da kamida <code>k</code> ta element borligini tekshiring — <code>k</code> tadan kam element bo'lsa, shunday o'lchamdagi window umuman mavjud emas.</li>
+        <li data-step="2">Birinchi window'ni uning <code>k</code> ta elementini to'g'ridan-to'g'ri qo'shib quring: <code>window_sum = sum(arr[0:k])</code>. Bu bir martalik xarajat <code>0</code> dan <code>k - 1</code> gacha bo'lgan indekslarni qamrab oladi.</li>
+        <li data-step="3">Birinchi window sizga nima aytayotganini qayd eting — masalan, <code>best = window_sum</code> deb belgilang, chunki bu hozircha ko'rilgan yagona window.</li>
+        <li data-step="4">Window'ni bir indeksdan siljiting: har bir keyingi o'ng chet <code>i</code> uchun (<code>k</code> dan <code>len(arr) - 1</code> gacha), chapdan chiqib ketayotgan elementni, <code>arr[i - k]</code>ni, ayirib va o'ngdan kirib kelayotgan elementni, <code>arr[i]</code>ni, qo'shib running total'ni yangilang.</li>
+        <li data-step="5">Har bir siljishdan so'ng, running total aynan joriy window <code>[i - k + 1, i]</code>ning yig'indisiga teng — qayta qo'shish shart emas — shuning uchun uni <code>best</code> bilan solishtiring va yaxshiroq bo'lsa yangilang.</li>
+        <li data-step="6"><code>i</code> array'ning oxirgi indeksiga yetguncha 4–5-qadamlarni takrorlang; shu nuqtada har bir <code>k</code> o'lchamdagi window aynan bir marta ko'rib chiqilgan bo'ladi.</li>
+        <li data-step="7">Masala talab qilgan narsani, <code>best</code>dan kelib chiqib qaytaring — yig'indi, maksimum, yoki (LC 643'dagidek) <code>best</code>ni <code>k</code>ga bo'lish orqali olingan average.</li>
       </ol>
     </div>
   </section>
@@ -254,5 +257,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-sliding-window.js" defer></script>
 </body>
 </html>
