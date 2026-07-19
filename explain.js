@@ -4,6 +4,14 @@
   var LANG_KEY = 'afg-lang';
   var MUTED_KEY = 'afg-muted';
 
+  /* mirrors translations.js soundOn/soundOff exactly, kept local since
+     explain.js does not depend on translations.js (i-en/i-uz blocks carry
+     page content; this is the one bit of chrome text explain.js owns). */
+  var SOUND_LABELS = {
+    en: { on: '🔊 Sound: On', off: '🔇 Sound: Off' },
+    uz: { on: '🔊 Ovoz: Yoniq', off: "🔇 Ovoz: O'chiq" }
+  };
+
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
     catch (e) { return null; }
@@ -37,6 +45,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', function(){
+    var refreshSoundBtn = null; // set once #sound-toggle is wired below; lang toggle refreshes it too
+
     /* ---------- language ---------- */
     var lang = readStorage(LANG_KEY) === 'uz' ? 'uz' : 'en';
     function applyLang(){
@@ -52,6 +62,7 @@
         lang = lang === 'uz' ? 'en' : 'uz';
         applyLang();
         refreshLangBtn();
+        if (refreshSoundBtn) refreshSoundBtn();
         writeStorage(LANG_KEY, lang);
         playClick();
       });
@@ -62,9 +73,10 @@
     muted = readStorage(MUTED_KEY) === '1';
     var soundBtn = document.getElementById('sound-toggle');
     if (soundBtn) {
-      var refreshSoundBtn = function(){
-        soundBtn.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
-        soundBtn.setAttribute('aria-pressed', String(muted));
+      refreshSoundBtn = function(){
+        var labels = SOUND_LABELS[lang] || SOUND_LABELS.en;
+        soundBtn.textContent = muted ? labels.off : labels.on;
+        soundBtn.setAttribute('aria-pressed', String(!muted));
       };
       soundBtn.addEventListener('click', function(){
         muted = !muted;
