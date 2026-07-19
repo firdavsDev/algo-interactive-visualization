@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prefix Sum + Hash Map — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 07 · O(n) time, O(n) space</div>
+      <h1>Prefix Sum + Hash Map</h1>
+      <p class="explain-tagline">Keep one running total while scanning the array once. At each position, ask a hash map: "have I seen running total minus k before?" Every yes marks a subarray that sums to exactly k — found in O(1) per position instead of rechecking the whole history so far.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">07-namuna · O(n) vaqt, O(n) xotira</div>
+      <h1>Prefix Sum + Hash Map</h1>
+      <p class="explain-tagline">Array bir marta skanerlanayotganda bitta running total saqlanadi. Har bir pozitsiyada hash map'ga savol beriladi: "running total minus k'ni avval ko'rganmidim?" Har bir "ha" javobi — aynan k'ga teng bo'lgan subarray, va bu javob butun tarixni qayta qidirish o'rniga bitta O(1) lookup orqali topiladi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Imagine a long road trip where, at every town you pass through, you jot down the odometer reading — not the distance since the last town, but the total distance traveled since the very start of the trip. That running number is a prefix sum: the cumulative total up to a point, one entry per stop.</p>
+      <p>Now suppose you want to know: is there a stretch of road, from some earlier town to some later town, that measures exactly 50 kilometers? You don't need to re-measure the road between them — the answer is just (odometer at the later town) minus (odometer at the earlier town). Checking every pair of towns this way works, but it means comparing every town against every earlier town, which gets slow fast as the trip grows. The shortcut: at each town, instead of glancing back through the whole list of earlier odometer readings, keep a notebook — a hash map — recording every reading you've already seen and how many times. Then the question "was there an earlier reading exactly 50 km less than today's?" is answered by a single instant lookup in the notebook, not a search through history.</p>
+      <p>That's the whole trick behind prefix sum plus hash map: keep a running total while scanning the array once; at each position, the running total is a prefix sum, and subtracting an earlier prefix sum from the current one gives the sum of everything in between — a subarray. To find subarrays that sum to exactly k, look up (current total − k) in the hash map of totals seen so far; every match found is one more subarray that sums to k. Because the trick only ever looks at differences between totals, it works exactly the same whether the array's numbers are all positive, a mix of positive and negative, or include zero — the running total can rise, fall, or repeat, and the hash map doesn't care which.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Uzoq yo'l sayohatini tasavvur qiling: har safar biror shaharchadan o'tganingizda, spidometr ko'rsatkichini yozib qo'yasiz — oldingi shaharchadan bu yergacha bosib o'tilgan masofani emas, balki sayohat boshidan beri bosib o'tilgan jami masofani. Bu doimiy o'sib boruvchi son aynan prefix sum: har bir to'xtash nuqtasigacha to'plangan jami qiymat.</p>
+      <p>Endi, aytaylik, bilmoqchisiz: biror oldingi shaharchadan keyingi shaharchagacha aynan 50 kilometr masofa bormi? Bu ikkisi orasidagi yo'lni qaytadan o'lchashning hojati yo'q — javob shunchaki (keyingi shaharchadagi spidometr) minus (oldingi shaharchadagi spidometr). Har bir juftlikni shu tarzda tekshirish ishlaydi, lekin bu har bir shaharchani undan oldingi barcha shaharchalar bilan solishtirish degani, va sayohat uzayishi bilan bu tezda sekinlashadi. Qisqa yo'li: har bir shaharchada, oldingi barcha spidometr ko'rsatkichlarini qaytadan ko'rib chiqish o'rniga, daftar — hash map — yuritiladi, unda har bir ko'rilgan ko'rsatkich va u necha marta uchraganligi yozib boriladi. Shunda "bugungidan aynan 50 km kam bo'lgan ko'rsatkich avval bo'lganmidi?" degan savol tarixni qidirish o'rniga daftardan bitta zumdagi lookup bilan javob topadi.</p>
+      <p>Aynan shu — prefix sum va hash map'ning butun siri: array bir marta skanerlanayotganda running total saqlanadi; har bir pozitsiyada running total aynan prefix sum bo'ladi, va hozirgi prefix sum'dan oldingi biror prefix sum'ni ayirish ular orasidagi hamma narsaning yig'indisini — subarray'ni — beradi. Aynan k'ga teng bo'lgan subarray'larni topish uchun, (hozirgi total minus k) ni hozirgacha ko'rilgan totallar hash map'idan qidiring; topilgan har bir moslik — k'ga teng bo'lgan yana bitta subarray. Bu texnika faqat totallar orasidagi farqqa qaraganligi uchun, array'dagi sonlarning hammasi musbat bo'ladimi, musbat-manfiy aralashmi, yoki nolni ham o'z ichiga oladimi — baribir bir xil ishlaydi: running total ko'tarilishi, tushishi yoki takrorlanishi mumkin, hash map buning qaysi biri ekanligiga ahamiyat bermaydi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Start with <code>count = 0</code> (subarrays found so far) and <code>total = 0</code> (the running prefix sum).</li>
+        <li>Seed the hash map before the loop begins: <code>seen = {0: 1}</code>. This records that a prefix sum of 0 — the "empty" total before any elements have been added — has already occurred once.</li>
+        <li>Walk through the array one number at a time.</li>
+        <li>Add the current number to <code>total</code>, so <code>total</code> always holds the prefix sum through the current index.</li>
+        <li>Compute <code>need = total - k</code> — the exact prefix sum an earlier position would need to have had for everything between that position and here to sum to k.</li>
+        <li>Look up <code>need</code> in <code>seen</code>. If it's there, add its count to <code>count</code> — each occurrence marks a different earlier position where a matching subarray begins.</li>
+        <li>Only now, after the lookup, record the current total in the map: <code>seen[total] = seen.get(total, 0) + 1</code>. Doing this after the lookup — not before — keeps the current position from ever matching against itself.</li>
+        <li>After the loop finishes, <code>count</code> holds the total number of subarrays that sum to exactly k.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li><code>count = 0</code> (hozirgacha topilgan subarray'lar soni) va <code>total = 0</code> (running prefix sum) bilan boshlang.</li>
+        <li>Loop boshlanishidan oldin hash map'ni urug'lantiring: <code>seen = {0: 1}</code>. Bu hech qanday element qo'shilmagan holatdagi "bo'sh" prefix sum — 0 — allaqachon bir marta uchraganini bildiradi.</li>
+        <li>Array bo'ylab bir vaqtning o'zida bitta sondan yurib chiqing.</li>
+        <li>Hozirgi sonni <code>total</code>ga qo'shing, shunda <code>total</code> doimo hozirgi indeksgacha bo'lgan prefix sum'ni saqlaydi.</li>
+        <li><code>need = total - k</code>ni hisoblang — bu, agar oldingi biror pozitsiya shu qiymatga ega bo'lganida, o'sha pozitsiya bilan hozirgi orasidagi hamma narsa aynan k'ga teng bo'lishi uchun kerak bo'lgan prefix sum.</li>
+        <li><code>need</code>ni <code>seen</code>dan qidiring. Agar u u yerda bo'lsa, uning count'ini <code>count</code>ga qo'shing — har bir uchrash mos keluvchi subarray boshlanadigan boshqa-boshqa oldingi pozitsiyani bildiradi.</li>
+        <li>Faqat shundan keyin, qidiruvdan so'ng, hozirgi totalni map'ga yozing: <code>seen[total] = seen.get(total, 0) + 1</code>. Buni qidiruvdan keyin — oldin emas — bajarish hozirgi pozitsiyaning o'z-o'ziga mos kelib qolishining oldini oladi.</li>
+        <li>Loop tugagach, <code>count</code> aynan k'ga teng bo'lgan subarray'larning jami sonini saqlaydi.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(n).</strong> The array is scanned once, and each iteration does a constant amount of work — one addition, one subtraction, and two hash map operations (a lookup and an insert/update), both O(1) on average for a Python dict. There's no nested loop re-scanning earlier positions, so the total work scales linearly with the length of the array.</p>
+      <p><strong>Space: O(n).</strong> The hash map can end up holding one entry per distinct prefix sum encountered. In the worst case — for example, when every prefix sum along the way is different, which happens whenever the array is all positive numbers — that's up to n+1 entries (n array positions plus the seeded 0), so memory use grows linearly with the size of the input.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(n).</strong> Array bir marta skanerlanadi, va har bir iteratsiya doimiy miqdordagi ish bajaradi — bitta qo'shish, bitta ayirish, va ikkita hash map amali (bitta lookup va bitta insert/update), Python dict uchun ikkalasi ham o'rtacha O(1). Oldingi pozitsiyalarni qayta skanerlaydigan nested loop yo'q, shuning uchun jami ish array uzunligiga chiziqli proportsional bo'ladi.</p>
+      <p><strong>Xotira: O(n).</strong> Hash map, uchragan har bir alohida prefix sum uchun bitta yozuv saqlashi mumkin. Eng yomon holatda — masalan, yo'l davomidagi barcha prefix sum'lar har xil bo'lsa, bu array to'liq musbat sonlardan iborat bo'lganda sodir bo'ladi — bu n+1 tagacha yozuv bo'lishi mumkin (n ta array pozitsiyasi va urug'langan 0), shuning uchun xotira sarfi kirish o'lchamiga chiziqli proportsional o'sadi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Forgetting to seed the map with <code>{0: 1}</code>. Starting <code>seen</code> empty misses every subarray that begins at index 0, because there's no earlier "0" prefix recorded for <code>total - k</code> to match against when the subarray's true starting point is the very beginning of the array. Fix: always initialize <code>seen = {0: 1}</code> before the loop.</li>
+        <li>Updating the map with the current total before doing the lookup, instead of after. Fix: look up <code>need</code> first, then insert the current total — otherwise, whenever <code>k == 0</code>, the current position's freshly-inserted total is already in <code>seen</code> by the time it checks itself, so the position matches against itself and reports a subarray that doesn't actually exist (e.g. <code>nums = [1]</code>, <code>k = 0</code> would wrongly report one match).</li>
+        <li>Storing seen prefix sums in a plain set instead of a count map. Fix: use a dict of counts (or <code>Counter</code> / <code>defaultdict(int)</code>), not a set — with negative numbers in the array, the exact same prefix sum can legitimately occur at several different earlier positions, and each occurrence is a separate valid subarray; a set would only remember that the value was seen, not how many times.</li>
+        <li>Computing <code>need</code> backwards, e.g. <code>k - total</code> instead of <code>total - k</code>. Fix: the earlier prefix sum you're hunting for is <code>total - k</code>, because you want <code>total - earlier == k</code>, which rearranges to <code>earlier == total - k</code> — not the other way around; swapping the subtraction silently returns wrong counts instead of raising any error.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Map'ni <code>{0: 1}</code> bilan urug'lantirishni unutish. <code>seen</code>ni bo'sh boshlash index 0'dan boshlanadigan har qanday subarray'ni o'tkazib yuboradi, chunki subarray'ning haqiqiy boshlanish nuqtasi array boshi bo'lganda, <code>total - k</code> mos kelishi uchun oldindan yozilgan "0" prefix mavjud emas. Yechim: loop'dan oldin har doim <code>seen = {0: 1}</code> bilan boshlang.</li>
+        <li>Qidiruvni bajarishdan oldin hozirgi totalni map'ga yozish, keyin emas. Yechim: avval <code>need</code>ni qidiring, keyin hozirgi totalni qo'shing — aks holda, <code>k == 0</code> bo'lganda, hozirgi pozitsiyaning yangi yozilgan totali u o'zini tekshirganida allaqachon <code>seen</code>da bo'ladi, shuning uchun pozitsiya o'z-o'ziga mos kelib, aslida mavjud bo'lmagan subarray'ni xabar qiladi (masalan, <code>nums = [1]</code>, <code>k = 0</code> uchun noto'g'ri bitta moslik topiladi).</li>
+        <li>Ko'rilgan prefix sum'larni oddiy set'da saqlash, count map o'rniga. Yechim: set emas, count'lar dict'idan (yoki <code>Counter</code> / <code>defaultdict(int)</code>) foydalaning — array'da manfiy sonlar bo'lsa, aynan bir xil prefix sum bir necha xil oldingi pozitsiyada qonuniy ravishda uchrashi mumkin, va har bir uchrash alohida haqiqiy subarray; set esa faqat qiymat ko'rilganini eslaydi, necha marta ko'rilganini emas.</li>
+        <li><code>need</code>ni teskari hisoblash, masalan <code>total - k</code> o'rniga <code>k - total</code>. Yechim: siz qidirayotgan oldingi prefix sum — <code>total - k</code>, chunki sizga <code>total - earlier == k</code> kerak, bu esa <code>earlier == total - k</code>ga aylanadi — aksincha emas; ayirishni almashtirish hech qanday xato chiqarmasdan, shunchaki noto'g'ri sonlarni qaytaradi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The problem talks about <strong>contiguous subarrays</strong> (not subsequences — order and adjacency matter) and asks for a sum, a count of subarrays hitting a target sum, or some property of the total between two points.</li>
+        <li>The array can contain <strong>negative numbers or zero</strong>. Sliding window's usual trick — shrink the window whenever the running total gets too big — breaks down when adding an element can make the total go down instead of up; prefix sum plus hash map doesn't care about sign at all.</li>
+        <li>You need to answer many "does some subarray sum to X" questions, or count how many subarrays satisfy a sum condition, faster than the O(n²) of checking every subarray directly.</li>
+        <li>The problem reduces to a running-total lookup even if it isn't phrased as one — e.g. "longest subarray with equal 0s and 1s" (treat every 0 as -1, then look for a repeated prefix sum of 0), or "subarray sum divisible by k" (store prefix sums modulo k instead of raw totals). Same pattern, different bucket.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Masala <strong>contiguous subarray'lar</strong> haqida gapiradi (subsequence emas — tartib va qo'shnilik muhim) va yig'indini, target yig'indiga teng subarray'lar sonini, yoki ikki nuqta orasidagi total haqidagi biror xususiyatni so'raydi.</li>
+        <li>Array manfiy sonlar yoki nolni o'z ichiga olishi mumkin. Sliding window'ning odatdagi hiylasi — running total juda katta bo'lganda window'ni qisqartirish — buzilib qoladi, chunki element qo'shish totalni oshirish o'rniga pasaytirishi ham mumkin; prefix sum + hash map esa ishorani umuman hisobga olmaydi.</li>
+        <li>Sizga "biror subarray X'ga teng yig'indiga egami" degan ko'plab savollarga javob berish, yoki yig'indi shartini qanoatlantiruvchi subarray'lar sonini sanash kerak — har bir subarray'ni to'g'ridan-to'g'ri tekshirishning O(n²) murakkabligidan tezroq.</li>
+        <li>Masala to'g'ridan-to'g'ri shunday aytilmagan bo'lsa ham running-total lookup'ga tushadi: masalan, "0 va 1 soni teng bo'lgan eng uzun subarray" (har bir 0'ni -1 deb hisoblang, keyin takrorlangan prefix sum 0'ni qidiring), yoki "k'ga bo'linadigan subarray sum" (xom totallar o'rniga totallarni k'ga bo'lgandagi qoldiqni saqlang). Bir xil pattern, boshqa bucket.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener noreferrer">560. Subarray Sum Equals K ↗</a></p>
+      <p><strong>Restated:</strong> given an integer array <code>nums</code> and an integer <code>k</code>, return the number of contiguous subarrays whose elements sum to exactly <code>k</code>.</p>
+      <ol>
+        <li><strong>Spot the shape.</strong> Brute force checks every one of the O(n²) subarrays and sums each one directly — at least O(n²), or O(n³) if each sum is recomputed from scratch rather than extended from the last. "Count subarrays with sum equal to k," on an array that may contain negative numbers, is exactly the signal for prefix sum.</li>
+        <li><strong>Build the prefix-sum idea first</strong> (even though the final code won't store a whole array of it). Define <code>prefix[i]</code> as the sum of <code>nums[0..i-1]</code>. Any subarray <code>nums[i..j-1]</code> then has sum <code>prefix[j] - prefix[i]</code> — one subtraction instead of re-summing.</li>
+        <li><strong>Turn the pair search into a lookup.</strong> For each ending index <code>j</code>, the number of valid starting points is the number of earlier indices <code>i</code> where <code>prefix[i] == prefix[j] - k</code>. Checking every <code>i</code> for every <code>j</code> is still O(n²); storing counts of prefix values seen so far in a hash map turns that inner search into an O(1) lookup.</li>
+        <li><strong>Collapse the array into a single running variable.</strong> Since only the current prefix sum is ever needed at each step — not the whole history — a single variable <code>total</code> replaces <code>prefix[]</code>, updated as the array is scanned.</li>
+        <li><strong>Handle the edge case.</strong> Seed the map with <code>{0: 1}</code> before scanning, so subarrays starting at index 0 are counted correctly, and update the map only after the lookup at each step, so a subarray never matches itself.</li>
+      </ol>
+      <pre class="code">def subarraySum(nums, k):
+    # count: number of subarrays found so far that sum to exactly k
+    # total: running prefix sum -- sum of nums[0..i] at the current index i
+    count, total = 0, 0
+
+    # seen maps a prefix-sum value to how many earlier indices produced it
+    # seed with {0: 1}: the "empty" prefix (before index 0) sums to 0,
+    # so subarrays starting at index 0 can be counted too
+    seen = {0: 1}
+
+    for num in nums:
+        total += num
+
+        # an earlier prefix sum equal to (total - k) means everything
+        # between that earlier position and here sums to exactly k
+        need = total - k
+        count += seen.get(need, 0)
+
+        # record the current total only AFTER the lookup above, so this
+        # position never counts itself as a match when k == 0
+        seen[total] = seen.get(total, 0) + 1
+
+    return count</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener noreferrer">560. Subarray Sum Equals K ↗</a></p>
+      <p><strong>Qayta bayon:</strong> butun sonlardan iborat <code>nums</code> array va butun son <code>k</code> berilgan — elementlari yig'indisi aynan <code>k</code>ga teng bo'lgan contiguous subarray'lar sonini qaytaring.</p>
+      <ol>
+        <li><strong>Shaklni tanib oling.</strong> Brute force O(n²) ta subarray'ning har birini tekshirib, har birini to'g'ridan-to'g'ri yig'adi — bu kamida O(n²) (agar har bir yig'indi oldingisidan davom ettirilmasdan qaytadan hisoblansa, O(n³)). "Yig'indisi k'ga teng subarray'lar sonini sanash", va manfiy sonlar bo'lishi mumkin bo'lgan array — bu aynan prefix sum'ni ishora qiluvchi belgi.</li>
+        <li><strong>Avval prefix-sum g'oyasini quring</strong> (garchi yakuniy kodda uni to'liq array sifatida saqlamasa ham). <code>prefix[i]</code>ni <code>nums[0..i-1]</code>ning yig'indisi deb belgilang. Har qanday subarray <code>nums[i..j-1]</code>ning yig'indisi endi bitta ayirish bo'ladi: <code>prefix[j] - prefix[i]</code>.</li>
+        <li><strong>Juftlik qidiruvini lookup'ga aylantiring.</strong> Har bir tugash indeksi <code>j</code> uchun, to'g'ri boshlanish nuqtalari soni — <code>prefix[i] == prefix[j] - k</code> bo'lgan oldingi <code>i</code> indekslarining soni. Har bir <code>j</code> uchun har bir <code>i</code>ni tekshirish hali ham O(n²); hozirgacha ko'rilgan prefix qiymatlarning count'ini hash map'da saqlash bu ichki qidiruvni O(1) lookup'ga aylantiradi.</li>
+        <li><strong>Array'ni bitta running o'zgaruvchiga siqing.</strong> Chunki har bir qadamda faqat hozirgi prefix sum kerak (butun tarix array emas), <code>prefix[]</code> o'rniga bitta <code>total</code> o'zgaruvchisi ishlatiladi, array skanerlanayotganda yangilanib boradi.</li>
+        <li><strong>Chekka holatni hal qiling.</strong> Skanerlashdan oldin map'ni <code>{0: 1}</code> bilan urug'lantiring, shunda index 0'dan boshlanadigan subarray'lar to'g'ri sanaladi, va map'ni har bir qadamda faqat lookup'dan keyin yangilang, shunda subarray hech qachon o'z-o'ziga mos kelmaydi.</li>
+      </ol>
+      <pre class="code">def subarraySum(nums, k):
+    # count: number of subarrays found so far that sum to exactly k
+    # total: running prefix sum -- sum of nums[0..i] at the current index i
+    count, total = 0, 0
+
+    # seen maps a prefix-sum value to how many earlier indices produced it
+    # seed with {0: 1}: the "empty" prefix (before index 0) sums to 0,
+    # so subarrays starting at index 0 can be counted too
+    seen = {0: 1}
+
+    for num in nums:
+        total += num
+
+        # an earlier prefix sum equal to (total - k) means everything
+        # between that earlier position and here sums to exactly k
+        need = total - k
+        count += seen.get(need, 0)
+
+        # record the current total only AFTER the lookup above, so this
+        # position never counts itself as a match when k == 0
+        seen[total] = seen.get(total, 0) + 1
+
+    return count</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">In the equation <code>prefix[j] − prefix[i] = k</code>, what does <code>prefix[j] − prefix[i]</code> represent in terms of the original array?</button>
+        <div class="quiz-a" hidden>It's the sum of the elements strictly after position i up through position j — i.e. <code>nums[i+1] + nums[i+2] + ... + nums[j]</code>. <code>prefix[j]</code> is the sum of everything from the start through j, and <code>prefix[i]</code> is the sum of everything from the start through i; subtracting removes exactly the first i+1 elements, leaving the subarray that starts right after i and ends at j.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does storing running totals in a hash map turn subarray counting into an O(n) algorithm instead of O(n²)?</button>
+        <div class="quiz-a" hidden>Without the hash map, answering "has an earlier position had a prefix sum equal to (total − k)?" means scanning back through every earlier position — O(n) work at each of the n positions, for O(n²) overall. A hash map trades that scan for an O(1) average-time lookup and update per position, so each of the n positions does a constant amount of work, and the total runtime is O(n).</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why must the hash map be seeded with <code>{0: 1}</code> before the loop starts, instead of beginning empty?</button>
+        <div class="quiz-a" hidden>A prefix sum of 0 represents the state before any elements have been added — an "empty" prefix. If a subarray starts at index 0 and its running total happens to equal k by the time it ends at some index j, the lookup at j needs <code>need = total − k = 0</code> to already be recorded as having occurred once. Seeding <code>{0: 1}</code> plants that virtual "occurred before any real element" entry, so subarrays starting right at the beginning of the array get counted just like any other.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q"><code>prefix[j] − prefix[i] = k</code> tenglamasida, <code>prefix[j] − prefix[i]</code> miqdori original array bo'yicha nimani anglatadi?</button>
+        <div class="quiz-a" hidden>Bu i pozitsiyadan qat'iy keyin boshlanib, j pozitsiyagacha bo'lgan elementlarning yig'indisi — ya'ni <code>nums[i+1] + nums[i+2] + ... + nums[j]</code>. <code>prefix[j]</code> — boshidan j'gacha bo'lgan hamma narsaning yig'indisi, <code>prefix[i]</code> esa boshidan i'gacha bo'lgan hamma narsaning yig'indisi; ayirish aynan birinchi i+1 ta elementni olib tashlaydi, va i'dan darhol keyin boshlanib j'da tugaydigan subarray qoladi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega running total'larni hash map'da saqlash subarray sanashni O(n²) o'rniga O(n) algoritmga aylantiradi?</button>
+        <div class="quiz-a" hidden>Hash map bo'lmasa, "oldingi biror pozitsiyaning prefix sum'i (total − k)ga teng bo'lganmi?" degan savolga javob berish har bir oldingi pozitsiyani qayta skanerlashni talab qiladi — n ta pozitsiyaning har birida O(n) ish, jami O(n²). Hash map bu skanerlashni har bir pozitsiyada o'rtacha O(1) vaqtli lookup va update'ga almashtiradi, shuning uchun n ta pozitsiyaning har biri doimiy miqdordagi ish bajaradi, va jami runtime O(n) bo'ladi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega hash map loop boshlanishidan oldin <code>{0: 1}</code> bilan urug'lantirilishi kerak, bo'sh boshlash o'rniga?</button>
+        <div class="quiz-a" hidden>Prefix sum 0 — hech qanday element qo'shilmagan holatni, ya'ni "bo'sh" prefixni bildiradi. Agar subarray index 0'dan boshlansa va uning running totali biror j indeksda tugaganda aynan k'ga teng bo'lib qolsa, j'dagi lookup <code>need = total − k = 0</code> ning avval bir marta uchragani deb qayd etilgan bo'lishini talab qiladi. <code>{0: 1}</code> bilan urug'lantirish aynan shu virtual "har qanday haqiqiy elementdan oldin uchragan" yozuvni o'rnatadi, shunda array boshida boshlanadigan subarray'lar ham boshqalari kabi sanaladi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="fast-slow-pointers.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Fast &amp; Slow Pointers</span>
+      </a>
+      <a href="dp-1d.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>1D Dynamic Programming →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="fast-slow-pointers.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Fast &amp; Slow Pointers</span>
+      </a>
+      <a href="dp-1d.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>1D Dynamic Programming →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
