@@ -30,17 +30,16 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="intuition-viz">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of bubble sort comparing and swapping seven bars"></svg>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture a line of people standing shoulder to shoulder, arranged by height but completely out of order. You start at one end and walk down the line, looking at each pair of neighbors. If the person on the left is taller than the person on the right, you ask them to swap places. Then you step to the next pair and do the same thing, all the way to the end of the line.</p>
-      <p>Do one full walk like that, and something interesting happens: the tallest person in the entire line ends up at the very last position. It doesn't matter where they started — every time they were compared to a shorter neighbor, they kept getting swapped rightward, so they "bubbled" all the way to the end. That's where the name comes from.</p>
-      <p>Now do a second walk, ignoring the person who already settled at the end. The second-tallest person bubbles into place. Repeat this enough times — one fewer position to check each time — and the whole line ends up sorted. It isn't fast, but it's honest: every step is a simple, local decision, which makes bubble sort the easiest place to start learning how sorting algorithms think.</p>
+      <p>Watch the bars below: each pass walks left to right, swapping any two neighbors that are out of order. The largest remaining value always "bubbles" to the end of the unsorted range — do enough passes and the whole row settles into order, one simple local swap at a time.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Bo'y bo'yicha saflangan, lekin tartibi aralashib ketgan odamlar qatorini tasavvur qiling. Qatorning bir uchidan boshlab, har bir qo'shni juftlikni tekshirib boring. Agar chapdagi odam o'ngdagisidan balandroq bo'lsa, ularni joy almashtirishga — swap qilishga — so'rang. Keyin navbatdagi juftlikka o'ting va xuddi shunday qiling — qator oxirigacha.</p>
-      <p>Shunday bitta to'liq yurish (pass) qilgach, qiziq narsa yuz beradi: butun qatordagi eng baland odam aynan oxirgi o'ringa boradi. U qayerdan boshlagani muhim emas — har safar undan pastroq qo'shniga duch kelganida, o'ngga surilib borgan, ya'ni oxirigacha "suzib boradi" (bubble). Nom ham shundan kelib chiqqan.</p>
-      <p>Endi ikkinchi pass'ni qiling, lekin allaqachon joyiga tushgan oxirgi odamni hisobga olmang. Ikkinchi eng baland odam ham o'z o'rniga suzib boradi. Buni yetarlicha takrorlasangiz — har safar tekshiriladigan qism bir elementga qisqarib boradi — butun qator saralanadi. Bu tez emas, lekin halol: har bir qadam oddiy, mahalliy qaror, shu sababli bubble sort saralash algoritmlari qanday fikrlashini o'rganishni boshlash uchun eng oson joy.</p>
+      <p>Quyidagi ustunlarga qarang: har bir pass chapdan o'ngga yurib, tartibsiz turgan har qanday qo'shni juftlikni almashtiradi. Qolgan eng katta qiymat doim tartiblanmagan qismning oxiriga "suzib" boradi — yetarlicha pass qilinsa, butun qator tartiblanadi, har safar bitta oddiy, mahalliy almashtirish orqali.</p>
     </div>
   </section>
 
@@ -250,5 +249,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-bubble-sort.js" defer></script>
 </body>
 </html>
