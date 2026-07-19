@@ -67,18 +67,19 @@
     }
   }
 
-  var cache = { svg: null, rects: null };
+  var rectCaches = new WeakMap();
 
   function renderFrame(svgEl, frame){
-    if (cache.svg !== svgEl) {
+    var rects = rectCaches.get(svgEl);
+    if (!rects) {
       while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
-      cache.svg = svgEl;
-      cache.rects = {};
+      rects = {};
       frame.bars.forEach(function(bar){
         var rect = document.createElementNS(SVG_NS, 'rect');
         svgEl.appendChild(rect);
-        cache.rects[bar.id] = rect;
+        rects[bar.id] = rect;
       });
+      rectCaches.set(svgEl, rects);
     }
 
     var n = frame.bars.length;
@@ -87,7 +88,7 @@
     var maxValue = Math.max.apply(null, frame.bars.map(function(bar){ return bar.value; }));
 
     frame.bars.forEach(function(bar){
-      var rect = cache.rects[bar.id];
+      var rect = rects[bar.id];
       var x = PAD_X + bar.position * (barWidth + GAP);
       var h = (bar.value / maxValue) * MAX_BAR_H;
       var y = BASELINE - h;

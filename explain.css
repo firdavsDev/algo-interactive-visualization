@@ -53,8 +53,8 @@ body.lang-uz .i-en{ display:none !important; }
 .explain-section ol{ color:var(--ink-soft); padding-left:22px; }
 .explain-section li + li{ margin-top:6px; }
 
-/* ---------- intuition animation ---------- */
-.intuition-viz{
+/* ---------- animation figures ---------- */
+.viz-plate{
   position:relative;
   height:140px;
   margin-bottom:20px;
@@ -62,8 +62,8 @@ body.lang-uz .i-en{ display:none !important; }
   background:var(--plate);
   border:1px solid var(--line);
 }
-.intuition-viz svg{ width:100%; height:100%; display:block; }
-.intuition-viz rect{ transition:x .35s ease, fill .2s ease, stroke .2s ease; }
+.viz-plate svg{ width:100%; height:100%; display:block; }
+.viz-plate rect{ transition:x .35s ease, fill .2s ease, stroke .2s ease; }
 .viz-replay{
   position:absolute;
   top:10px; right:10px;
@@ -78,7 +78,7 @@ body.lang-uz .i-en{ display:none !important; }
 .viz-replay:hover{ color:var(--rust); border-color:var(--rust); }
 
 @media (prefers-reduced-motion: reduce){
-  .intuition-viz rect{ transition:none; }
+  .viz-plate rect{ transition:none; }
 }
 
 /* ---------- python code blocks ---------- */
