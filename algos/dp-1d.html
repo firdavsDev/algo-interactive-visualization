@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1D Dynamic Programming — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 08 · O(n) time, O(n) space</div>
+      <h1>1D Dynamic Programming</h1>
+      <p class="explain-tagline">Climbing n stairs, one or two steps at a time — how many distinct ways are there to reach the top? Rather than re-deriving the answer for every n from scratch, build a table left to right: the answer for n is just the answer for n−1 plus the answer for n−2, already sitting in the table. Once that idea is clear, the whole table collapses into two rolling variables — same answer, constant space.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">08-namuna · O(n) vaqt, O(n) xotira</div>
+      <h1>1D Dynamic Programming</h1>
+      <p class="explain-tagline">n ta zinapoyaga bir yoki ikki qadamda chiqish — tepaga chiqishning nechta xil yo'li bor? Har bir n uchun javobni qaytadan hisoblash o'rniga, jadvalni chapdan o'ngga to'ldiring: n uchun javob — jadvalda allaqachon turgan n−1 va n−2 javoblarining yig'indisi, xolos. Bu g'oya aniq bo'lgach, butun jadval ikkita rolling o'zgaruvchiga siqiladi — javob bir xil, xotira esa doimiy.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Imagine a staircase with n steps, and a rule: each move takes you up either 1 step or 2 steps. Standing at the bottom, how many distinct sequences of moves land you exactly on the top step? For a small staircase you could just list them out by hand, but as the number of steps grows, the number of sequences grows fast, and listing them stops being practical.</p>
+      <p>Here's the key observation: whatever sequence of moves got you to step n, the very last move in that sequence was either a single step from step n−1, or a double step from step n−2 — there's no third option. So every way of reaching step n falls into exactly one of those two groups, which means the total number of ways to reach step n is simply the number of ways to reach step n−1 plus the number of ways to reach step n−2. A big problem just turned into two smaller versions of the exact same problem.</p>
+      <p>That's the core idea of dynamic programming: break a problem into smaller copies of itself, solve the smallest ones first, and reuse those answers instead of recomputing them. Instead of solving "ways to reach step n" by working backward and re-deriving n−1 and n−2 from scratch every time, keep a table — one slot per step — and fill it forward from the bottom. By the time the table reaches slot n, the answers for n−1 and n−2 are already sitting right there, ready to be added.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>n ta zinapoyadan iborat zinapoyani tasavvur qiling, va bitta qoida bor: har bir harakat sizni 1 qadam yoki 2 qadam yuqoriga ko'taradi. Pastda turib, tepadagi zinapoyaga aynan tushish uchun nechta xil harakatlar ketma-ketligi bor? Kichik zinapoya uchun buni qo'lda sanab chiqish mumkin, lekin zinapoyalar soni ortishi bilan ketma-ketliklar soni tez o'sadi, va sanab chiqish amaliy bo'lmay qoladi.</p>
+      <p>Mana asosiy kuzatuv: n-zinapoyaga olib kelgan har qanday harakatlar ketma-ketligida, o'sha ketma-ketlikdagi eng oxirgi harakat — yo (n−1)-zinapoyadan bitta qadam, yoki (n−2)-zinapoyadan ikkita qadam bo'lgan — uchinchi variant yo'q. Demak, n-zinapoyaga yetib borishning har bir yo'li aynan shu ikki guruhning biriga tushadi, ya'ni n-zinapoyaga yetib borish yo'llarining jami soni — (n−1)-zinapoyaga yetib borish yo'llari soni bilan (n−2)-zinapoyaga yetib borish yo'llari sonining yig'indisi, xolos. Katta masala aynan shu masalaning ikkita kichikroq nusxasiga aylandi.</p>
+      <p>Dinamik dasturlashning asosiy g'oyasi aynan shu: masalani o'zining kichikroq nusxalariga bo'lish, eng kichiklarini avval yechish, va javoblarni qaytadan hisoblash o'rniga qayta ishlatish. "n-zinapoyaga yetish yo'llari"ni orqaga qarab, har safar n−1 va n−2'ni qaytadan hisoblab yechish o'rniga, jadval — har bir zinapoya uchun bitta katakcha — saqlang va uni pastdan boshlab oldinga to'ldiring. Jadval n-katakchaga yetganda, n−1 va n−2 uchun javoblar allaqachon o'sha yerda turibdi, qo'shishga tayyor.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Recognize the recurrence: the number of ways to reach step i equals the number of ways to reach step i−1 (then take one more step) plus the number of ways to reach step i−2 (then take two more steps).</li>
+        <li>Nail down the two base cases directly, since the recurrence needs both to get started: reaching step 1 has exactly 1 way (a single step), and reaching step 2 has exactly 2 ways (two single steps, or one double step).</li>
+        <li>Create an array <code>dp</code> with one slot per step, from 0 up to n.</li>
+        <li>Seed the table with the base cases: <code>dp[1] = 1</code> and <code>dp[2] = 2</code>.</li>
+        <li>Walk <code>i</code> from 3 up to n, filling the table strictly left to right, one slot at a time.</li>
+        <li>At each <code>i</code>, compute <code>dp[i] = dp[i-1] + dp[i-2]</code>. Because the table is filled in increasing order of <code>i</code>, both <code>dp[i-1]</code> and <code>dp[i-2]</code> are already sitting in the table by the time <code>dp[i]</code> needs them — nothing is recomputed, nothing is guessed.</li>
+        <li>After the loop finishes, <code>dp[n]</code> holds the answer: the total number of distinct ways to climb all n stairs.</li>
+        <li>Notice that filling <code>dp[i]</code> only ever touches the two most recent entries, <code>dp[i-1]</code> and <code>dp[i-2]</code> — every older entry is never read again. That observation is what later motivates replacing the whole table with two rolling variables (see Complexity).</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Recurrence'ni tanib oling: i-zinapoyaga yetish yo'llari soni — (i−1)-zinapoyaga yetish yo'llari soniga (keyin yana bitta qadam qo'yiladi) va (i−2)-zinapoyaga yetish yo'llari soniga (keyin yana ikkita qadam qo'yiladi) teng.</li>
+        <li>Ikkita base case'ni aniq belgilang, chunki recurrence boshlanishi uchun ikkalasi ham kerak: 1-zinapoyaga yetish aynan 1 yo'lga ega (bitta qadam), 2-zinapoyaga yetish esa aynan 2 yo'lga ega (ikkita bitta qadam, yoki bitta ikkita qadam).</li>
+        <li>Har bir zinapoya uchun bitta katakcha bo'lgan <code>dp</code> array yarating, 0'dan n'gacha.</li>
+        <li>Jadvalni base case'lar bilan urug'lantiring: <code>dp[1] = 1</code> va <code>dp[2] = 2</code>.</li>
+        <li><code>i</code>ni 3'dan n'gacha yurgizing, jadvalni qat'iy ravishda chapdan o'ngga, bir vaqtning o'zida bitta katakcha to'ldirib boring.</li>
+        <li>Har bir <code>i</code>da <code>dp[i] = dp[i-1] + dp[i-2]</code>ni hisoblang. Jadval <code>i</code>ning o'sib boruvchi tartibida to'ldirilgani uchun, <code>dp[i-1]</code> va <code>dp[i-2]</code> ikkalasi ham <code>dp[i]</code>ga kerak bo'lgan paytda allaqachon jadvalda turibdi — hech narsa qaytadan hisoblanmaydi, hech narsa taxmin qilinmaydi.</li>
+        <li>Loop tugagach, <code>dp[n]</code> javobni saqlaydi: barcha n ta zinapoyaga chiqishning jami xil yo'llari soni.</li>
+        <li>E'tibor bering: <code>dp[i]</code>ni to'ldirish faqat eng so'nggi ikkita yozuvga — <code>dp[i-1]</code> va <code>dp[i-2]</code>ga — tegadi, undan oldingi har qanday yozuv boshqa hech qachon o'qilmaydi. Aynan shu kuzatuv keyinchalik butun jadvalni ikkita rolling o'zgaruvchiga almashtirishga turtki beradi (Murakkablik bo'limiga qarang).</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(n).</strong> Whether the full table or just two rolling variables are kept, the work is the same: one pass over <code>i</code> from 3 up to n, doing one addition per step. There's no nested loop and no repeated recomputation, so the total work scales linearly with n.</p>
+      <p><strong>Space: O(n) with the array, O(1) with rolling variables.</strong> The straightforward version above stores every <code>dp[i]</code> in an array of length n+1, so memory use grows linearly with n. But step 8 already pointed out that filling <code>dp[i]</code> only ever needs the two most recent entries — everything before <code>dp[i-2]</code> is never touched again. So instead of an array, keep two plain variables, say <code>prev2</code> and <code>prev1</code>, holding the last two answers, and slide them forward each iteration: the new value becomes <code>prev1</code>, and the old <code>prev1</code> becomes the new <code>prev2</code>. That's the O(1)-space rolling-variable version — same recurrence, same time complexity, but constant extra memory no matter how large n gets.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(n).</strong> To'liq jadval saqlansa ham, faqat ikkita rolling o'zgaruvchi saqlansa ham, ish bir xil: <code>i</code> bo'yicha 3'dan n'gacha bitta pass, har bir qadamda bitta qo'shish. Nested loop yo'q, qayta hisoblash yo'q, shuning uchun jami ish n'ga chiziqli proportsional o'sadi.</p>
+      <p><strong>Xotira: array bilan O(n), rolling o'zgaruvchilar bilan O(1).</strong> Yuqoridagi to'g'ridan-to'g'ri versiya har bir <code>dp[i]</code>ni n+1 uzunlikdagi array'da saqlaydi, shuning uchun xotira sarfi n'ga chiziqli proportsional o'sadi. Lekin 8-qadamda allaqachon ta'kidlanganidek, <code>dp[i]</code>ni to'ldirish faqat eng so'nggi ikkita yozuvga muhtoj — <code>dp[i-2]</code>dan oldingi hech narsa boshqa hech qachon ishlatilmaydi. Shuning uchun array o'rniga oxirgi ikkita javobni saqlaydigan ikkita oddiy o'zgaruvchi, aytaylik <code>prev2</code> va <code>prev1</code>, tuting va ularni har bir iteratsiyada oldinga suring: yangi qiymat <code>prev1</code>ga aylanadi, eski <code>prev1</code> esa yangi <code>prev2</code>ga aylanadi. Bu — O(1)-xotirali rolling-o'zgaruvchi versiya: bir xil recurrence, bir xil vaqt murakkabligi, lekin n qanchalik katta bo'lmasin, doimiy qo'shimcha xotira.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Getting the base cases wrong — e.g. setting <code>dp[1] = dp[2] = 1</code> instead of <code>dp[1] = 1, dp[2] = 2</code>, or forgetting that reaching step 2 has two ways, not one. Fix: work out the first two answers by hand before writing any loop, and seed the table with exactly those values — every later entry inherits any mistake made here.</li>
+        <li>Writing the naive recursive version straight from the recurrence — <code>ways(n) = ways(n-1) + ways(n-2)</code> — with no memoization. It's correct, but it recomputes the same smaller subproblems over and over (the same call to <code>ways(n-2)</code> happens once inside <code>ways(n-1)</code>'s work and again as a direct call), so runtime blows up exponentially. Fix: either cache results with memoization, or build the answer bottom-up with a table so each subproblem is solved exactly once.</li>
+        <li>Off-by-one errors in the loop bound, e.g. looping with <code>range(3, n)</code> instead of <code>range(3, n+1)</code>. Fix: since <code>range</code> excludes its endpoint, the loop must go up to and include n, so the last table slot actually gets filled — otherwise the function silently returns the answer for n−1 instead of n.</li>
+        <li>Updating the two rolling variables in the wrong order, e.g. writing <code>prev2 = prev1</code> on one line and <code>prev1 = prev2 + prev1</code> on the next. The second line now reads the already-overwritten <code>prev2</code> (which is really the old <code>prev1</code>), so the new <code>prev1</code> ends up double the old one instead of following the real recurrence. Fix: compute both new values from the old ones in a single simultaneous step, e.g. <code>prev2, prev1 = prev1, prev2 + prev1</code>, so nothing gets overwritten before it's read.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Base case'larni noto'g'ri belgilash — masalan, <code>dp[1] = 1, dp[2] = 2</code> o'rniga <code>dp[1] = dp[2] = 1</code> deb qo'yish, yoki 2-zinapoyaga yetishning ikkita yo'li borligini, bittasi emasligini unutish. Yechim: har qanday loop yozishdan oldin birinchi ikkita javobni qo'lda hisoblab chiqing va jadvalni aynan shu qiymatlar bilan urug'lantiring — keyingi har bir yozuv shu yerda qilingan har qanday xatoni meros qilib oladi.</li>
+        <li>Recurrence'dan to'g'ridan-to'g'ri naive recursive versiyani yozish — <code>ways(n) = ways(n-1) + ways(n-2)</code> — memoization'siz. Bu to'g'ri, lekin bir xil kichikroq subproblem'larni qayta-qayta hisoblaydi (<code>ways(n-2)</code>ga bo'lgan bir xil chaqiruv bir marta <code>ways(n-1)</code>ning ishi ichida, yana bir marta to'g'ridan-to'g'ri chaqiruv sifatida sodir bo'ladi), shuning uchun runtime eksponensial darajada o'sib ketadi. Yechim: natijalarni memoization bilan cache qiling, yoki jadval yordamida javobni pastdan boshlab quring, shunda har bir subproblem aynan bir marta yechiladi.</li>
+        <li>Loop chegarasida off-by-one xatosi, masalan <code>range(3, n+1)</code> o'rniga <code>range(3, n)</code> bilan loop qilish. Yechim: <code>range</code> o'z oxirgi nuqtasini o'z ichiga olmagani uchun, loop n'gacha va n'ni ham o'z ichiga olgan holda borishi kerak, shunda jadvalning oxirgi katakchasi haqiqatan ham to'ldiriladi — aks holda funksiya sezdirmasdan n o'rniga n−1 uchun javobni qaytaradi.</li>
+        <li>Ikkita rolling o'zgaruvchini noto'g'ri tartibda yangilash, masalan bir qatorda <code>prev2 = prev1</code>, keyingi qatorda <code>prev1 = prev2 + prev1</code> deb yozish. Ikkinchi qator endi allaqachon qayta yozilgan <code>prev2</code>ni (bu aslida eski <code>prev1</code>) o'qiydi, shuning uchun yangi <code>prev1</code> haqiqiy recurrence'ga ergashish o'rniga eskisining ikki barobariga aylanadi. Yechim: ikkala yangi qiymatni eskilaridan bitta bir vaqtdagi qadamda hisoblang, masalan <code>prev2, prev1 = prev1, prev2 + prev1</code>, shunda hech narsa o'qilishidan oldin qayta yozilmaydi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The answer for position n can be written as a formula using the answers for a small, fixed number of earlier positions (like n−1 and n−2) — common in "count the ways," "minimum cost to reach," or "maximum value ending at" problems over a sequence.</li>
+        <li>The problem has <strong>overlapping subproblems</strong>: solved recursively without caching, the same smaller subproblem gets recomputed many times. If a plain recursive solution feels correct but suspiciously slow, that's the signal to tabulate instead.</li>
+        <li>The problem is framed over a single sequence, index, or count (a line of stairs, a row of houses, a length n) rather than over two separate arrays or a grid — that's the "1D" in 1D DP, as opposed to a 2D table for problems like edit distance.</li>
+        <li>The recurrence only reaches back a constant number of steps (like i−1 and i−2, not "all previous i"). That's the cue that the full table isn't actually needed — two or three rolling variables can replace it for O(1) space.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>n-pozitsiya uchun javobni oldingi kichik, belgilangan sondagi pozitsiyalar (masalan, n−1 va n−2) javoblari orqali formula sifatida yozish mumkin — bu ketma-ketlik ustidagi "yo'llar sonini sanash", "yetib borishning minimal narxi", yoki "biror joyda tugaydigan maksimal qiymat" kabi masalalarda keng uchraydi.</li>
+        <li>Masalada <strong>overlapping subproblem'lar</strong> bor: cache'siz rekursiv yechilsa, bir xil kichikroq subproblem ko'p marta qayta hisoblanadi. Agar oddiy rekursiv yechim to'g'riday tuyulsa-yu, shubhali darajada sekin ishlasa — bu jadvallashtirish kerakligining belgisi.</li>
+        <li>Masala ikkita alohida array yoki grid ustida emas, balki bitta ketma-ketlik, indeks yoki son (zinapoyalar qatori, uylar qatori, n uzunlik) ustida qurilgan — bu "1D" so'zining ma'nosi 1D DP'da, edit distance kabi masalalar uchun kerak bo'ladigan 2D jadvaldan farqli o'laroq.</li>
+        <li>Recurrence faqat doimiy sondagi qadamlarga orqaga qaraydi (masalan, i−1 va i−2, "barcha oldingi i" emas). Bu — to'liq jadvalning aslida kerak emasligining belgisi: ikkita yoki uchta rolling o'zgaruvchi uni O(1) xotira uchun almashtirishi mumkin.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/climbing-stairs/" target="_blank" rel="noopener noreferrer">70. Climbing Stairs ↗</a></p>
+      <p><strong>Restated:</strong> given an integer <code>n</code> representing a staircase of n steps, and a rule that each move climbs either 1 or 2 steps, return the number of distinct sequences of moves that reach exactly the top (step n).</p>
+      <ol>
+        <li><strong>Spot the shape.</strong> The last move to reach step n was either a single step from n−1 or a double step from n−2, and no other option exists — so <code>ways(n) = ways(n-1) + ways(n-2)</code>. That's a recurrence hiding inside a staircase story.</li>
+        <li><strong>Try the direct recursive translation.</strong> <code>ways(n)</code> calling <code>ways(n-1)</code> and <code>ways(n-2)</code> mirrors the recurrence exactly and gives a correct answer, but without caching, the same smaller values (like <code>ways(n-2)</code>) get recomputed from scratch every time they're needed — the call tree grows exponentially, roughly O(2ⁿ).</li>
+        <li><strong>Tabulate bottom-up instead.</strong> Build a <code>dp</code> array, seed the two base cases (<code>dp[1] = 1</code>, <code>dp[2] = 2</code>), and fill the rest left to right with <code>dp[i] = dp[i-1] + dp[i-2]</code>. Every subproblem is now solved exactly once — O(n) time, O(n) space.</li>
+        <li><strong>Notice the table is bigger than it needs to be.</strong> Filling <code>dp[i]</code> only ever reads <code>dp[i-1]</code> and <code>dp[i-2]</code> — nothing further back is ever touched again, so keeping the whole array is wasted memory.</li>
+        <li><strong>Collapse it to two rolling variables.</strong> Replace the array with <code>prev2</code> and <code>prev1</code>, sliding them forward each iteration. Same recurrence, same O(n) time, but O(1) space.</li>
+      </ol>
+      <p>The bottom-up array version first, matching the table-filling idea above:</p>
+      <pre class="code">def climb_stairs(n):
+    # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
+    if n <= 2:
+        return n
+
+    # dp[i] = number of distinct ways to reach step i
+    dp = [0] * (n + 1)
+    dp[1], dp[2] = 1, 2
+
+    # fill the table left to right -- each answer reuses the two before it
+    for i in range(3, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+
+    return dp[n]</pre>
+      <p>The optimized, final solution — same logic, O(1) space via two rolling variables:</p>
+      <pre class="code">def climb_stairs(n):
+    # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
+    if n <= 2:
+        return n
+
+    # prev2 = ways to reach two steps back, prev1 = ways to reach one step back
+    prev2, prev1 = 1, 2
+
+    for i in range(3, n + 1):
+        # compute both new values from the old ones in one step, so
+        # neither variable is overwritten before it's read
+        prev2, prev1 = prev1, prev2 + prev1
+
+    # prev1 now holds the answer for step n
+    return prev1</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/climbing-stairs/" target="_blank" rel="noopener noreferrer">70. Climbing Stairs ↗</a></p>
+      <p><strong>Qayta bayon:</strong> n ta zinapoyadan iborat zinapoyani ifodalovchi butun son <code>n</code> berilgan, har bir harakat 1 yoki 2 qadam ko'tariladi — tepaga (n-zinapoyaga) aynan yetib boradigan xil harakatlar ketma-ketliklari sonini qaytaring.</p>
+      <ol>
+        <li><strong>Shaklni tanib oling.</strong> n-zinapoyaga yetgan oxirgi harakat — yo (n−1)dan bitta qadam, yoki (n−2)dan ikkita qadam, boshqa variant yo'q — shuning uchun <code>ways(n) = ways(n-1) + ways(n-2)</code>. Bu zinapoya hikoyasi ichiga yashiringan recurrence.</li>
+        <li><strong>To'g'ridan-to'g'ri rekursiv tarjimani sinab ko'ring.</strong> <code>ways(n)</code>ning <code>ways(n-1)</code> va <code>ways(n-2)</code>ni chaqirishi recurrence'ni aynan aks ettiradi va to'g'ri javob beradi, lekin cache'siz, bir xil kichikroq qiymatlar (masalan, <code>ways(n-2)</code>) har safar kerak bo'lganda qaytadan boshidan hisoblanadi — chaqiruvlar daraxti eksponensial o'sadi, taxminan O(2ⁿ).</li>
+        <li><strong>Buning o'rniga pastdan boshlab jadvallang.</strong> <code>dp</code> array quring, ikkita base case'ni urug'lantiring (<code>dp[1] = 1</code>, <code>dp[2] = 2</code>), va qolganini chapdan o'ngga <code>dp[i] = dp[i-1] + dp[i-2]</code> bilan to'ldiring. Endi har bir subproblem aynan bir marta yechiladi — O(n) vaqt, O(n) xotira.</li>
+        <li><strong>Jadval kerakidan katta ekanligiga e'tibor bering.</strong> <code>dp[i]</code>ni to'ldirish faqat <code>dp[i-1]</code> va <code>dp[i-2]</code>ni o'qiydi — undan uzoqroqdagi hech narsa boshqa hech qachon ishlatilmaydi, shuning uchun butun array'ni saqlash behuda xotira sarfi.</li>
+        <li><strong>Uni ikkita rolling o'zgaruvchiga siqing.</strong> Array'ni <code>prev2</code> va <code>prev1</code> bilan almashtiring, har bir iteratsiyada ularni oldinga suring. Bir xil recurrence, bir xil O(n) vaqt, lekin O(1) xotira.</li>
+      </ol>
+      <p>Avval bottom-up array versiyasi, yuqoridagi jadval-to'ldirish g'oyasiga mos ravishda:</p>
+      <pre class="code">def climb_stairs(n):
+    # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
+    if n <= 2:
+        return n
+
+    # dp[i] = number of distinct ways to reach step i
+    dp = [0] * (n + 1)
+    dp[1], dp[2] = 1, 2
+
+    # fill the table left to right -- each answer reuses the two before it
+    for i in range(3, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+
+    return dp[n]</pre>
+      <p>Optimallashtirilgan, yakuniy yechim — bir xil mantiq, ikkita rolling o'zgaruvchi orqali O(1) xotira:</p>
+      <pre class="code">def climb_stairs(n):
+    # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
+    if n <= 2:
+        return n
+
+    # prev2 = ways to reach two steps back, prev1 = ways to reach one step back
+    prev2, prev1 = 1, 2
+
+    for i in range(3, n + 1):
+        # compute both new values from the old ones in one step, so
+        # neither variable is overwritten before it's read
+        prev2, prev1 = prev1, prev2 + prev1
+
+    # prev1 now holds the answer for step n
+    return prev1</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">The climbing-stairs recurrence is <code>ways(n) = ways(n-1) + ways(n-2)</code>. How does this relate to the Fibonacci sequence — are the two sequences identical?</button>
+        <div class="quiz-a" hidden>It's the exact same recurrence as Fibonacci: each term is the sum of the two terms before it. The values aren't identical, though, because the base cases differ — climbing stairs starts from <code>ways(1) = 1, ways(2) = 2</code>, while the classic Fibonacci sequence starts from <code>F(1) = 1, F(2) = 1</code>. Working through the values shows <code>ways(n)</code> equals <code>F(n+1)</code> — same shape, shifted by one position.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why must the table (or the rolling variables) be filled bottom-up, left to right, rather than starting from n and recursing downward without caching?</button>
+        <div class="quiz-a" hidden>Filling left to right guarantees that <code>dp[i-1]</code> and <code>dp[i-2]</code> are already computed and sitting in the table (or held in the rolling variables) the moment <code>dp[i]</code> needs them — every subproblem gets solved exactly once, in order. Recursing downward from n without caching solves the same smaller subproblems repeatedly (<code>ways(n-2)</code> gets computed once as part of <code>ways(n-1)</code>'s work, and again as its own direct call), and that duplication compounds at every level, which is exactly the exponential blow-up bottom-up filling avoids.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does collapsing the dp array into two rolling variables (<code>prev2</code>, <code>prev1</code>) still give the correct answer, even though the full table of past values is gone?</button>
+        <div class="quiz-a" hidden>Because the recurrence <code>dp[i] = dp[i-1] + dp[i-2]</code> only ever looks two steps back. Once <code>dp[i]</code> has been computed, <code>dp[i-3]</code> and everything before it is never read again by any future step, so keeping the entire array is wasted memory. Two variables that slide forward each iteration hold exactly the information the next step needs and nothing more, which is why space drops from O(n) to O(1) while the time complexity and the final answer stay exactly the same.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Zinapoyaga chiqish recurrence'i <code>ways(n) = ways(n-1) + ways(n-2)</code>. Bu Fibonacci ketma-ketligiga qanday bog'liq — ikkala ketma-ketlik bir xilmi?</button>
+        <div class="quiz-a" hidden>Bu Fibonacci bilan aynan bir xil recurrence: har bir had oldingi ikkita hadning yig'indisi. Lekin qiymatlar bir xil emas, chunki base case'lar farq qiladi — zinapoyaga chiqish <code>ways(1) = 1, ways(2) = 2</code>dan boshlanadi, klassik Fibonacci ketma-ketligi esa <code>F(1) = 1, F(2) = 1</code>dan boshlanadi. Qiymatlarni hisoblab chiqsak, <code>ways(n)</code> — <code>F(n+1)</code>ga teng ekanligi ko'rinadi: bir xil shakl, faqat bitta pozitsiyaga siljigan.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega jadval (yoki rolling o'zgaruvchilar) pastdan boshlab, chapdan o'ngga to'ldirilishi kerak, n'dan boshlab cache'siz orqaga rekursiya qilish o'rniga?</button>
+        <div class="quiz-a" hidden>Chapdan o'ngga to'ldirish <code>dp[i-1]</code> va <code>dp[i-2]</code>ning <code>dp[i]</code>ga kerak bo'lgan paytda allaqachon hisoblanib, jadvalda (yoki rolling o'zgaruvchilarda) turishini kafolatlaydi — har bir subproblem tartib bilan, aynan bir marta yechiladi. n'dan cache'siz orqaga rekursiya qilish bir xil kichikroq subproblem'larni qayta-qayta yechadi (<code>ways(n-2)</code> bir marta <code>ways(n-1)</code>ning ishi ichida, yana bir marta o'zining to'g'ridan-to'g'ri chaqiruvi sifatida hisoblanadi), va bu takrorlanish har bir darajada ko'payadi — bu aynan pastdan to'ldirish oldini oladigan eksponensial o'sish.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega dp array'ni ikkita rolling o'zgaruvchiga (<code>prev2</code>, <code>prev1</code>) siqish hali ham to'g'ri javob beradi, garchi o'tgan qiymatlarning to'liq jadvali yo'qolgan bo'lsa ham?</button>
+        <div class="quiz-a" hidden>Chunki <code>dp[i] = dp[i-1] + dp[i-2]</code> recurrence'i faqat ikki qadam orqaga qaraydi. <code>dp[i]</code> hisoblangach, <code>dp[i-3]</code> va undan oldingi hamma narsa boshqa hech qanday kelajakdagi qadam tomonidan hech qachon o'qilmaydi, shuning uchun butun array'ni saqlash behuda xotira. Har bir iteratsiyada oldinga suriladigan ikkita o'zgaruvchi keyingi qadamga aynan kerak bo'lgan ma'lumotni saqlaydi, ortiqchasi yo'q — shuning uchun xotira O(n)dan O(1)ga tushadi, vaqt murakkabligi va yakuniy javob esa aynan bir xilligicha qoladi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="prefix-sum.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Prefix Sum + Hash Map</span>
+      </a>
+      <a href="dfs.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Depth-First Search →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="prefix-sum.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Prefix Sum + Hash Map</span>
+      </a>
+      <a href="dfs.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Depth-First Search →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
