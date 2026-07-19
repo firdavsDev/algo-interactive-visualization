@@ -30,43 +30,46 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 160" role="img" aria-label="Animated diagram of BFS spreading outward ring by ring through a graph"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture a pebble dropped into a still pond. It doesn't teleport ripples out to the far shore — it sends out one ring first, touching the water closest to the splash. A moment later that ring pushes a second ring outward, a little further. Then a third. The water right next to the pebble is always disturbed before the water ten rings away, no matter how far the pond stretches.</p>
-      <p>Breadth-first search moves through a graph the same way. You start at one node and call it "ring zero." Every node directly connected to it — its immediate neighbors — forms ring one, and you visit all of them before looking any further. Every unvisited neighbor of a ring-one node forms ring two. You never jump ahead to ring two before ring one is fully done, exactly like the pond never skips a ring of ripples.</p>
-      <p>The tool that enforces this fairness is a queue — first in, first out. You add nodes to the back of the line as you discover them, and you always process the node waiting longest at the front. Because discovery order and visiting order match, nodes closer to the start always get explored before nodes farther away. That single property — visit in the order you discovered, never jump the line — is why BFS spreads outward "in waves" and, as a side effect, always finds the shortest path in a graph where every edge costs the same.</p>
+      <p>Watch the graph below: each ring lights up together before the next ring begins — the queue keeps discovery and visiting order in lockstep, so nothing farther away ever jumps the line.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Tinch ko'lga tashlangan toshni tasavvur qiling. To'lqinlar darhol narigi qirg'oqqa teleport bo'lmaydi — avval eng yaqin suvni tebratadigan bitta halqa tarqaladi. Bir lahzadan so'ng o'sha halqa yanada uzoqroqqa ikkinchi halqani suradi. Keyin uchinchisi. Toshga eng yaqin suv har doim o'n halqa naridagi suvdan oldin tebranadi — ko'l qanchalik katta bo'lishidan qat'i nazar.</p>
-      <p>Breadth-first search graf bo'ylab xuddi shu tarzda harakatlanadi. Siz bitta node'dan boshlaysiz va uni "nolinchi halqa" deb ataysiz. Unga to'g'ridan-to'g'ri ulangan har bir node — uning bevosita qo'shnilari — birinchi halqani tashkil qiladi, va siz keyinroq qarashdan oldin ularning hammasini ko'rib chiqasiz. Birinchi halqadagi har bir node'ning ko'rilmagan qo'shnisi ikkinchi halqani hosil qiladi. Birinchi halqa to'liq tugamasdan ikkinchi halqaga sakramaysiz — xuddi ko'l hech qachon bitta to'lqin halqasini o'tkazib yubormaganidek.</p>
-      <p>Bu adolatni ta'minlaydigan vosita — queue: birinchi kirgan, birinchi chiqadi. Node'larni topgan sari navbat oxiriga qo'shasiz, va har doim navbatning old qismida eng uzoq kutgan node'ni qayta ishlaysiz. Topilish tartibi va ko'rish tartibi bir xil bo'lgani uchun, boshlanish nuqtasiga yaqinroq node'lar har doim uzoqroqdagilardan oldin ko'riladi. Aynan shu xususiyat — topgan tartibingizda ko'ring, hech qachon navbatni buzmang — BFS'ning "to'lqinlar bilan" tashqariga tarqalishiga sabab bo'ladi va bir yon ta'sir sifatida, har bir qirra bir xil narxda bo'lgan grafda BFS har doim eng qisqa yo'lni topadi.</p>
+      <p>Quyidagi grafga qarang: keyingi halqa boshlanishidan oldin har bir halqa birgalikda yonadi — queue topilish va ko'rish tartibini bir xil saqlaydi, shuning uchun uzoqroqdagi hech narsa navbatni buzolmaydi.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 160" role="img" aria-label="BFS step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Create an empty queue and a <code>visited</code> set. Add the <code>start</code> node to both — it's discovered before the loop even begins.</li>
-        <li>While the queue isn't empty, pop the node at the <strong>front</strong> of the queue (not the back — that's what keeps this breadth-first instead of depth-first) and call it <code>node</code>.</li>
-        <li>Look at every neighbor of <code>node</code> in the graph.</li>
-        <li>For each neighbor that is <strong>not</strong> already in <code>visited</code>: mark it visited and push it onto the <strong>back</strong> of the queue.</li>
-        <li>Marking a node visited the moment it's discovered — not when it's popped — is what stops the same node from being queued twice by two different neighbors.</li>
-        <li>Go back to step 2. Because neighbors are always added after everything already waiting, every node one ring away gets processed before any node two rings away.</li>
-        <li>Stop when the queue empties. Every node reachable from <code>start</code> has now been visited, each one discovered in order of its distance (in edges) from <code>start</code>.</li>
+        <li data-step="1">Create an empty queue and a <code>visited</code> set. Add the <code>start</code> node to both — it's discovered before the loop even begins.</li>
+        <li data-step="2">While the queue isn't empty, pop the node at the <strong>front</strong> of the queue (not the back — that's what keeps this breadth-first instead of depth-first) and call it <code>node</code>.</li>
+        <li data-step="3">Look at every neighbor of <code>node</code> in the graph.</li>
+        <li data-step="4">For each neighbor that is <strong>not</strong> already in <code>visited</code>: mark it visited and push it onto the <strong>back</strong> of the queue.</li>
+        <li data-step="5">Marking a node visited the moment it's discovered — not when it's popped — is what stops the same node from being queued twice by two different neighbors.</li>
+        <li data-step="6">Go back to step 2. Because neighbors are always added after everything already waiting, every node one ring away gets processed before any node two rings away.</li>
+        <li data-step="7">Stop when the queue empties. Every node reachable from <code>start</code> has now been visited, each one discovered in order of its distance (in edges) from <code>start</code>.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Bo'sh queue va <code>visited</code> to'plamini yarating. <code>start</code> node'ni ikkalasiga ham qo'shing — u loop boshlanmasdan oldinoq "topilgan" hisoblanadi.</li>
-        <li>Queue bo'sh emas ekan, queue'ning <strong>old qismidan</strong> node'ni oling (orqasidan emas — aynan shu narsa depth-first emas, breadth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
-        <li>Grafdagi <code>node</code>ning har bir qo'shnisiga qarang.</li>
-        <li>Hali <code>visited</code>da <strong>bo'lmagan</strong> har bir qo'shni uchun: uni visited deb belgilang va queue'ning <strong>orqasiga</strong> qo'shing.</li>
-        <li>Node'ni topilgan zahoti — navbatdan olinganda emas — visited deb belgilash, xuddi shu node ikkita turli qo'shni tomonidan ikki marta navbatga qo'shilib qolishining oldini oladi.</li>
-        <li>2-qadamga qayting. Qo'shnilar har doim allaqachon kutayotganlardan keyin qo'shilgani uchun, bir halqa uzoqdagi har bir node ikki halqa uzoqdagi node'dan oldin qayta ishlanadi.</li>
-        <li>Queue bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan, har biri <code>start</code>dan (qirralar bo'yicha) masofasi tartibida topilgan.</li>
+        <li data-step="1">Bo'sh queue va <code>visited</code> to'plamini yarating. <code>start</code> node'ni ikkalasiga ham qo'shing — u loop boshlanmasdan oldinoq "topilgan" hisoblanadi.</li>
+        <li data-step="2">Queue bo'sh emas ekan, queue'ning <strong>old qismidan</strong> node'ni oling (orqasidan emas — aynan shu narsa depth-first emas, breadth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
+        <li data-step="3">Grafdagi <code>node</code>ning har bir qo'shnisiga qarang.</li>
+        <li data-step="4">Hali <code>visited</code>da <strong>bo'lmagan</strong> har bir qo'shni uchun: uni visited deb belgilang va queue'ning <strong>orqasiga</strong> qo'shing.</li>
+        <li data-step="5">Node'ni topilgan zahoti — navbatdan olinganda emas — visited deb belgilash, xuddi shu node ikkita turli qo'shni tomonidan ikki marta navbatga qo'shilib qolishining oldini oladi.</li>
+        <li data-step="6">2-qadamga qayting. Qo'shnilar har doim allaqachon kutayotganlardan keyin qo'shilgani uchun, bir halqa uzoqdagi har bir node ikki halqa uzoqdagi node'dan oldin qayta ishlanadi.</li>
+        <li data-step="7">Queue bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan, har biri <code>start</code>dan (qirralar bo'yicha) masofasi tartibida topilgan.</li>
       </ol>
     </div>
   </section>
@@ -296,5 +299,6 @@ def orangesRotting(grid):
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-bfs.js" defer></script>
 </body>
 </html>
