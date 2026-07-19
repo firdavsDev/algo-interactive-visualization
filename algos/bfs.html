@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breadth-First Search — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 03 · O(V + E) traversal</div>
+      <h1>Breadth-First Search</h1>
+      <p class="explain-tagline">Start at one node. Visit every direct neighbor first — that's ring one. Then every neighbor-of-a-neighbor — ring two. A queue keeps the order fair: first discovered, first explored.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">03-namuna · O(V + E) traversal</div>
+      <h1>Breadth-First Search</h1>
+      <p class="explain-tagline">Bitta node'dan boshlang. Avval to'g'ridan-to'g'ri barcha qo'shnilarni ko'ring — bu birinchi halqa. Keyin qo'shnining qo'shnilarini — ikkinchi halqa. Queue tartibni adolatli saqlaydi: birinchi topilgan — birinchi ko'riladi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Picture a pebble dropped into a still pond. It doesn't teleport ripples out to the far shore — it sends out one ring first, touching the water closest to the splash. A moment later that ring pushes a second ring outward, a little further. Then a third. The water right next to the pebble is always disturbed before the water ten rings away, no matter how far the pond stretches.</p>
+      <p>Breadth-first search moves through a graph the same way. You start at one node and call it "ring zero." Every node directly connected to it — its immediate neighbors — forms ring one, and you visit all of them before looking any further. Every unvisited neighbor of a ring-one node forms ring two. You never jump ahead to ring two before ring one is fully done, exactly like the pond never skips a ring of ripples.</p>
+      <p>The tool that enforces this fairness is a queue — first in, first out. You add nodes to the back of the line as you discover them, and you always process the node waiting longest at the front. Because discovery order and visiting order match, nodes closer to the start always get explored before nodes farther away. That single property — visit in the order you discovered, never jump the line — is why BFS spreads outward "in waves" and, as a side effect, always finds the shortest path in a graph where every edge costs the same.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Tinch ko'lga tashlangan toshni tasavvur qiling. To'lqinlar darhol narigi qirg'oqqa teleport bo'lmaydi — avval eng yaqin suvni tebratadigan bitta halqa tarqaladi. Bir lahzadan so'ng o'sha halqa yanada uzoqroqqa ikkinchi halqani suradi. Keyin uchinchisi. Toshga eng yaqin suv har doim o'n halqa naridagi suvdan oldin tebranadi — ko'l qanchalik katta bo'lishidan qat'i nazar.</p>
+      <p>Breadth-first search graf bo'ylab xuddi shu tarzda harakatlanadi. Siz bitta node'dan boshlaysiz va uni "nolinchi halqa" deb ataysiz. Unga to'g'ridan-to'g'ri ulangan har bir node — uning bevosita qo'shnilari — birinchi halqani tashkil qiladi, va siz keyinroq qarashdan oldin ularning hammasini ko'rib chiqasiz. Birinchi halqadagi har bir node'ning ko'rilmagan qo'shnisi ikkinchi halqani hosil qiladi. Birinchi halqa to'liq tugamasdan ikkinchi halqaga sakramaysiz — xuddi ko'l hech qachon bitta to'lqin halqasini o'tkazib yubormaganidek.</p>
+      <p>Bu adolatni ta'minlaydigan vosita — queue: birinchi kirgan, birinchi chiqadi. Node'larni topgan sari navbat oxiriga qo'shasiz, va har doim navbatning old qismida eng uzoq kutgan node'ni qayta ishlaysiz. Topilish tartibi va ko'rish tartibi bir xil bo'lgani uchun, boshlanish nuqtasiga yaqinroq node'lar har doim uzoqroqdagilardan oldin ko'riladi. Aynan shu xususiyat — topgan tartibingizda ko'ring, hech qachon navbatni buzmang — BFS'ning "to'lqinlar bilan" tashqariga tarqalishiga sabab bo'ladi va bir yon ta'sir sifatida, har bir qirra bir xil narxda bo'lgan grafda BFS har doim eng qisqa yo'lni topadi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Create an empty queue and a <code>visited</code> set. Add the <code>start</code> node to both — it's discovered before the loop even begins.</li>
+        <li>While the queue isn't empty, pop the node at the <strong>front</strong> of the queue (not the back — that's what keeps this breadth-first instead of depth-first) and call it <code>node</code>.</li>
+        <li>Look at every neighbor of <code>node</code> in the graph.</li>
+        <li>For each neighbor that is <strong>not</strong> already in <code>visited</code>: mark it visited and push it onto the <strong>back</strong> of the queue.</li>
+        <li>Marking a node visited the moment it's discovered — not when it's popped — is what stops the same node from being queued twice by two different neighbors.</li>
+        <li>Go back to step 2. Because neighbors are always added after everything already waiting, every node one ring away gets processed before any node two rings away.</li>
+        <li>Stop when the queue empties. Every node reachable from <code>start</code> has now been visited, each one discovered in order of its distance (in edges) from <code>start</code>.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Bo'sh queue va <code>visited</code> to'plamini yarating. <code>start</code> node'ni ikkalasiga ham qo'shing — u loop boshlanmasdan oldinoq "topilgan" hisoblanadi.</li>
+        <li>Queue bo'sh emas ekan, queue'ning <strong>old qismidan</strong> node'ni oling (orqasidan emas — aynan shu narsa depth-first emas, breadth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
+        <li>Grafdagi <code>node</code>ning har bir qo'shnisiga qarang.</li>
+        <li>Hali <code>visited</code>da <strong>bo'lmagan</strong> har bir qo'shni uchun: uni visited deb belgilang va queue'ning <strong>orqasiga</strong> qo'shing.</li>
+        <li>Node'ni topilgan zahoti — navbatdan olinganda emas — visited deb belgilash, xuddi shu node ikkita turli qo'shni tomonidan ikki marta navbatga qo'shilib qolishining oldini oladi.</li>
+        <li>2-qadamga qayting. Qo'shnilar har doim allaqachon kutayotganlardan keyin qo'shilgani uchun, bir halqa uzoqdagi har bir node ikki halqa uzoqdagi node'dan oldin qayta ishlanadi.</li>
+        <li>Queue bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan, har biri <code>start</code>dan (qirralar bo'yicha) masofasi tartibida topilgan.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(V + E)</strong>, where V is the number of nodes (vertices) and E is the number of edges. Every node is enqueued and dequeued at most once, thanks to the <code>visited</code> check — that's O(V) of queue work. And across the whole traversal, every edge gets examined at most once (twice for an undirected graph, once from each endpoint) while scanning neighbor lists — that's O(E). Add the two together and you get O(V + E): the algorithm does a bounded, constant amount of work per node and per edge, never revisiting either.</p>
+      <p><strong>Space: O(V).</strong> In the worst case — a "bushy" graph like a star, where one node connects to almost everything — the queue and the <code>visited</code> set can each hold nearly every node at once. On a grid of R rows and C columns, this becomes O(R · C), since every cell is a node.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(V + E)</strong>, bu yerda V — node'lar (vertex'lar) soni, E — qirralar soni. <code>visited</code> tekshiruvi tufayli har bir node ko'pi bilan bir marta navbatga qo'shiladi va olinadi — bu O(V) queue ishi. Butun traversal davomida esa, qo'shnilar ro'yxatini skanerlash paytida har bir qirra ko'pi bilan bir marta ko'riladi (yo'naltirilmagan grafda ikki marta — har bir uchidan bir marta) — bu O(E). Ikkalasini qo'shsangiz O(V + E) hosil bo'ladi: algoritm har bir node va har bir qirra uchun cheklangan, doimiy ish bajaradi, ikkalasini ham hech qachon qayta ko'rmaydi.</p>
+      <p><strong>Xotira: O(V).</strong> Eng yomon holatda — yulduz (star) kabi "shoxlagan" grafda, bitta node deyarli hamma narsaga ulangan bo'lsa — queue va <code>visited</code> to'plami har biri deyarli barcha node'larni bir vaqtda saqlashi mumkin. R qator va C ustunli grid'da esa bu O(R · C) ga aylanadi, chunki har bir katak bitta node hisoblanadi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Forgetting the <code>visited</code> set entirely, or checking it only when a node is popped instead of when it's pushed. Fix: mark a node visited the instant it's added to the queue — otherwise the same node can be queued by multiple neighbors before any of them is processed, wasting work and, in a graph with a cycle, looping forever.</li>
+        <li>Reaching for a stack (or plain recursion) instead of a queue. Fix: BFS's entire "ring by ring" guarantee comes from first-in-first-out order — swap in a stack and you silently get depth-first search instead, which explores one branch all the way down before returning to siblings.</li>
+        <li>Popping from the wrong end of a Python <code>list</code>, e.g. <code>list.pop(0)</code>, to simulate a queue. Fix: use <code>collections.deque</code> and <code>popleft()</code> — removing from the front of a plain list is O(n) per call, silently turning an O(V + E) algorithm into something much slower.</li>
+        <li>Forgetting that a graph can be disconnected, so a single BFS from one <code>start</code> node won't reach every node in the graph. Fix: if you need every node visited (not just those reachable from one start), loop over all nodes and start a fresh BFS from any node not yet in <code>visited</code>.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li><code>visited</code> to'plamini umuman unutish, yoki uni node navbatga qo'shilganda emas, navbatdan olinganda tekshirish. Yechim: node navbatga qo'shilgan zahoti uni visited deb belgilang — aks holda bitta node hali hech biri qayta ishlanmasdan turib bir nechta qo'shni tomonidan navbatga qo'shilib qolishi mumkin, bu ishni behuda sarflaydi va cycle bor grafda cheksiz loop'ga olib keladi.</li>
+        <li>Queue o'rniga stack (yoki oddiy rekursiya) ishlatish. Yechim: BFS'ning butun "halqa-halqa" kafolati first-in-first-out tartibidan keladi — stack qo'ysangiz, sezmasdan depth-first search olasiz, u esa qaytishdan oldin bitta shoxni oxirigacha kuzatib boradi.</li>
+        <li>Queue'ni simulyatsiya qilish uchun Python <code>list</code>'ning noto'g'ri uchidan olish, masalan <code>list.pop(0)</code>. Yechim: <code>collections.deque</code> va <code>popleft()</code> dan foydalaning — oddiy list'ning boshidan olib tashlash har chaqiriqda O(n) turadi, bu esa O(V + E) algoritmni sezmasdan ancha sekinroq narsaga aylantiradi.</li>
+        <li>Graf bog'lanmagan (disconnected) bo'lishi mumkinligini unutish — shuning uchun bitta <code>start</code> node'dan yagona BFS grafdagi barcha node'larga yetib bormaydi. Yechim: agar barcha node'lar ko'rilishi kerak bo'lsa (nafaqat bitta start'dan yetib boriladiganlar), barcha node'lar bo'ylab loop qiling va hali <code>visited</code>da bo'lmagan har bir node'dan yangi BFS boshlang.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>You need the <strong>shortest path</strong> (fewest edges, or fewest steps) in a graph where every edge has the same cost — BFS guarantees the first time you reach a node is via a shortest path, because it explores strictly in order of distance.</li>
+        <li>You need a <strong>level-order</strong> or "distance from source" traversal — e.g. printing a tree level by level, or labeling every cell in a grid with its distance from a starting point.</li>
+        <li>The problem is really a grid in disguise — cells are nodes, adjacency (usually up/down/left/right) is edges — and you're asked for the minimum number of steps, minutes, or moves to spread from one or more starting cells to the rest.</li>
+        <li>Skip it when you don't need shortest paths and just need to know if a path exists at all, or when the search naturally goes "as deep as possible first" (e.g. exhausting all combinations, backtracking) — depth-first search (with a stack or recursion) usually fits those better and uses less memory.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Har bir qirra bir xil narxda bo'lgan grafda <strong>eng qisqa yo'l</strong> (eng kam qirra, yoki eng kam qadam) kerak bo'lganda — BFS node'ga birinchi marta yetib borilgan payt aynan eng qisqa yo'l orqali ekanini kafolatlaydi, chunki u qat'iy masofa tartibida qidiradi.</li>
+        <li>Sizga <strong>level-order</strong> yoki "manbadan masofa" traversal kerak bo'lsa — masalan, daraxtni qavat-qavat chop etish, yoki grid'dagi har bir katakni boshlanish nuqtasidan masofasi bilan belgilash.</li>
+        <li>Masala aslida yashiringan grid — kataklar node'lar, qo'shnilik (odatda yuqori/past/chap/o'ng) esa qirralar — va sizdan bir yoki bir nechta boshlang'ich katakdan qolgan qismga tarqalish uchun minimal qadamlar, daqiqalar yoki harakatlar sonini so'rashadi.</li>
+        <li>Eng qisqa yo'l kerak bo'lmasa va faqat yo'l umuman mavjudmi-yo'qmi bilishingiz kerak bo'lsa, yoki qidiruv tabiiy ravishda "iloji boricha chuqurroq birinchi" ketishi kerak bo'lsa (masalan, barcha kombinatsiyalarni sanab chiqish, backtracking) — undan saqlaning. Bunday holatlarda depth-first search (stack yoki rekursiya bilan) odatda yaxshiroq mos keladi va kamroq xotira ishlatadi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/rotting-oranges/" target="_blank" rel="noopener noreferrer">994. Rotting Oranges ↗</a></p>
+      <p><strong>Restated:</strong> given a grid where each cell is <code>0</code> (empty), <code>1</code> (a fresh orange), or <code>2</code> (a rotten orange), every minute any fresh orange that is 4-directionally adjacent to a rotten orange becomes rotten too. Return the minimum number of minutes until no cell has a fresh orange left — or <code>-1</code> if that's impossible.</p>
+      <ol>
+        <li><strong>See the grid as a graph.</strong> This looks nothing like the node-and-edge diagrams above, but it's the same shape underneath: every cell is a node, and each cell has up to four edges — to its up, down, left, and right neighbors. "Adjacent" in the grid is exactly "connected by an edge" in a graph.</li>
+        <li><strong>Spot the "ring" language hiding in the problem.</strong> "Every minute, adjacent fresh oranges rot" is just "ring by ring" with a different name — minute 1 is ring one (direct neighbors of rotten oranges), minute 2 is ring two, and so on. That's BFS's exact shape, so the number of minutes needed is exactly the number of BFS rings.</li>
+        <li><strong>Handle multiple starting points at once.</strong> A normal BFS starts from one node; here, every rotten orange is already "ring zero" simultaneously. Fix: instead of enqueueing a single <code>start</code>, scan the whole grid first and enqueue <em>every</em> rotten cell's coordinates before the BFS loop begins — this is called multi-source BFS, and it works exactly like single-source BFS because a queue with several starting items still expands strictly ring by ring.</li>
+        <li><strong>Track "fresh oranges remaining" instead of a distance array.</strong> You don't need to store how far each cell is from a rotten orange — you only need the final minute count and whether every fresh orange got reached. Count fresh oranges up front, decrement the count every time BFS rots one, and process the grid level by level (one whole queue's worth of oranges at a time) so you can increment a minute counter once per level instead of once per orange.</li>
+        <li><strong>Decide the final answer and the impossible case.</strong> The minute counter, once BFS finishes, is exactly the answer for a fully-rotted grid — but if fresh oranges remain after the queue empties (some fresh cell was unreachable, e.g. boxed in by empty cells with no rotten neighbor), no amount of waiting rots it, so return <code>-1</code> instead.</li>
+      </ol>
+      <pre class="code">from collections import deque
+
+def orangesRotting(grid):
+    rows, cols = len(grid), len(grid[0])
+    queue = deque()
+    fresh = 0
+
+    # Multi-source BFS: every rotten orange starts in the queue
+    # together, all counted as minute 0 (ring zero).
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                queue.append((r, c))
+            elif grid[r][c] == 1:
+                fresh += 1
+
+    minutes = 0
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # up, down, left, right
+
+    # Process one full ring (one minute) at a time.
+    while queue and fresh > 0:
+        minutes += 1
+        for _ in range(len(queue)):  # everyone currently in the queue is this minute's ring
+            r, c = queue.popleft()
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2   # this fresh orange rots now
+                    fresh -= 1
+                    queue.append((nr, nc))  # it will rot its own neighbors next minute
+
+    return minutes if fresh == 0 else -1  # -1: some fresh orange was never reachable</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/rotting-oranges/" target="_blank" rel="noopener noreferrer">994. Rotting Oranges ↗</a></p>
+      <p><strong>Qayta bayon:</strong> har bir katak <code>0</code> (bo'sh), <code>1</code> (yangi apelsin) yoki <code>2</code> (chirigan apelsin) bo'lgan grid berilgan — har daqiqada chirigan apelsinga 4 yo'nalishda (yuqori/past/chap/o'ng) qo'shni bo'lgan har qanday yangi apelsin ham chiriydi. Hech bir katakda yangi apelsin qolmaguncha ketadigan minimal daqiqalar sonini qaytaring — yoki bu imkonsiz bo'lsa <code>-1</code> qaytaring.</p>
+      <ol>
+        <li><strong>Grid'ni graf sifatida ko'ring.</strong> Bu yuqoridagi node-va-qirra diagrammalariga umuman o'xshamaydi, lekin ostida xuddi shu shakl yotadi: har bir katak — node, va har bir katakning to'rttagacha qirrasi bor — yuqori, past, chap va o'ng qo'shnilariga. Grid'dagi "qo'shni" — grafdagi "qirra bilan bog'langan" bilan aynan bir xil.</li>
+        <li><strong>Masala ichida yashiringan "halqa" tilini payqang.</strong> "Har daqiqada, qo'shni yangi apelsinlar chiriydi" — bu boshqacha nom bilan aytilgan "halqa-halqa"ning o'zi: 1-daqiqa birinchi halqa (chirigan apelsinlarning bevosita qo'shnilari), 2-daqiqa ikkinchi halqa, va hokazo. Bu aynan BFS'ning shakli, shuning uchun kerakli daqiqalar soni BFS halqalari soniga teng.</li>
+        <li><strong>Bir nechta boshlang'ich nuqtani bir vaqtda boshqaring.</strong> Oddiy BFS bitta node'dan boshlanadi; bu yerda esa har bir chirigan apelsin allaqachon bir vaqtda "nolinchi halqa" hisoblanadi. Yechim: bitta <code>start</code>ni navbatga qo'shish o'rniga, avval butun grid'ni skanerlang va BFS loop boshlanmasdan oldin <em>har bir</em> chirigan katakning koordinatasini navbatga qo'shing — bu multi-source BFS deb ataladi, va u xuddi single-source BFS kabi ishlaydi, chunki bir nechta boshlang'ich elementli queue baribir qat'iy halqa-halqa kengayadi.</li>
+        <li><strong>Masofa massivi o'rniga "qolgan yangi apelsinlar" sonini kuzating.</strong> Har bir katakning chirigan apelsindan qanchalik uzoqligini saqlash shart emas — sizga faqat yakuniy daqiqalar soni va har bir yangi apelsin yetib borilganmi yoki yo'qligi kerak. Avvaldan yangi apelsinlar sonini sanang, BFS har birini chiritganda sonni kamaytiring, va grid'ni qavat-qavat (bir vaqtda butun navbatdagi apelsinlar) qayta ishlang — shunda daqiqa hisoblagichini har bir apelsin uchun emas, har bir qavat uchun bir marta oshirasiz.</li>
+        <li><strong>Yakuniy javob va imkonsiz holatni hal qiling.</strong> BFS tugagach, daqiqa hisoblagichi to'liq chirigan grid uchun aynan javobdir — lekin navbat bo'shagandan keyin ham yangi apelsinlar qolsa (ba'zi yangi katak yetib bo'lmaydigan bo'lsa, masalan chirigan qo'shnisiz bo'sh kataklar bilan o'ralgan bo'lsa), qancha kutmang, u chirimaydi, shuning uchun <code>-1</code> qaytaring.</li>
+      </ol>
+      <pre class="code">from collections import deque
+
+def orangesRotting(grid):
+    rows, cols = len(grid), len(grid[0])
+    queue = deque()
+    fresh = 0
+
+    # Multi-source BFS: every rotten orange starts in the queue
+    # together, all counted as minute 0 (ring zero).
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                queue.append((r, c))
+            elif grid[r][c] == 1:
+                fresh += 1
+
+    minutes = 0
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # up, down, left, right
+
+    # Process one full ring (one minute) at a time.
+    while queue and fresh > 0:
+        minutes += 1
+        for _ in range(len(queue)):  # everyone currently in the queue is this minute's ring
+            r, c = queue.popleft()
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2   # this fresh orange rots now
+                    fresh -= 1
+                    queue.append((nr, nc))  # it will rot its own neighbors next minute
+
+    return minutes if fresh == 0 else -1  # -1: some fresh orange was never reachable</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">BFS uses a queue and DFS typically uses a stack (or recursion). What actual difference in visiting order does that cause?</button>
+        <div class="quiz-a" hidden>A queue is first-in-first-out, so BFS always processes nodes in the order they were discovered — it finishes an entire "ring" of neighbors before moving one ring further out, spreading outward evenly. A stack is last-in-first-out, so DFS instead dives down one neighbor's chain as deep as it can go before ever coming back to try a sibling — it commits to a single path first, rather than exploring breadth-wise.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does BFS always find the shortest path in an unweighted graph (or one where every edge costs the same)?</button>
+        <div class="quiz-a" hidden>Because BFS visits nodes strictly in order of their distance (in number of edges) from the start — it fully finishes every node at distance k before touching any node at distance k+1. The very first time a node is reached, it's necessarily been reached via the fewest possible edges, since every closer path to it would already have been explored first. A weighted graph breaks this guarantee, because a path with more edges can still have a smaller total cost.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">In the Rotting Oranges problem, why does BFS start from every rotten orange at once instead of picking just one?</button>
+        <div class="quiz-a" hidden>Because rotting spreads from all rotten oranges simultaneously, not from a single source — every rotten cell is already "minute zero." Enqueueing them all before the BFS loop begins (multi-source BFS) makes the queue expand ring by ring exactly the way a single-source BFS would, so the minute count that falls out of the loop matches the real spreading process. Starting from just one rotten orange would undercount which cells rot at which minute whenever more than one rotten orange exists.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">BFS queue, DFS esa odatda stack (yoki rekursiya) ishlatadi. Bu ko'rish tartibida qanday haqiqiy farq yaratadi?</button>
+        <div class="quiz-a" hidden>Queue first-in-first-out bo'lgani uchun, BFS node'larni har doim topilgan tartibida qayta ishlaydi — u bir halqa uzoqroqqa o'tishdan oldin qo'shnilarning butun "halqasini" tugatadi, tashqariga tekis tarqaladi. Stack esa last-in-first-out, shuning uchun DFS aksincha bitta qo'shnining zanjiri bo'ylab iloji boricha chuqurroq sho'ng'iydi, faqat shundan keyin qaytib boshqa shoxni sinaydi — u kenglik bo'yicha qidirish o'rniga avval bitta yo'lga to'liq bog'lanadi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega BFS og'irliksiz grafda (yoki har bir qirra bir xil narxda bo'lgan grafda) har doim eng qisqa yo'lni topadi?</button>
+        <div class="quiz-a" hidden>Chunki BFS node'larni boshlanish nuqtasidan masofasi (qirralar soni) bo'yicha qat'iy tartibda ko'radi — u k masofadagi har bir node'ni to'liq tugatgach, k+1 masofadagi node'larga o'tadi. Node'ga birinchi marta yetib borilganda, bu allaqachon eng kam mumkin bo'lgan qirralar orqali yetib borilgan degani, chunki unga har qanday yaqinroq yo'l allaqachon avvalroq ko'rilgan bo'lardi. Og'irlikli grafda bu kafolat buziladi, chunki ko'proq qirrali yo'l baribir kamroq umumiy narxga ega bo'lishi mumkin.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Rotting Oranges masalasida nega BFS bitta emas, balki har bir chirigan apelsindan bir vaqtda boshlanadi?</button>
+        <div class="quiz-a" hidden>Chunki chirish bitta manbadan emas, balki barcha chirigan apelsinlardan bir vaqtda tarqaladi — har bir chirigan katak allaqachon "nolinchi daqiqa" hisoblanadi. BFS loop boshlanmasdan oldin ularning barchasini navbatga qo'shish (multi-source BFS) queue'ni xuddi single-source BFS kabi halqa-halqa kengaytiradi, shuning uchun loop natijasidagi daqiqalar soni haqiqiy tarqalish jarayoniga mos keladi. Faqat bitta chirigan apelsindan boshlash, birdan ortiq chirigan apelsin mavjud bo'lganda, qaysi katak qaysi daqiqada chirishini noto'g'ri hisoblab qo'yardi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="binary-search.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Binary Search</span>
+      </a>
+      <a href="two-pointers.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Two Pointers →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="binary-search.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Binary Search</span>
+      </a>
+      <a href="two-pointers.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Two Pointers →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
