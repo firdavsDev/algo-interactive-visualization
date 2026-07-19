@@ -102,21 +102,31 @@
     });
   }
 
-  /* ---------- loop driver ---------- */
+  /* ---------- playback (single pass, replayable) ---------- */
 
-  function startLoop(svgEl, frames, reducedMotion){
-    var index = 0;
-    function tick(){
-      renderFrame(svgEl, frames[index]);
-      var hold = frames[index].holdMs;
-      index++;
-      if (index >= frames.length) {
-        if (reducedMotion) return;
-        index = 0;
+  function createPlayer(svgEl, frames){
+    var pendingTimeout = null;
+
+    function play(){
+      if (pendingTimeout !== null) {
+        clearTimeout(pendingTimeout);
+        pendingTimeout = null;
       }
-      setTimeout(tick, hold);
+      var index = 0;
+      function tick(){
+        renderFrame(svgEl, frames[index]);
+        var hold = frames[index].holdMs;
+        index++;
+        if (index >= frames.length) {
+          pendingTimeout = null;
+          return;
+        }
+        pendingTimeout = setTimeout(tick, hold);
+      }
+      tick();
     }
-    tick();
+
+    return { play: play };
   }
 
   /* ---------- wiring ---------- */
@@ -125,12 +135,13 @@
     var svgEl = document.getElementById('bs-intuition-svg');
     if (!svgEl) return;
 
-    var reducedMotion = false;
-    try {
-      reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch (e) { reducedMotion = false; }
-
     var frames = buildBubbleSortFrames([5, 3, 8, 1, 7, 2, 6]);
-    startLoop(svgEl, frames, reducedMotion);
+    var player = createPlayer(svgEl, frames);
+    player.play();
+
+    var replayBtn = document.getElementById('bs-viz-replay');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function(){ player.play(); });
+    }
   });
 })();

@@ -55,6 +55,7 @@ body.lang-uz .i-en{ display:none !important; }
 
 /* ---------- intuition animation ---------- */
 .intuition-viz{
+  position:relative;
   height:140px;
   margin-bottom:20px;
   padding:10px;
@@ -63,6 +64,22 @@ body.lang-uz .i-en{ display:none !important; }
 }
 .intuition-viz svg{ width:100%; height:100%; display:block; }
 .intuition-viz rect{ transition:x .35s ease, fill .2s ease, stroke .2s ease; }
+.viz-replay{
+  position:absolute;
+  top:10px; right:10px;
+  padding:5px 10px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--ink-soft);
+  cursor:pointer;
+}
+.viz-replay:hover{ color:var(--rust); border-color:var(--rust); }
+
+@media (prefers-reduced-motion: reduce){
+  .intuition-viz rect{ transition:none; }
+}
 
 /* ---------- python code blocks ---------- */
 /* reuses the dark code-plate look from styles.css's .code-col/.code-block */
