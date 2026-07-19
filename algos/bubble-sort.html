@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Sort — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 01 · O(n²) sorting</div>
+      <h1>Bubble Sort</h1>
+      <p class="explain-tagline">Compare each pair of neighbors, swap the ones out of order, and let the largest values drift to the end — one pass at a time.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">01-namuna · O(n²) saralash</div>
+      <h1>Bubble Sort</h1>
+      <p class="explain-tagline">Har bir qo'shni juftlikni solishtiring, tartibsizlarini swap qiling — shunda eng katta qiymatlar pass sayin qatorning oxiriga suzib boradi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Picture a line of people standing shoulder to shoulder, arranged by height but completely out of order. You start at one end and walk down the line, looking at each pair of neighbors. If the person on the left is taller than the person on the right, you ask them to swap places. Then you step to the next pair and do the same thing, all the way to the end of the line.</p>
+      <p>Do one full walk like that, and something interesting happens: the tallest person in the entire line ends up at the very last position. It doesn't matter where they started — every time they were compared to a shorter neighbor, they kept getting swapped rightward, so they "bubbled" all the way to the end. That's where the name comes from.</p>
+      <p>Now do a second walk, ignoring the person who already settled at the end. The second-tallest person bubbles into place. Repeat this enough times — one fewer position to check each time — and the whole line ends up sorted. It isn't fast, but it's honest: every step is a simple, local decision, which makes bubble sort the easiest place to start learning how sorting algorithms think.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Bo'y bo'yicha saflangan, lekin tartibi aralashib ketgan odamlar qatorini tasavvur qiling. Qatorning bir uchidan boshlab, har bir qo'shni juftlikni tekshirib boring. Agar chapdagi odam o'ngdagisidan balandroq bo'lsa, ularni joy almashtirishga — swap qilishga — so'rang. Keyin navbatdagi juftlikka o'ting va xuddi shunday qiling — qator oxirigacha.</p>
+      <p>Shunday bitta to'liq yurish (pass) qilgach, qiziq narsa yuz beradi: butun qatordagi eng baland odam aynan oxirgi o'ringa boradi. U qayerdan boshlagani muhim emas — har safar undan pastroq qo'shniga duch kelganida, o'ngga surilib borgan, ya'ni oxirigacha "suzib boradi" (bubble). Nom ham shundan kelib chiqqan.</p>
+      <p>Endi ikkinchi pass'ni qiling, lekin allaqachon joyiga tushgan oxirgi odamni hisobga olmang. Ikkinchi eng baland odam ham o'z o'rniga suzib boradi. Buni yetarlicha takrorlasangiz — har safar tekshiriladigan qism bir elementga qisqarib boradi — butun qator saralanadi. Bu tez emas, lekin halol: har bir qadam oddiy, mahalliy qaror, shu sababli bubble sort saralash algoritmlari qanday fikrlashini o'rganishni boshlash uchun eng oson joy.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Start at the beginning of the array, comparing the first two elements, <code>arr[0]</code> and <code>arr[1]</code>.</li>
+        <li>If the left value is greater than the right value, swap them so the smaller one moves left.</li>
+        <li>Move one position to the right and compare the next pair. Keep going until you reach the end of the array — that full walk is called a pass.</li>
+        <li>By the end of a pass, the largest value among the elements you scanned has been pushed all the way to the last position of that range.</li>
+        <li>Shrink the range by one from the right — the last element is already correct, so the next pass doesn't need to check it again.</li>
+        <li>Repeat passes, each one shorter than the last, until a pass finishes with zero swaps — at that point the array is fully sorted, and you can stop early.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Array boshidan boshlang: birinchi ikkita elementni, <code>arr[0]</code> va <code>arr[1]</code> ni, solishtiring.</li>
+        <li>Agar chapdagi qiymat o'ngdagisidan katta bo'lsa, ularni swap qiling — shunda kichikroq qiymat chapga o'tadi.</li>
+        <li>Bir pozitsiyaga o'ngga siljing va keyingi juftlikni solishtiring. Array oxirigacha shu tarzda davom eting — bu to'liq yurish pass deb ataladi.</li>
+        <li>Pass oxiriga kelganda, tekshirilgan qism ichidagi eng katta qiymat o'sha qismning eng oxirgi o'rniga suriladi.</li>
+        <li>Qismning o'ng chetidan bitta elementni qisqartiring — oxirgi element allaqachon to'g'ri joyda, shuning uchun keyingi pass'da uni qayta tekshirish shart emas.</li>
+        <li>Pass'larni takrorlang, har biri avvalgisidan qisqaroq bo'lsin — biror pass hech qanday swap qilmasdan tugaguncha. Shu vaqtda array to'liq saralangan bo'ladi va erta to'xtash mumkin.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(n²)</strong> in the average and worst case. For roughly every one of the n elements, a pass may need to compare across almost the full remaining range to bubble the right value into place — about n passes of up to n comparisons each multiply out to n² work. With the early-exit check in place, the best case (an already-sorted array) drops to O(n): one pass confirms nothing needs swapping, and the algorithm stops immediately.</p>
+      <p><strong>Space: O(1).</strong> Bubble sort rearranges elements inside the same array using a single temporary swap — it never allocates a second array or any structure that grows with the input, so its memory footprint stays constant no matter how large the array is.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(n²)</strong> — o'rtacha va eng yomon holatda. Taxminan n ta elementning har biri uchun, to'g'ri qiymatni joyiga suzdirish uchun qolgan qismning deyarli hammasini solishtirish kerak bo'lishi mumkin — har biri n tagacha solishtirishdan iborat bo'lgan taxminan n ta pass ko'paytirilganda n² ish hosil bo'ladi. Erta to'xtash tekshiruvi bilan, eng yaxshi holat (array allaqachon saralangan) O(n) ga tushadi: bitta pass hech narsani swap qilish shart emasligini tasdiqlaydi va algoritm darhol to'xtaydi.</p>
+      <p><strong>Xotira: O(1).</strong> Bubble sort elementlarni xuddi shu array ichida, bitta vaqtinchalik swap yordamida qayta joylashtiradi — u hech qachon ikkinchi array yoki kirish hajmiga qarab o'sadigan boshqa struktura ajratmaydi, shuning uchun xotira sarfi array qanchalik katta bo'lishidan qat'i nazar doimiy qoladi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Not shrinking the inner loop's range after each pass. Fix: loop only up to <code>n - 1 - i</code>, since the last <code>i</code> elements are already in their final position.</li>
+        <li>Comparing values but writing a broken swap that overwrites one value before it's read. Fix: use Python's tuple assignment, <code>arr[j], arr[j+1] = arr[j+1], arr[j]</code>, which reads both sides before writing either.</li>
+        <li>Writing the inner loop as <code>range(n - i)</code> instead of <code>range(n - 1 - i)</code>, which lets <code>j</code> reach one index past the intended pair and risks an out-of-bounds access. Fix: always compare <code>arr[j]</code> to <code>arr[j+1]</code>, so <code>j</code>'s maximum must leave room for <code>j+1</code>.</li>
+        <li>Skipping the early-exit flag and assuming bubble sort is always O(n²). Fix: track whether any swap happened during a pass and break out of the loop immediately if it didn't.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Har pass'dan keyin ichki loop diapazonini qisqartirmaslik. Yechim: faqat <code>n - 1 - i</code> gacha loop qiling, chunki oxirgi <code>i</code> ta element allaqachon o'z joyida.</li>
+        <li>Qiymatlarni solishtirib, lekin bitta qiymatni o'qishdan oldin ustiga yozib qo'yadigan buzuq swap yozish. Yechim: Python'ning tuple assignment'idan foydalaning — <code>arr[j], arr[j+1] = arr[j+1], arr[j]</code> — bu yozishdan oldin ikkala tomonni ham o'qiydi.</li>
+        <li>Ichki loop'ni <code>range(n - i)</code> deb yozish, <code>range(n - 1 - i)</code> o'rniga — bu <code>j</code>ning mo'ljallangan juftlikdan bitta index oshib ketishiga va chegaradan chiqib ketish xavfiga olib keladi. Yechim: har doim <code>arr[j]</code> ni <code>arr[j+1]</code> bilan solishtiring, shuning uchun <code>j</code>ning maksimal qiymati <code>j+1</code> uchun joy qoldirishi kerak.</li>
+        <li>Erta to'xtash flagini o'tkazib yuborish va bubble sort doim O(n²) deb o'ylash. Yechim: pass davomida biror swap bo'lganmi yoki yo'qligini kuzatib boring va bo'lmasa loop'dan darhol chiqing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>You're teaching or learning sorting for the first time — bubble sort's logic is transparent enough to trace by hand, which makes the underlying invariants (why the last element settles first, why the range shrinks) easy to see.</li>
+        <li>The array is tiny — a handful of elements — where the overhead of a smarter algorithm isn't worth it and simplicity wins.</li>
+        <li>The data is already nearly sorted and you've implemented the early-exit flag — bubble sort approaches O(n) when very few swaps are needed.</li>
+        <li>Never reach for it on real, large-scale data: Python's built-in <code>sorted()</code> / <code>list.sort()</code> (Timsort) or a proper O(n log n) algorithm like merge sort will always outperform it.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Saralashni birinchi marta o'rgatayotgan yoki o'rganayotgan bo'lsangiz — bubble sort mantig'i qo'lda kuzatish uchun yetarlicha shaffof, bu esa asosidagi invariantlarni (nega oxirgi element birinchi joylashadi, nega diapazon qisqaradi) ko'rish oson qiladi.</li>
+        <li>Array juda kichik — bir nechta element — bunda murakkabroq algoritmning qo'shimcha yuki foyda bermaydi va soddalik g'olib chiqadi.</li>
+        <li>Ma'lumot allaqachon deyarli saralangan va erta to'xtash flagini qo'shgan bo'lsangiz — bubble sort juda kam swap kerak bo'lganda O(n) ga yaqinlashadi.</li>
+        <li>Haqiqiy, katta hajmdagi ma'lumotlar uchun hech qachon tanlamang: Python'ning o'rnatilgan <code>sorted()</code> / <code>list.sort()</code> (Timsort) funksiyasi yoki merge sort kabi to'g'ri O(n log n) algoritm doim undan ustun bo'ladi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/sort-an-array/" target="_blank" rel="noopener noreferrer">912. Sort an Array ↗</a></p>
+      <p><strong>Restated:</strong> given an integer array <code>nums</code>, sort it in ascending order and return it.</p>
+      <ol>
+        <li><strong>Restate the goal.</strong> <code>sortArray(nums)</code> must return <code>nums</code> sorted ascending — nothing more exotic than the sorting we've already been doing by hand.</li>
+        <li><strong>Translate the mechanics directly.</strong> We already know the moves: walk the array, compare neighbors, swap the ones out of order, shrink the range by one each pass. Turn that directly into two nested loops.</li>
+        <li><strong>Add the early-exit flag.</strong> It's nearly free to add and pays off on any input that's already sorted or close to it — track whether a pass made any swaps, and stop the moment one doesn't.</li>
+        <li><strong>Check it against LeetCode's constraints.</strong> The problem allows arrays up to 5 × 10⁴ elements. O(n²) means roughly 2.5 billion comparisons in the worst case — the judge times out long before that finishes.</li>
+        <li><strong>Be honest about the result.</strong> This solution is correct and demonstrates the algorithm perfectly, but it will not pass every test case on LeetCode — it hits Time Limit Exceeded on the largest inputs. LC 912 is really asking for an O(n log n) approach; merge sort (split the array in half, sort each half recursively, merge the two sorted halves back together) is the standard accepted solution, and Python's own <code>sorted()</code> uses a refined relative of it under the hood.</li>
+      </ol>
+      <pre class="code">def sortArray(nums):
+    # Bubble sort solves LeetCode 912 correctly, but its O(n^2)
+    # time causes Time Limit Exceeded on the largest test cases.
+    # An O(n log n) approach (e.g. merge sort) is required to pass.
+    n = len(nums)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if nums[j] &gt; nums[j + 1]:
+                nums[j], nums[j + 1] = nums[j + 1], nums[j]
+                swapped = True
+        if not swapped:
+            break  # a pass with no swaps means nums is sorted
+    return nums</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/sort-an-array/" target="_blank" rel="noopener noreferrer">912. Sort an Array ↗</a></p>
+      <p><strong>Qayta bayon:</strong> <code>nums</code> butun sonlar array'i berilgan — uni o'sish tartibida saralab, qaytaring.</p>
+      <ol>
+        <li><strong>Maqsadni qayta ayting.</strong> <code>sortArray(nums)</code> funksiyasi <code>nums</code>ni o'sish tartibida saralab qaytarishi kerak — biz qo'lda qilib kelgan saralashdan boshqa hech narsa emas.</li>
+        <li><strong>Mexanikani to'g'ridan-to'g'ri tarjima qiling.</strong> Harakatlarni allaqachon bilamiz: array bo'ylab yuring, qo'shnilarni solishtiring, tartibsizlarini swap qiling, har pass'da diapazonni bittaga qisqartiring. Buni ikkita ichma-ich loop'ga aylantiring.</li>
+        <li><strong>Erta to'xtash flagini qo'shing.</strong> Uni qo'shish deyarli bepul, va allaqachon saralangan yoki unga yaqin har qanday input uchun foyda beradi — pass davomida biror swap bo'lganmi yoki yo'qligini kuzating va bo'lmasa darhol to'xtang.</li>
+        <li><strong>LeetCode cheklovlariga solishtiring.</strong> Masala array uzunligi 5 × 10⁴ tagacha bo'lishiga ruxsat beradi. O(n²) eng yomon holatda taxminan 2.5 milliard solishtirishni anglatadi — judge bu tugashidan ancha oldin vaqtni tugatadi (timeout).</li>
+        <li><strong>Natija haqida halol bo'ling.</strong> Bu yechim to'g'ri va algoritmni mukammal namoyish etadi, lekin eng katta inputlarda Time Limit Exceeded tufayli LeetCode'dagi barcha testlardan o'tmaydi. LC 912 aslida O(n log n) yondashuvni talab qiladi — merge sort (array'ni ikkiga bo'lish, har yarmini rekursiv saralash, ikkita saralangan yarmni birlashtirish) standart qabul qilingan yechim, va Python'ning o'zining <code>sorted()</code> funksiyasi ham shunga o'xshash, takomillashtirilgan versiyasidan foydalanadi.</li>
+      </ol>
+      <pre class="code">def sortArray(nums):
+    # Bubble sort solves LeetCode 912 correctly, but its O(n^2)
+    # time causes Time Limit Exceeded on the largest test cases.
+    # An O(n log n) approach (e.g. merge sort) is required to pass.
+    n = len(nums)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if nums[j] &gt; nums[j + 1]:
+                nums[j], nums[j + 1] = nums[j + 1], nums[j]
+                swapped = True
+        if not swapped:
+            break  # a pass with no swaps means nums is sorted
+    return nums</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">After the first full pass, which element is guaranteed to be in its final position — and why?</button>
+        <div class="quiz-a" hidden>The largest element in the array. Every comparison during a pass swaps the bigger of the two neighbors rightward, so whichever value is largest keeps "winning" every comparison it's part of and gets pushed all the way to the last index by the time the pass ends.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">What is bubble sort's best-case time complexity, and what makes it achievable?</button>
+        <div class="quiz-a" hidden>O(n). It requires the early-exit optimization: if a full pass completes without a single swap, the array is already sorted, so the algorithm can stop instead of running all n − 1 passes regardless.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does the inner loop's range shrink by one after every pass?</button>
+        <div class="quiz-a" hidden>Because each completed pass permanently settles one more element into its correct position at the end of the array — re-comparing that already-sorted tail on later passes would just repeat work for no benefit.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Birinchi to'liq pass'dan keyin qaysi element o'z yakuniy o'rnida bo'lishi kafolatlanadi — va nima uchun?</button>
+        <div class="quiz-a" hidden>Array'dagi eng katta element. Pass davomida har bir solishtirish ikkita qo'shnining kattarog'ini o'ngga suradi, shuning uchun eng katta qiymat qatnashgan har bir solishtirishda "g'olib" chiqib boradi va pass tugaguncha oxirgi indeksga suriladi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Bubble sort'ning eng yaxshi holatdagi vaqt murakkabligi qanday, va bu nima orqali erishiladi?</button>
+        <div class="quiz-a" hidden>O(n). Bu erta to'xtash optimizatsiyasini talab qiladi: agar to'liq pass birorta ham swap qilmasdan tugasa, array allaqachon saralangan, shuning uchun algoritm barcha n − 1 ta pass'ni bajarish o'rniga to'xtashi mumkin.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega ichki loop diapazoni har pass'dan keyin bittaga qisqaradi?</button>
+        <div class="quiz-a" hidden>Chunki har bir tugallangan pass array oxirida yana bitta elementni doimiy ravishda to'g'ri joyga qo'yadi — keyingi pass'larda allaqachon saralangan bu "dum" qismini qayta solishtirish hech qanday foyda bermasdan ishni takrorlaydi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="binary-search.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Binary Search →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="binary-search.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Binary Search →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
