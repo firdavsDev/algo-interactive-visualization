@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 02 · O(log n) searching</div>
+      <h1>Binary Search</h1>
+      <p class="explain-tagline">On a sorted row, look at the middle value. Too small, drop the left half. Too big, drop the right half. Repeat — the search space halves every step.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">02-namuna · O(log n) qidiruv</div>
+      <h1>Binary Search</h1>
+      <p class="explain-tagline">Saralangan qatorda o'rtadagi qiymatga qarang. Kichik bo'lsa — chap yarmini tashlang. Katta bo'lsa — o'ng yarmini tashlang. Har qadamda qidiruv maydoni ikkiga bo'linadi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Picture a phone book the size of a phone booth — thousands of names, all in alphabetical order. You're looking for "Karimov." You don't start at "Aabbas" and read every name until you hit it. You flip the book open somewhere near the middle, glance at the name on that page, and immediately know which half of the book "Karimov" has to be in. If the middle name starts with "M," Karimov must be earlier — so you tear that entire second half out of consideration without reading a single name in it.</p>
+      <p>That's the whole idea behind binary search. Given a sorted array and a target value, look at the element sitting exactly in the middle. If it matches, you're done. If it's too small, the target — if it exists at all — has to be somewhere to the right, because everything to the left is even smaller; discard the entire left half, middle included. If it's too big, discard the entire right half the same way. Either way, one comparison just eliminated half of everything you had left to check.</p>
+      <p>Do that again on whatever's left, and again, and again. Each round the range you're searching gets cut in half, so it shrinks unbelievably fast — a range of a million elements gets down to a single candidate in about 20 comparisons, not a million. The catch, and it's a hard one: this only works because the array is sorted. The moment you can't trust that everything on one side is smaller and everything on the other is bigger, the whole "throw away half" trick stops being valid.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Telefon kitobchasidek katta, lekin minglab ismlar alifbo tartibida terilgan qalin daftarni tasavvur qiling. Siz "Karimov" degan ismni qidiryapsiz. "Aabbos"dan boshlab har bir ismni birma-bir o'qib chiqmaysiz — daftarni taxminan o'rtasidan ochasiz, o'sha sahifadagi ismga qarab, "Karimov" qaysi yarmida bo'lishi shart ekanini darhol bilib olasiz. Agar o'rtadagi ism "M" harfidan boshlansa, Karimov undan oldinroq bo'lishi kerak — demak, ikkinchi yarmini o'qimasdanoq butunlay chetga surib qo'yasiz.</p>
+      <p>Binary search'ning asosiy g'oyasi ham aynan shu. Saralangan array va target qiymat berilganda, aynan o'rtada turgan elementga qarang. Agar u target bilan mos kelsa — topdingiz. Agar u juda kichik bo'lsa, target (agar mavjud bo'lsa) faqat o'ngda bo'lishi mumkin, chunki chap tarafdagi hamma narsa undan ham kichikroq — chap yarmini, o'rtadagi element bilan birga, butunlay tashlab yuboring. Agar u juda katta bo'lsa, xuddi shunday o'ng yarmini tashlab yuboring. Har ikkala holatda ham, bitta solishtirish qolgan ish hajmining yarmini yo'q qildi.</p>
+      <p>Buni qolgan qismda yana takrorlang, yana va yana. Har bosqichda qidirilayotgan diapazon ikkiga bo'linadi, shuning uchun u ishonib bo'lmas darajada tez qisqaradi — million elementli diapazon atigi 20 taga yaqin solishtirishda bitta nomzodgacha qisqaradi, million emas. Lekin bir shart bor, va u qattiq shart: bu faqat array saralangan bo'lgani uchun ishlaydi. Bir tarafdagi hamma narsa kichikroq, ikkinchi tarafdagi hamma narsa kattaroq ekaniga ishona olmagan zahotingiz, "yarmini tashlash" hiylasi ishlamay qoladi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Set two boundaries: <code>lo = 0</code> and <code>hi = len(arr) - 1</code>, marking the entire array as the current search range.</li>
+        <li>While <code>lo &lt;= hi</code>, the range still has at least one candidate left, so compute the middle index: <code>mid = (lo + hi) // 2</code> (or <code>lo + (hi - lo) // 2</code> to dodge overflow — more on that below).</li>
+        <li>Compare <code>arr[mid]</code> to the <code>target</code>. If they're equal, you've found it — return <code>mid</code> right away.</li>
+        <li>If <code>arr[mid]</code> is less than <code>target</code>, the target can only be to the right (the array is sorted, so everything at or before <code>mid</code> is too small) — move <code>lo = mid + 1</code>, discarding the left half and the middle.</li>
+        <li>If <code>arr[mid]</code> is greater than <code>target</code>, the target can only be to the left — move <code>hi = mid - 1</code>, discarding the right half and the middle.</li>
+        <li>Go back to step 2 with the new, smaller <code>[lo, hi]</code> range. Each round the range is roughly half the size of the round before.</li>
+        <li>If <code>lo</code> ever ends up greater than <code>hi</code>, the range has shrunk to nothing — the target isn't in the array. Return <code>-1</code>.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Ikkita chegara belgilang: <code>lo = 0</code> va <code>hi = len(arr) - 1</code> — bu butun array'ni joriy qidiruv maydoni sifatida belgilaydi.</li>
+        <li><code>lo &lt;= hi</code> bo'lar ekan, maydonda hali kamida bitta nomzod bor demakdir — shuning uchun o'rta indeksni hisoblang: <code>mid = (lo + hi) // 2</code> (yoki overflow'dan qochish uchun <code>lo + (hi - lo) // 2</code> — bu haqda pastda batafsil).</li>
+        <li><code>arr[mid]</code> ni <code>target</code> bilan solishtiring. Agar teng bo'lsa — topdingiz, darhol <code>mid</code> ni qaytaring.</li>
+        <li>Agar <code>arr[mid]</code> <code>target</code>dan kichik bo'lsa, target faqat o'ngda bo'lishi mumkin (array saralangan, shuning uchun <code>mid</code> va undan oldingi hamma narsa juda kichik) — <code>lo = mid + 1</code> qiling, chap yarmi va o'rtadagi elementni tashlab yuboring.</li>
+        <li>Agar <code>arr[mid]</code> <code>target</code>dan katta bo'lsa, target faqat chapda bo'lishi mumkin — <code>hi = mid - 1</code> qiling, o'ng yarmi va o'rtadagi elementni tashlab yuboring.</li>
+        <li>Yangi, kichikroq <code>[lo, hi]</code> maydoni bilan 2-qadamga qayting. Har bosqichda maydon avvalgisining taxminan yarmiga teng bo'ladi.</li>
+        <li>Agar <code>lo</code> biror payt <code>hi</code>dan katta bo'lib qolsa, maydon butunlay tugagan — target array'da yo'q. <code>-1</code> qaytaring.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(log n).</strong> Every comparison throws away half of whatever candidates were still left, so after k comparisons only about n / 2<sup>k</sup> elements remain in play. The search ends once that count hits zero (or one), which takes about log₂(n) comparisons — for a million-element array that's roughly 20 steps instead of up to a million for a plain linear scan. In the best case, the very first middle element you check happens to be the target, giving O(1).</p>
+      <p><strong>Space: O(1).</strong> The iterative version shown here only ever tracks three numbers — <code>lo</code>, <code>hi</code>, and <code>mid</code> — no matter how large the array is; it never builds a second array or any structure that grows with the input. (A recursive version would spend O(log n) space on the call stack instead, since each recursive call waits on the stack for the one below it to return.)</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(log n).</strong> Har bir solishtirish qolgan nomzodlarning yarmini yo'q qiladi, shuning uchun k ta solishtirishdan keyin taxminan n / 2<sup>k</sup> ta element qoladi. Qidiruv bu son nolga (yoki bittaga) tushganda tugaydi — bu taxminan log₂(n) ta solishtirishni talab qiladi. Million elementli array uchun bu oddiy chiziqli qidiruvdagi millionga yaqin qadam o'rniga atigi 20 ga yaqin qadam degani. Eng yaxshi holatda, tekshirilgan birinchi o'rta element aynan target bo'lib chiqsa, O(1) hosil bo'ladi.</p>
+      <p><strong>Xotira: O(1).</strong> Shu yerda ko'rsatilgan iterativ versiya array qanchalik katta bo'lishidan qat'i nazar faqat uchta sonni — <code>lo</code>, <code>hi</code> va <code>mid</code>ni — kuzatib boradi; u hech qachon ikkinchi array yoki kirish hajmiga qarab o'sadigan boshqa struktura yaratmaydi. (Rekursiv versiya esa call stack uchun O(log n) xotira sarflagan bo'lardi, chunki har bir rekursiv chaqiruv o'zidan keyingisi qaytishini stack'da kutib turadi.)</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Using <code>lo &lt; hi</code> instead of <code>lo &lt;= hi</code> as the loop condition. Fix: use <code>&lt;=</code> — with <code>&lt;</code>, the moment exactly one candidate is left (<code>lo == hi</code>), the loop exits without ever checking it.</li>
+        <li>Writing <code>mid = (lo + hi) / 2</code> in a language like C++ or Java, where <code>lo</code> and <code>hi</code> are fixed-width 32-bit integers: if the array is large enough that <code>lo + hi</code> exceeds about 2.1 billion, the addition overflows and wraps around to a negative number, producing a garbage <code>mid</code>. Fix: compute <code>mid = lo + (hi - lo) / 2</code> instead — the intermediate value never exceeds <code>hi</code>, so it can't overflow. Python doesn't have this problem at all: its integers have arbitrary precision and grow automatically as needed, so <code>lo + hi</code> can never overflow no matter how large the numbers get — but writing <code>lo + (hi - lo) // 2</code> is still a fine habit if you ever port the code to C++ or Java.</li>
+        <li>Narrowing the range to <code>hi = mid</code> or <code>lo = mid</code> instead of <code>mid - 1</code> / <code>mid + 1</code>. Fix: always exclude <code>mid</code> itself once it's been checked and ruled out — leaving it in the range risks comparing the same element forever and looping infinitely.</li>
+        <li>Running binary search on data that isn't actually sorted. It won't crash — it'll just silently return the wrong index or <code>-1</code> for a value that's really there, because the "discard half" logic assumes an order that doesn't exist. Fix: sort the data first, or reach for a different algorithm if sorting isn't an option.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Loop shartini <code>lo &lt;= hi</code> o'rniga <code>lo &lt; hi</code> deb yozish. Yechim: <code>&lt;=</code> dan foydalaning — <code>&lt;</code> bilan, aynan bitta nomzod qolganda (<code>lo == hi</code>), loop uni umuman tekshirmasdan tugaydi.</li>
+        <li>C++ yoki Java kabi tilda <code>mid = (lo + hi) / 2</code> deb yozish — bu yerda <code>lo</code> va <code>hi</code> qat'iy 32-bitli butun sonlar: agar array yetarlicha katta bo'lib, <code>lo + hi</code> taxminan 2.1 milliarddan oshsa, qo'shish overflow bo'ladi va manfiy songa aylanib, noto'g'ri <code>mid</code> beradi. Yechim: buning o'rniga <code>mid = lo + (hi - lo) / 2</code> ni hisoblang — bu oraliq qiymat hech qachon <code>hi</code>dan oshmaydi, shuning uchun overflow bo'lolmaydi. Python'da bu muammo umuman yo'q: uning butun sonlari arbitrary-precision — ular kerak bo'lganda avtomatik o'sadi, shuning uchun <code>lo + hi</code> qanchalik katta bo'lishidan qat'i nazar hech qachon overflow bo'lmaydi — lekin kodni C++ yoki Java'ga ko'chirsangiz, <code>lo + (hi - lo) // 2</code> deb yozish baribir yaxshi odat.</li>
+        <li>Maydonni <code>mid - 1</code> / <code>mid + 1</code> o'rniga <code>hi = mid</code> yoki <code>lo = mid</code> deb qisqartirish. Yechim: tekshirilib, rad etilgan <code>mid</code>ni har doim maydondan chiqarib tashlang — uni qoldirish xuddi shu elementni cheksiz solishtirish va cheksiz loop xavfini tug'diradi.</li>
+        <li>Binary search'ni haqiqatda saralanmagan ma'lumotda ishlatish. Bu xato bermaydi — shunchaki noto'g'ri index yoki haqiqatda mavjud bo'lgan qiymat uchun <code>-1</code> qaytaradi, chunki "yarmini tashlash" mantig'i mavjud bo'lmagan tartibni taxmin qiladi. Yechim: avval ma'lumotni saralang, yoki saralash imkoni bo'lmasa boshqa algoritmga murojaat qiling.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The data is already sorted, or gets searched often enough that sorting it once up front pays for itself — binary search's entire trick depends on that order.</li>
+        <li>You need more than an exact match — e.g. the first index where a condition flips from false to true (insert position, first/last occurrence of a value) — the same halving logic works on these "boundary" questions, often called binary search on the answer.</li>
+        <li>The data lives somewhere with O(1) random access, like an array — jumping straight to index <code>mid</code> has to be cheap, or the whole speed advantage disappears (a linked list, where reaching the middle costs O(n) itself, is a bad fit).</li>
+        <li>Skip it when the data changes constantly and re-sorting would cost more than it saves, or when you just need a single lookup by key — a hash map answers that in O(1) without needing any order at all.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Ma'lumot allaqachon saralangan, yoki yetarlicha tez-tez qidiriladiki, uni bir marta oldindan saralash o'zini oqlaydi — binary search'ning butun hiylasi shu tartibga bog'liq.</li>
+        <li>Sizga faqat aniq moslikdan ko'proq narsa kerak — masalan, shart false'dan true'ga o'zgaradigan birinchi index (insert position, qiymatning birinchi/oxirgi uchrashi) — xuddi shu yarmiga bo'lish mantig'i bu "chegara" savollarida ham ishlaydi, ko'pincha "binary search on the answer" deb ataladi.</li>
+        <li>Ma'lumot O(1) tasodifiy kirish (random access) mumkin bo'lgan joyda saqlanadi, masalan array — <code>mid</code> indeksiga to'g'ridan-to'g'ri sakrash arzon bo'lishi kerak, aks holda butun tezlik ustunligi yo'qoladi (linked list, unda o'rtaga yetib borish o'zi O(n) turadi, bu yerga mos kelmaydi).</li>
+        <li>Ma'lumot doimiy o'zgarib turadigan va qayta saralash tejaganidan ko'proq xarajat qiladigan hollarda, yoki sizga faqat kalit bo'yicha bitta lookup kerak bo'lsa, undan saqlaning — hash map hech qanday tartibsiz ham O(1) da javob beradi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener noreferrer">704. Binary Search ↗</a></p>
+      <p><strong>Restated:</strong> given an integer array <code>nums</code> sorted in ascending order and an integer <code>target</code>, return the index of <code>target</code> in <code>nums</code> if it exists, or <code>-1</code> if it doesn't — and do it in O(log n) time.</p>
+      <ol>
+        <li><strong>Notice the constraint first.</strong> "O(log n) time" isn't a suggestion — it rules out scanning the array one element at a time and points directly at halving the search range, i.e. binary search.</li>
+        <li><strong>Set up the initial range.</strong> <code>lo, hi = 0, len(nums) - 1</code> covers the whole array — every index is still a candidate before the first comparison.</li>
+        <li><strong>Loop while a candidate could still exist.</strong> <code>while lo &lt;= hi:</code> — compute <code>mid</code>, then compare <code>nums[mid]</code> against <code>target</code>.</li>
+        <li><strong>Branch on the comparison, exactly as worked out above.</strong> Equal → return <code>mid</code>. Too small → <code>lo = mid + 1</code>. Too big → <code>hi = mid - 1</code>. Each branch keeps the sorted-order guarantee intact for whatever range is left.</li>
+        <li><strong>Handle the "not found" exit.</strong> If the loop condition ever fails, <code>lo</code> has crossed past <code>hi</code>, meaning every candidate has been eliminated — return <code>-1</code>.</li>
+      </ol>
+      <pre class="code">def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt;= hi:
+        mid = lo + (hi - lo) // 2  # avoids the C++/Java overflow trap (harmless in Python too)
+        if nums[mid] == target:
+            return mid              # found it, return the index
+        elif nums[mid] &lt; target:
+            lo = mid + 1            # target must be to the right, discard mid and everything left of it
+        else:
+            hi = mid - 1            # target must be to the left, discard mid and everything right of it
+    return -1                       # lo &gt; hi: range emptied out, target isn't in nums</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener noreferrer">704. Binary Search ↗</a></p>
+      <p><strong>Qayta bayon:</strong> o'sish tartibida saralangan butun sonlar array'i <code>nums</code> va butun son <code>target</code> berilgan — agar <code>target</code> <code>nums</code>da mavjud bo'lsa uning indeksini, aks holda <code>-1</code> ni qaytaring, va buni O(log n) vaqtda bajaring.</p>
+      <ol>
+        <li><strong>Avval cheklovga e'tibor bering.</strong> "O(log n) vaqt" shunchaki tavsiya emas — bu array'ni birma-bir skanerlashni istisno qiladi va to'g'ridan-to'g'ri qidiruv maydonini ikkiga bo'lishga, ya'ni binary search'ga ishora qiladi.</li>
+        <li><strong>Boshlang'ich maydonni o'rnating.</strong> <code>lo, hi = 0, len(nums) - 1</code> butun array'ni qamrab oladi — birinchi solishtirishdan oldin har bir index hali nomzod hisoblanadi.</li>
+        <li><strong>Nomzod mavjud bo'lishi mumkin ekan, loop qiling.</strong> <code>while lo &lt;= hi:</code> — <code>mid</code>ni hisoblang, so'ng <code>nums[mid]</code> ni <code>target</code> bilan solishtiring.</li>
+        <li><strong>Solishtirish natijasiga qarab tarmoqlaning — xuddi yuqorida ko'rib chiqilganidek.</strong> Teng → <code>mid</code>ni qaytaring. Juda kichik → <code>lo = mid + 1</code>. Juda katta → <code>hi = mid - 1</code>. Har bir tarmoq qolgan maydon uchun saralangan tartib kafolatini saqlab qoladi.</li>
+        <li><strong>"Topilmadi" holatini boshqaring.</strong> Agar loop sharti biror payt bajarilmasa, <code>lo</code> allaqachon <code>hi</code>dan oshib ketgan bo'ladi — bu barcha nomzodlar yo'qqa chiqarilganini bildiradi — <code>-1</code> qaytaring.</li>
+      </ol>
+      <pre class="code">def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt;= hi:
+        mid = lo + (hi - lo) // 2  # avoids the C++/Java overflow trap (harmless in Python too)
+        if nums[mid] == target:
+            return mid              # found it, return the index
+        elif nums[mid] &lt; target:
+            lo = mid + 1            # target must be to the right, discard mid and everything left of it
+        else:
+            hi = mid - 1            # target must be to the left, discard mid and everything right of it
+    return -1                       # lo &gt; hi: range emptied out, target isn't in nums</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does the array have to be sorted for binary search to work at all?</button>
+        <div class="quiz-a" hidden>Every step decides which half to keep by comparing <code>arr[mid]</code> to the target and assuming everything on one side is smaller and everything on the other is larger. That assumption is only true because the array is sorted — on unsorted data, the "wrong" half could easily contain the target, and discarding it would silently produce a wrong answer.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">For a sorted array of n = 1000 elements, what's the maximum number of comparisons binary search will ever need?</button>
+        <div class="quiz-a" hidden>About 10. Each comparison cuts the remaining candidates roughly in half, and log₂(1000) ≈ 9.97, so it takes at most 10 comparisons (⌈log₂(1001)⌉) to narrow the range down to nothing or find the target — compare that to up to 1000 comparisons for a linear scan.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">In C++ or Java, why can <code>mid = (lo + hi) / 2</code> break on a very large array, and why doesn't this ever happen in Python?</button>
+        <div class="quiz-a" hidden><code>lo</code> and <code>hi</code> are fixed-width 32-bit integers in C++/Java; if both are large, their sum can exceed roughly 2.1 billion and overflow, wrapping around to a negative number and producing a broken <code>mid</code>. The fix is <code>mid = lo + (hi - lo) / 2</code>, which never lets the intermediate value exceed <code>hi</code>. Python sidesteps the whole problem: its integers have arbitrary precision and grow automatically as needed, so <code>lo + hi</code> can never overflow no matter how large the numbers get.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega binary search ishlashi uchun array albatta saralangan bo'lishi kerak?</button>
+        <div class="quiz-a" hidden>Har bir qadamda qaysi yarmini saqlab qolish kerakligi <code>arr[mid]</code> ni target bilan solishtirish va bir tarafdagi hamma narsa kichikroq, ikkinchi tarafdagi hamma narsa kattaroq deb taxmin qilish orqali hal qilinadi. Bu taxmin faqat array saralangani uchun to'g'ri — saralanmagan ma'lumotda "noto'g'ri" yarim osongina target'ni o'z ichiga olishi mumkin, va uni tashlab yuborish sezilmagan holda noto'g'ri javob berib qo'yadi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">n = 1000 elementli saralangan array uchun binary search maksimal nechta solishtirish talab qiladi?</button>
+        <div class="quiz-a" hidden>Taxminan 10 ta. Har bir solishtirish qolgan nomzodlarni taxminan yarmiga qisqartiradi, va log₂(1000) ≈ 9.97, shuning uchun maydonni butunlay tugatish yoki target'ni topish uchun ko'pi bilan 10 ta solishtirish (⌈log₂(1001)⌉) kifoya — buni chiziqli qidiruvdagi 1000 tagacha solishtirish bilan solishtiring.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">C++ yoki Java'da <code>mid = (lo + hi) / 2</code> nega juda katta array'da buzilishi mumkin, va nega bu Python'da hech qachon sodir bo'lmaydi?</button>
+        <div class="quiz-a" hidden>C++/Java'da <code>lo</code> va <code>hi</code> qat'iy 32-bitli butun sonlar; ikkalasi ham katta bo'lsa, ularning yig'indisi taxminan 2.1 milliarddan oshib overflow bo'lishi, manfiy songa aylanib, buzuq <code>mid</code> berishi mumkin. Yechim — <code>mid = lo + (hi - lo) / 2</code>, bu oraliq qiymatni hech qachon <code>hi</code>dan oshirmaydi. Python bu muammoni butunlay chetlab o'tadi: uning butun sonlari arbitrary-precision — kerak bo'lganda avtomatik o'sadi, shuning uchun <code>lo + hi</code> sonlar qanchalik katta bo'lishidan qat'i nazar hech qachon overflow bo'lmaydi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="bubble-sort.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Bubble Sort</span>
+      </a>
+      <a href="bfs.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Breadth-First Search →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="bubble-sort.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Bubble Sort</span>
+      </a>
+      <a href="bfs.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Breadth-First Search →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
