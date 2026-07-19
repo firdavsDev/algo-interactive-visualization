@@ -17,8 +17,20 @@
     });
   }
 
-  /* ---------- i18n: UZ default, EN toggle. Tech/code vocabulary stays English in both. ---------- */
-  let currentLang = 'en';
+  /* ---------- persistence: shared afg-lang/afg-muted contract with explain.js ---------- */
+  const LANG_KEY = "afg-lang";
+  const MUTED_KEY = "afg-muted";
+  function readStorage(key){
+    try { return window.localStorage.getItem(key); }
+    catch (e) { return null; }
+  }
+  function writeStorage(key, value){
+    try { window.localStorage.setItem(key, value); }
+    catch (e) { /* localStorage unavailable (private mode, disabled, etc) — state just won't persist */ }
+  }
+
+  /* ---------- i18n: EN default, UZ toggle (unless afg-lang says otherwise). Tech/code vocabulary stays English in both. ---------- */
+  let currentLang = readStorage(LANG_KEY) === 'uz' ? 'uz' : 'en';
   const langRefreshCallbacks = [];
   function t(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
 
@@ -43,7 +55,7 @@
 
   /* ---------- shared sound engine (synthesized, no audio files) ---------- */
   const SoundEngine = (function(){
-    let ctx = null, muted = false;
+    let ctx = null, muted = readStorage(MUTED_KEY) === '1';
     function ensureCtx(){
       if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === 'suspended') ctx.resume();
@@ -83,7 +95,11 @@
       btn.textContent = muted ? I18N[currentLang].soundOff : I18N[currentLang].soundOn;
       btn.setAttribute('aria-pressed', String(!muted));
     }
-    btn.addEventListener('click', () => { SoundEngine.setMuted(!SoundEngine.isMuted()); refresh(); });
+    btn.addEventListener('click', () => {
+      SoundEngine.setMuted(!SoundEngine.isMuted());
+      writeStorage(MUTED_KEY, SoundEngine.isMuted() ? '1' : '0');
+      refresh();
+    });
     soundToggleRefresh = refresh;
     refresh();
   })();
@@ -93,6 +109,7 @@
     function refresh(){ btn.textContent = currentLang === 'uz' ? 'EN 🌐' : "UZ 🌐"; }
     btn.addEventListener('click', () => {
       currentLang = currentLang === 'uz' ? 'en' : 'uz';
+      writeStorage(LANG_KEY, currentLang);
       applyStaticTranslations();
       refresh();
       langRefreshCallbacks.forEach(fn => { try { fn(); } catch(e) {} });
