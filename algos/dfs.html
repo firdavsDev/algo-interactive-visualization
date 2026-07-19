@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depth-First Search — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 09 · O(V + E) traversal</div>
+      <h1>Depth-First Search</h1>
+      <p class="explain-tagline">Commit to one path and follow it as far as it goes. Only when you hit a dead end do you back up to the last fork and try the next branch. A stack remembers where to return — the exact opposite discipline to BFS's queue.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">09-namuna · O(V + E) traversal</div>
+      <h1>Depth-First Search</h1>
+      <p class="explain-tagline">Bitta yo'lni tanlab, uni oxirigacha kuzating. Faqat boshi berk ko'chaga duch kelganingizda oxirgi ayrilishga qaytib, keyingi shoxni sinaysiz. Stack qayerga qaytishni eslab qoladi — bu BFS'ning queue'siga tamoman qarama-qarshi tartib.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Picture walking into a maze with no map, carrying a ball of string. At the first junction you don't split into copies of yourself to check every corridor at once — you pick one direction, tie off the string, and commit to it fully, walking that single corridor as far as it goes before ever glancing at the others.</p>
+      <p>Eventually one of two things happens: you reach a dead end, or you find the exit. At a dead end, you don't teleport back to the start — you retrace your own string, step by step, back to the last junction that still had an unexplored corridor, and only then do you commit to that new direction. The string is doing exactly one job: remembering, in order, every junction you still owe a visit — most recently visited first.</p>
+      <p>That "most recently visited first" detail is the whole algorithm. A stack works the same way — last in, first out — so it's the natural structure for remembering the string: every junction gets pushed on arrival, and the next one explored is always the one pushed most recently. Compare that to breadth-first search's queue, which explores in the order things were <em>discovered</em> instead — BFS fans out evenly in rings from the start, while depth-first search plunges down a single corridor as deep as it can go before ever backing up to try a sibling. Same maze, same junctions, two completely different orders of visiting them — and the only difference between the two algorithms in code is swapping a queue for a stack (or, equivalently, writing DFS recursively and letting the language's own call stack remember the string).</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Xaritasiz labirintga ip to'pi bilan kirganingizni tasavvur qiling. Birinchi ayrilishda o'zingizni nusxalab, barcha yo'laklarni bir vaqtda tekshirmaysiz — bitta yo'nalishni tanlaysiz, ipni bog'lab, unga to'liq bog'lanasiz va boshqalariga qaramasdan o'sha yagona yo'lakni oxirigacha yurasiz.</p>
+      <p>Oxir-oqibat ikkita narsadan biri sodir bo'ladi: boshi berk ko'chaga duch kelasiz, yoki chiqish joyini topasiz. Boshi berk ko'chada, boshlanish nuqtasiga teleport bo'lmaysiz — o'z ipingizni qadam-baqadam orqaga qaytarib, hali tekshirilmagan yo'lagi bor oxirgi ayrilishga yetib borasiz, va faqat o'shanda o'sha yangi yo'nalishga bog'lanasiz. Ip aynan bitta vazifani bajaradi: hali tashrif qarzingiz bor har bir ayrilishni tartib bilan eslab qolish — eng so'nggi tashrif buyurilgani birinchi.</p>
+      <p>Aynan shu "eng so'nggi tashrif buyurilgani birinchi" detali — butun algoritm. Stack ham xuddi shunday ishlaydi — last in, first out — shuning uchun u ipni eslab qolish uchun tabiiy struktura: har bir ayrilish kelganda stack'ga qo'shiladi, va keyin tekshiriladigani har doim eng so'nggi qo'shilgani bo'ladi. Buni breadth-first search'ning queue'siga solishtiring — u narsalarni <em>topilgan</em> tartibida qidiradi: BFS boshlanish nuqtasidan halqa-halqa tekis tarqaladi, depth-first search esa boshqa shoxni sinashdan oldin bitta yo'lak bo'ylab iloji boricha chuqurroq sho'ng'iydi. Bir xil labirint, bir xil ayrilishlar, ikkita mutlaqo boshqa ko'rish tartibi — va ikkala algoritm orasidagi yagona farq kodda queue'ni stack'ga almashtirishdan iborat (yoki, xuddi shunday, DFS'ni rekursiv yozib, tilning o'z call stack'iga ipni eslab qolishni topshirish).</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Create an empty stack and push the <code>start</code> node onto it. Create an empty <code>visited</code> set — unlike BFS, nothing gets marked visited yet.</li>
+        <li>While the stack isn't empty, pop the node at the <strong>top</strong> of the stack (not the front of a line — that's what makes this depth-first instead of breadth-first) and call it <code>node</code>.</li>
+        <li>If <code>node</code> is already in <code>visited</code>, skip it and go back to step 2 — it was pushed more than once before ever being explored, and there's no reason to explore it twice.</li>
+        <li>Otherwise, mark <code>node</code> visited right now, at the moment it's popped (not when it was pushed). This is the "commit" moment: <code>node</code> is officially explored.</li>
+        <li>Look at every neighbor of <code>node</code> and push every one that is <strong>not</strong> yet in <code>visited</code> onto the top of the stack.</li>
+        <li>Because a stack is last-in-first-out, the neighbor pushed most recently is the one explored next, before any neighbor pushed earlier — that's what drives DFS to commit to one path and follow it as deep as it goes, instead of spreading out evenly.</li>
+        <li>When every neighbor of the current node is already visited (a dead end), the loop simply pops whatever is next on the stack — the most recently pushed still-unvisited node from a few steps back. That's "backing up to the last fork," and it falls straight out of the stack with no separate backtracking logic required.</li>
+        <li>Stop when the stack is empty. Every node reachable from <code>start</code> has now been visited.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Bo'sh stack yarating va <code>start</code> node'ni unga qo'shing. Bo'sh <code>visited</code> to'plamini yarating — BFS'dan farqli o'laroq, hali hech narsa visited deb belgilanmagan.</li>
+        <li>Stack bo'sh emas ekan, stack'ning <strong>tepasidan</strong> node'ni oling (navbat oldidan emas — aynan shu narsa breadth-first emas, depth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
+        <li>Agar <code>node</code> allaqachon <code>visited</code>da bo'lsa, uni o'tkazib yuboring va 2-qadamga qayting — u hali hech qachon ko'rilmasdan turib bir necha marta stack'ga qo'shilgan, uni ikki marta ko'rishning hojati yo'q.</li>
+        <li>Aks holda, <code>node</code>ni aynan hozir, stack'dan olingan paytda (qo'shilgan paytda emas) visited deb belgilang. Bu — "bog'lanish" lahzasi: <code>node</code> rasman ko'rilgan hisoblanadi.</li>
+        <li><code>node</code>ning har bir qo'shnisiga qarang va hali <code>visited</code>da <strong>bo'lmagan</strong> har birini stack'ning tepasiga qo'shing.</li>
+        <li>Stack last-in-first-out bo'lgani uchun, eng so'nggi qo'shilgan qo'shni keyin ko'riladi — undan oldin qo'shilgan har qanday qo'shnidan oldin. Aynan shu narsa DFS'ni bitta yo'lga bog'lanib, uni tekis tarqalish o'rniga iloji boricha chuqurroq kuzatishga undaydi.</li>
+        <li>Joriy node'ning barcha qo'shnilari allaqachon ko'rilgan bo'lsa (boshi berk ko'cha), loop shunchaki stack'dagi keyingi narsani oladi — bu bir necha qadam oldin qo'shilgan, hali ko'rilmagan eng so'nggi node. Bu — "oxirgi ayrilishga qaytish", va u qo'shimcha backtracking logikasisiz, to'g'ridan-to'g'ri stack'dan kelib chiqadi.</li>
+        <li>Stack bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(V + E)</strong>, where V is the number of nodes and E is the number of edges. Every node is pushed and popped at most once (the <code>visited</code> check in step 3 guarantees that), which is O(V) of stack work, and while scanning neighbors, every edge is examined at most once from each endpoint, which is O(E). Add the two and the whole traversal does a bounded, constant amount of work per node and per edge. On a grid of <code>rows</code> rows and <code>cols</code> columns, every cell is a node and each has at most four edges to its neighbors, so this becomes <strong>O(rows · cols)</strong> — every cell is visited a constant number of times, no matter how the land is shaped.</p>
+      <p><strong>Space: O(V)</strong> in general — the stack (or, written recursively, the call stack) and the <code>visited</code> tracking can, in the worst case, hold nearly every node at once, for example if the graph is one long unbranching path. On a grid, that worst case is a single island shaped like a snake winding through every cell: since the recursive solution below has no separate <code>visited</code> set and instead marks a cell visited by writing directly into the grid, its only real memory cost is the <strong>recursion depth</strong> — a snake-shaped island forces the recursive calls to stack up <strong>O(rows · cols)</strong> deep before the last cell is reached and the calls finally start unwinding.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(V + E)</strong>, bu yerda V — node'lar soni, E — qirralar soni. Har bir node ko'pi bilan bir marta stack'ga qo'shiladi va olinadi (3-qadamdagi <code>visited</code> tekshiruvi buni kafolatlaydi) — bu O(V) stack ishi, va qo'shnilarni skanerlash paytida har bir qirra har bir uchidan ko'pi bilan bir marta ko'riladi — bu O(E). Ikkalasini qo'shsangiz, butun traversal har bir node va har bir qirra uchun cheklangan, doimiy ish bajaradi. <code>rows</code> qator va <code>cols</code> ustunli grid'da har bir katak — node, va har birining qo'shnilariga ko'pi bilan to'rtta qirrasi bor, shuning uchun bu <strong>O(rows · cols)</strong>ga aylanadi — quruqlik qanday shaklda bo'lishidan qat'i nazar, har bir katak doimiy sondagi marta ko'riladi.</p>
+      <p><strong>Xotira: umuman O(V)</strong> — stack (yoki rekursiv yozilganda, call stack) va <code>visited</code> kuzatuvi, eng yomon holatda, deyarli barcha node'larni bir vaqtda saqlashi mumkin, masalan graf bitta uzun, shoxlanmagan yo'l bo'lsa. Grid'da bu eng yomon holat — butun grid bo'ylab ilon kabi buralib ketgan yagona orol: quyidagi rekursiv yechim alohida <code>visited</code> to'plamiga ega emasligi va buning o'rniga katakni grid'ning o'ziga yozib visited deb belgilagani uchun, uning yagona haqiqiy xotira xarajati — <strong>rekursiya chuqurligi</strong> — ilon shaklidagi orol rekursiv chaqiruvlarni oxirgi katakka yetib, chaqiruvlar nihoyat qaytishni boshlagunga qadar <strong>O(rows · cols)</strong> chuqurlikda uyib boradi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Marking a cell visited (sinking it) only <em>after</em> making the four recursive calls, instead of before. Fix: flip <code>grid[r][c]</code> to <code>'0'</code> as the very first thing inside the recursive step, before recursing into any neighbor — otherwise a neighbor's own call still sees the original cell as land and calls straight back into it, and the two calls bounce back and forth until Python's recursion limit is hit.</li>
+        <li>Skipping the bounds check, or checking it in the wrong order. Fix: the recursive function's very first check must confirm <code>r</code> and <code>c</code> are still inside <code>[0, rows)</code> and <code>[0, cols)</code> <em>before</em> <code>grid[r][c]</code> is read at all — a negative index like <code>grid[-1][c]</code> doesn't crash in Python, it silently wraps around and reads the last row instead, corrupting the island count with no error message at all.</li>
+        <li>Running the sinking DFS only once, from a single starting cell, and returning early. Fix: the count only comes out right if a fresh scan over every row and column keeps launching a new DFS (and incrementing the count) each time it lands on a cell that is still <code>'1'</code> — that's what finds every separate island, not just the first one.</li>
+        <li>Trusting a purely recursive DFS on a very large grid. Fix: one island can, in the worst case, cover every cell, and a recursive solution then recurses <code>rows · cols</code> calls deep — comfortably past Python's default recursion limit (~1000) long before a 300×300 grid finishes sinking. Swap in the explicit stack from "How It Works" instead of recursion if the grid can get that large.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Katakni visited deb belgilashni (cho'ktirishni) to'rtta rekursiv chaqiruvdan <em>keyin</em>, oldin emas, bajarish. Yechim: <code>grid[r][c]</code>ni <code>'0'</code>ga rekursiv qadam ichida eng birinchi ish sifatida, har qanday qo'shniga rekursiya qilishdan oldin o'zgartiring — aks holda qo'shnining o'z chaqiruvi hali ham asl katakni quruqlik deb ko'radi va to'g'ridan-to'g'ri unga qaytadan chaqiradi, va ikkala chaqiruv Python'ning rekursiya chegarasiga yetguncha orqa-oldinga sakrab yuradi.</li>
+        <li>Chegara tekshiruvini o'tkazib yuborish, yoki uni noto'g'ri tartibda tekshirish. Yechim: rekursiv funksiyaning eng birinchi tekshiruvi <code>r</code> va <code>c</code> hali ham <code>[0, rows)</code> va <code>[0, cols)</code> ichida ekanligini <code>grid[r][c]</code> umuman o'qilishidan <em>oldin</em> tasdiqlashi kerak — Python'da <code>grid[-1][c]</code> kabi manfiy indeks xato bermaydi, u sezmasdan chetlanib oxirgi qatorni o'qiydi, hech qanday xato xabarisiz orollar sonini buzadi.</li>
+        <li>Cho'ktiruvchi DFS'ni faqat bitta boshlang'ich katakdan bir marta ishga tushirib, erta qaytish. Yechim: son faqat har bir qator va ustun bo'ylab yangi skanerlash hali <code>'1'</code> bo'lgan katakka duch kelgan har safar yangi DFS ishga tushirib (va sonni oshirib) borsagina to'g'ri chiqadi — aynan shu narsa faqat birinchisini emas, har bir alohida orolni topadi.</li>
+        <li>Juda katta grid'da faqat rekursiv DFS'ga ishonish. Yechim: eng yomon holatda bitta orol har bir katakni qamrab olishi mumkin, va rekursiv yechim shunda <code>rows · cols</code> chaqiruv chuqurlikda rekursiya qiladi — bu 300×300 grid cho'kib bo'lishidan ancha oldin Python'ning standart rekursiya chegarasidan (~1000) oshib ketadi. Grid shunchalik katta bo'lishi mumkin bo'lsa, rekursiya o'rniga "Qanday Ishlaydi"dagi explicit stack'ni ishlating.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The problem asks you to explore every possible path, arrangement, or combination exhaustively — permutations, combinations, and puzzles like N-Queens or Sudoku all follow DFS's exact "commit, then backtrack on dead end" discipline; this is the shape underneath backtracking.</li>
+        <li>The problem is really about <strong>connected components</strong> — grouping cells or nodes into clusters that are reachable from each other (islands, regions, friend circles). The order cells are touched within one component doesn't matter, only which component they end up in, so DFS's simple plunge-and-consume style is enough.</li>
+        <li>The problem needs to detect a cycle, or produce an ordering that respects dependencies (topological sort, course prerequisites). These need to know which nodes are still "on the current path" — exactly what a stack (or the call stack, written recursively) naturally tracks.</li>
+        <li>Skip DFS when the problem specifically needs the <strong>shortest path</strong> or fewest steps in an unweighted graph — that guarantee belongs to breadth-first search's ring-by-ring order, not to a single-path plunge that might wander far before finding a short route.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Masala sizdan har qanday mumkin bo'lgan yo'l, joylashuv yoki kombinatsiyani to'liq sanab chiqishni so'raydi — permutatsiyalar, kombinatsiyalar, va N-Queens yoki Sudoku kabi bulmacalar hammasi DFS'ning aynan "bog'lan, keyin boshi berk ko'chada orqaga qayt" tartibiga ergashadi; bu backtracking'ning tagida yotgan shakl.</li>
+        <li>Masala aslida <strong>bog'langan komponentlar</strong> haqida — kataklar yoki node'larni bir-biridan yetib borish mumkin bo'lgan klasterlarga guruhlash (orollar, hududlar, do'stlar doiralari). Bitta komponent ichida kataklarga qaysi tartibda tegilishi muhim emas, faqat qaysi komponentga tegishli ekanligi muhim — shuning uchun DFS'ning oddiy sho'ng'ish-va-yutish uslubi yetarli.</li>
+        <li>Masala cycle'ni aniqlashi, yoki bog'liqliklarga rioya qiladigan tartib (topological sort, kurs prerequisite'lari) hosil qilishi kerak. Bular qaysi node'lar hali "joriy yo'lda" ekanligini bilishni talab qiladi — bu aynan stack (yoki rekursiv yozilganda, call stack) tabiiy ravishda kuzatadigan narsa.</li>
+        <li>Masala og'irliksiz grafda aynan <strong>eng qisqa yo'l</strong> yoki eng kam qadamni talab qilsa, DFS'dan saqlaning — bu kafolat breadth-first search'ning halqa-halqa tartibiga tegishli, uzoqqa adashib ketishi mumkin bo'lgan yagona-yo'l sho'ng'ishiga emas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer">200. Number of Islands ↗</a></p>
+      <p><strong>Restated:</strong> given an <code>m x n</code> grid where each cell is <code>'1'</code> (land) or <code>'0'</code> (water), an island is a group of land cells connected 4-directionally (up, down, left, right). Return the number of islands.</p>
+      <ol>
+        <li><strong>See the grid as a graph.</strong> This doesn't look like the node-and-edge diagrams from earlier, but the shape underneath is the same: every cell is a node, and each has up to four edges — to its up, down, left, and right neighbors. An island is nothing more than a <strong>connected component</strong> of land nodes.</li>
+        <li><strong>Translate "count the islands" into graph terms.</strong> Counting islands means counting connected components of land: scan for a land cell that hasn't been claimed by any island yet, and everything reachable from it by 4-directional land steps belongs to that same island.</li>
+        <li><strong>Reach for DFS, not BFS, because order doesn't matter here.</strong> There's no "shortest" or "closest" to find — the problem only needs the full extent of each connected group, not any particular visiting order. DFS's plunge-then-backtrack style is a natural fit: dive from one land cell in every direction and don't stop until every reachable land cell in that island has been touched. (BFS would touch the exact same set of cells — see the quiz below.)</li>
+        <li><strong>Design the recursive step to never recount a cell.</strong> The moment a land cell is visited, mark it immediately — the cleanest way, with no separate <code>visited</code> set, is to flip it from <code>'1'</code> to <code>'0'</code> right there in the grid, "sinking" it. A single combined guard clause — out of bounds, or not land — stops the recursion at both the edges of the grid and the edges of the island, with no extra bookkeeping.</li>
+        <li><strong>Wrap it in a full scan of the grid.</strong> Walk every cell in row-major order. Whenever a still-unsunk <code>'1'</code> turns up, that's a brand-new island: increment the count once, then let the sinking DFS flush the rest of that island down to <code>'0'</code>s before the scan moves on, so none of its cells get counted a second time later.</li>
+      </ol>
+      <pre class="code">def numIslands(grid):
+    if not grid:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+
+    def sink(r, c):
+        # bounds check comes first -- "or" short-circuits, so grid[r][c]
+        # is never read for an out-of-bounds (r, c)
+        if r &lt; 0 or r >= rows or c &lt; 0 or c >= cols or grid[r][c] != '1':
+            return
+        grid[r][c] = '0'   # mark visited by sinking this cell BEFORE recursing
+        sink(r - 1, c)
+        sink(r + 1, c)
+        sink(r, c - 1)
+        sink(r, c + 1)
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':   # unvisited land found -- a brand-new island
+                count += 1
+                sink(r, c)          # sink the whole island so it's never recounted
+
+    return count</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer">200. Number of Islands ↗</a></p>
+      <p><strong>Qayta bayon:</strong> har bir katagi <code>'1'</code> (quruqlik) yoki <code>'0'</code> (suv) bo'lgan <code>m x n</code> grid berilgan, orol esa 4 yo'nalishda (yuqori, past, chap, o'ng) bog'langan quruqlik kataklari guruhi. Orollar sonini qaytaring.</p>
+      <ol>
+        <li><strong>Grid'ni graf sifatida ko'ring.</strong> Bu avvalgi node-va-qirra diagrammalariga o'xshamaydi, lekin ostidagi shakl bir xil: har bir katak — node, va har birining to'rttagacha qirrasi bor — yuqori, past, chap va o'ng qo'shnilariga. Orol — quruqlik node'larining <strong>bog'langan komponenti</strong>dan boshqa narsa emas.</li>
+        <li><strong>"Orollarni sanash"ni graf tiliga tarjima qiling.</strong> Orollarni sanash — quruqlik bog'langan komponentlarini sanash degani: hali hech qanday orolga tegishli qilinmagan quruqlik katakni qidiring, va undan 4 yo'nalishli quruqlik qadamlar bilan yetib borish mumkin bo'lgan hamma narsa aynan shu orolga tegishli.</li>
+        <li><strong>BFS emas, DFS'ni tanlang, chunki bu yerda tartib muhim emas.</strong> Topish kerak bo'lgan "eng qisqa" yoki "eng yaqin" narsa yo'q — masalaga faqat har bir bog'langan guruhning to'liq hajmi kerak, biror aniq ko'rish tartibi emas. DFS'ning sho'ng'i-keyin-orqaga-qayt uslubi tabiiy ravishda mos keladi: bitta quruqlik katakdan har tomonga sho'ng'ing va o'sha oroldagi har bir yetib boriladigan quruqlik katak tegilmaguncha to'xtamang. (BFS ham aynan bir xil kataklar to'plamiga tegardi — pastdagi quiz bo'limiga qarang.)</li>
+        <li><strong>Rekursiv qadamni bironta katakni hech qachon qayta sanamaydigan qilib loyihalang.</strong> Quruqlik katak ko'rilgan zahoti, uni darhol belgilang — alohida <code>visited</code> to'plamisiz eng toza yo'li, uni aynan o'sha yerda grid ichida <code>'1'</code>dan <code>'0'</code>ga o'zgartirish, ya'ni "cho'ktirish". Bitta birlashtirilgan guard clause — chegaradan tashqarida, yoki quruqlik emas — rekursiyani ham grid chegaralarida, ham orol chegaralarida to'xtatadi, qo'shimcha hisob-kitobsiz.</li>
+        <li><strong>Uni grid'ning to'liq skanerlashiga o'rang.</strong> Har bir katakni qator bo'yicha tartibda yuring. Hali cho'kmagan <code>'1'</code> duch kelgan har safar, bu — yangi orol: sonni bir marta oshiring, keyin cho'ktiruvchi DFS'ga skanerlash davom etishdan oldin o'sha orolning qolgan qismini <code>'0'</code>larga aylantirishga ruxsat bering, shunda uning hech bir katagi keyinroq ikkinchi marta sanalmaydi.</li>
+      </ol>
+      <pre class="code">def numIslands(grid):
+    if not grid:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+
+    def sink(r, c):
+        # bounds check comes first -- "or" short-circuits, so grid[r][c]
+        # is never read for an out-of-bounds (r, c)
+        if r &lt; 0 or r >= rows or c &lt; 0 or c >= cols or grid[r][c] != '1':
+            return
+        grid[r][c] = '0'   # mark visited by sinking this cell BEFORE recursing
+        sink(r - 1, c)
+        sink(r + 1, c)
+        sink(r, c - 1)
+        sink(r, c + 1)
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':   # unvisited land found -- a brand-new island
+                count += 1
+                sink(r, c)          # sink the whole island so it's never recounted
+
+    return count</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Would Number of Islands work just as well with BFS instead of DFS?</button>
+        <div class="quiz-a" hidden>Yes. Counting islands only needs the full extent of each connected group of land, not any particular visiting order — there's no "shortest path" involved. BFS would touch exactly the same set of cells as DFS for each island, just in ring-by-ring order instead of plunge-then-backtrack order, using a queue instead of a stack (or recursion). DFS is a common choice here mainly because the recursive form is short to write, but it does trade that brevity for the risk of hitting Python's recursion limit on a very large grid — a queue-based BFS wouldn't have that risk.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">What does "sinking" the island actually mean in the code?</button>
+        <div class="quiz-a" hidden>It's the plain-language name for marking a land cell visited by overwriting the grid in place: the moment DFS visits a <code>'1'</code> cell, it flips to <code>'0'</code>, so every later check sees it as water. Because the DFS call for that cell immediately recurses into all four neighbors before doing anything else, the entire connected island gets flipped to <code>'0'</code>s — "sunk" — before the outer scan ever reaches that island's other cells, which is exactly what stops it from being counted a second time.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why must <code>grid[r][c] = '0'</code> happen before the four recursive calls, not after?</button>
+        <div class="quiz-a" hidden>Because the four recursive calls immediately try to walk back into the cell they just came from — <code>sink(r-1, c)</code>'s neighbors include <code>(r, c)</code> itself. If the sinking line hasn't run yet, that cell still reads as <code>'1'</code>, so the neighboring call recurses right back into it, which recurses back again, and the two calls bounce between each other until Python's recursion limit is hit. Marking the cell sunk before recursing at all guarantees every later check of that same cell — from any neighbor, in any order — immediately sees <code>'0'</code> and returns without recursing further.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Number of Islands masalasi DFS o'rniga BFS bilan ham xuddi shunday yaxshi ishlarmidi?</button>
+        <div class="quiz-a" hidden>Ha. Orollarni sanash faqat har bir bog'langan quruqlik guruhining to'liq hajmini talab qiladi, biror aniq ko'rish tartibini emas — bu yerda "eng qisqa yo'l" degan narsa yo'q. BFS har bir orol uchun DFS bilan aynan bir xil kataklar to'plamiga tegardi, faqat sho'ng'i-keyin-orqaga-qayt tartibi o'rniga halqa-halqa tartibda, stack (yoki rekursiya) o'rniga queue ishlatib. DFS bu yerda ko'proq uning rekursiv shakli qisqa yozilishi tufayli tanlanadi, lekin bu qisqalik juda katta grid'da Python'ning rekursiya chegarasiga urilish xavfi evaziga keladi — queue asosidagi BFS'da bunday xavf bo'lmasdi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Kodda orolni "cho'ktirish" aslida nimani anglatadi?</button>
+        <div class="quiz-a" hidden>Bu quruqlik katakni grid'ning o'zini qayta yozib visited deb belgilashning oddiy tildagi nomi: DFS <code>'1'</code> katakka tashrif buyurgan zahoti, u <code>'0'</code>ga aylanadi, shunda keyingi har qanday tekshiruv uni suv deb ko'radi. O'sha katak uchun DFS chaqiruvi boshqa hech narsa qilishdan oldin darhol barcha to'rtta qo'shniga rekursiya qilgani uchun, butun bog'langan orol tashqi skanerlash o'sha orolning boshqa kataklariga yetguncha <code>'0'</code>larga aylanadi — "cho'kadi" — bu esa aynan uni ikkinchi marta sanalishidan to'xtatadigan narsa.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega <code>grid[r][c] = '0'</code> to'rtta rekursiv chaqiruvdan oldin, keyin emas, sodir bo'lishi kerak?</button>
+        <div class="quiz-a" hidden>Chunki to'rtta rekursiv chaqiruv darhol o'zi kelgan katakka qaytib kirishga urinadi — <code>sink(r-1, c)</code>ning qo'shnilari orasida <code>(r, c)</code>ning o'zi ham bor. Agar cho'ktirish qatori hali ishlamagan bo'lsa, o'sha katak hamon <code>'1'</code> deb o'qiladi, shuning uchun qo'shni chaqiruv to'g'ridan-to'g'ri unga qaytadan rekursiya qiladi, u esa yana orqaga rekursiya qiladi, va ikkala chaqiruv Python'ning rekursiya chegarasiga yetguncha orqa-oldinga sakrab yuradi. Katakni rekursiya qilishdan oldin cho'kkan deb belgilash, o'sha bir xil katakning keyingi har qanday tekshiruvi — istalgan qo'shnidan, istalgan tartibda — darhol <code>'0'</code>ni ko'rib, keyinroq rekursiya qilmasdan qaytishini kafolatlaydi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="dp-1d.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← 1D Dynamic Programming</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="dp-1d.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← 1D Dynamic Programming</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
