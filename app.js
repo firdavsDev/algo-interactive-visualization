@@ -17,9 +17,8 @@
     });
   }
 
-  /* ---------- persistence: shared afg-lang/afg-muted contract with explain.js ---------- */
+  /* ---------- persistence: shared afg-lang contract with explain.js ---------- */
   const LANG_KEY = "afg-lang";
-  const MUTED_KEY = "afg-muted";
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
     catch (e) { return null; }
@@ -34,7 +33,6 @@
   const langRefreshCallbacks = [];
   function t(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
 
-  let soundToggleRefresh = null;
   function applyStaticTranslations(){
     document.documentElement.lang = currentLang;
     document.querySelectorAll('[data-i18n]').forEach(elm => {
@@ -50,19 +48,17 @@
     document.querySelectorAll('.controls label').forEach(l => {
       if (l.firstChild && l.firstChild.nodeType === Node.TEXT_NODE) l.firstChild.textContent = t('lblSpeed') + ' ';
     });
-    if (soundToggleRefresh) soundToggleRefresh();
   }
 
-  /* ---------- shared sound engine (synthesized, no audio files) ---------- */
+  /* ---------- shared sound engine (synthesized, no audio files, always on) ---------- */
   const SoundEngine = (function(){
-    let ctx = null, muted = readStorage(MUTED_KEY) === '1';
+    let ctx = null;
     function ensureCtx(){
       if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === 'suspended') ctx.resume();
       return ctx;
     }
     function tone(freq, dur, type, gain, delay){
-      if (muted) return;
       try {
         const c = ensureCtx();
         const osc = c.createOscillator();
@@ -79,29 +75,12 @@
       } catch (e) { /* audio unsupported or blocked — visualization still works fine without it */ }
     }
     return {
-      setMuted(v){ muted = v; },
-      isMuted(){ return muted; },
       step(){ tone(520, 0.06, 'sine', 0.045); },
       discover(){ tone(360, 0.08, 'square', 0.04); },
       success(){ tone(660, 0.09, 'sine', 0.06); tone(880, 0.12, 'sine', 0.06, 0.09); },
       fail(){ tone(200, 0.2, 'sawtooth', 0.045); },
       done(){ [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.13, 'triangle', 0.055, i * 0.09)); },
     };
-  })();
-  (function wireSoundToggle(){
-    const btn = document.getElementById('sound-toggle');
-    function refresh(){
-      const muted = SoundEngine.isMuted();
-      btn.textContent = muted ? I18N[currentLang].soundOff : I18N[currentLang].soundOn;
-      btn.setAttribute('aria-pressed', String(!muted));
-    }
-    btn.addEventListener('click', () => {
-      SoundEngine.setMuted(!SoundEngine.isMuted());
-      writeStorage(MUTED_KEY, SoundEngine.isMuted() ? '1' : '0');
-      refresh();
-    });
-    soundToggleRefresh = refresh;
-    refresh();
   })();
 
   (function wireLangToggle(){

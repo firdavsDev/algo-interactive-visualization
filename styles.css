@@ -61,10 +61,8 @@
     cursor:pointer; display:flex; align-items:center; gap:7px; box-shadow:0 2px 8px rgba(31,61,46,0.18);
   }
   .sound-toggle:hover{ background:var(--ink); color:var(--plate); }
-  .lang-toggle{ top:64px; }
   @media (max-width:600px){
     .sound-toggle{ top:auto; bottom:18px; right:18px; }
-    .lang-toggle{ bottom:64px; }
   }
 
   .hero-plate{

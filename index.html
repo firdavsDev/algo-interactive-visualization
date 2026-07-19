@@ -1,654 +1,1410 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Algorithm Field Guide</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
-<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Algorithm Field Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <button
+      id="lang-toggle"
+      class="sound-toggle lang-toggle"
+      aria-label="Tilni almashtirish / Switch language"
+    >
+      EN 🌐
+    </button>
 
-<header class="hero" id="hero">
-  <canvas id="hero-rain" class="hero-rain" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div>
-      <div class="eyebrow" data-i18n="heroEyebrow">A Field Guide for Young Explorers</div>
-      <h1 data-i18n="heroTitle" data-i18n-html>The Algorithm<br><em>Field Guide.</em></h1>
-      <p class="lede" data-i18n="heroLede">Nine of the most common algorithms — now in your hands. Run each one yourself: press play, watch it think, and master every step one decision at a time. What you see in action, you never forget — start exploring now!</p>
-      <div class="ctas">
-        <a href="#toc" class="btn primary" data-i18n="heroCta1">Begin the survey ↓</a>
-        <a href="#specimen-01" class="btn" data-i18n="heroCta2">Jump to Specimen 01</a>
+    <header class="hero" id="hero">
+      <canvas id="hero-rain" class="hero-rain" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div>
+          <div class="eyebrow" data-i18n="heroEyebrow">
+            A Field Guide for Young Explorers
+          </div>
+          <h1 data-i18n="heroTitle" data-i18n-html>
+            The Algorithm<br /><em>Field Guide.</em>
+          </h1>
+          <p class="lede" data-i18n="heroLede">
+            Nine of the most common algorithms - now in your hands. Run each one
+            yourself: press play, watch it think, and master every step one
+            decision at a time. What you see in action, you never forget - start
+            exploring now!
+          </p>
+          <div class="ctas">
+            <a href="#toc" class="btn primary" data-i18n="heroCta1"
+              >Begin the survey ↓</a
+            >
+            <a href="#specimen-01" class="btn" data-i18n="heroCta2"
+              >Jump to Specimen 01</a
+            >
+          </div>
+        </div>
+        <div class="hero-plate">
+          <svg
+            id="hero-viz"
+            viewBox="0 0 320 190"
+            class="viz"
+            role="img"
+            aria-label="Animated preview: bubble sort continuously sorting and reshuffling a row of bars"
+          ></svg>
+          <div class="hero-viz-caption mono" data-i18n="fig0Caption">
+            fig. 0 - a specimen sorts itself, on a loop
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="hero-plate">
-      <svg id="hero-viz" viewBox="0 0 320 190" class="viz" role="img" aria-label="Animated preview: bubble sort continuously sorting and reshuffling a row of bars"></svg>
-      <div class="hero-viz-caption mono" data-i18n="fig0Caption">fig. 0 — a specimen sorts itself, on a loop</div>
-    </div>
-  </div>
-  <a href="#toc" class="scroll-cue" aria-label="Scroll down">
-    <span data-i18n="scrollCue">Scroll</span>
-    <svg class="chevron" width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M1 1L8 8L15 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-</header>
+      <a href="#toc" class="scroll-cue" aria-label="Scroll down">
+        <span data-i18n="scrollCue">Scroll</span>
+        <svg
+          class="chevron"
+          width="16"
+          height="10"
+          viewBox="0 0 16 10"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M1 1L8 8L15 1"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+    </header>
 
-<section class="toc" id="toc">
-  <div class="wrap">
-    <div class="toc-head">
-      <h2 data-i18n="tocHeading">Specimens in this guide</h2>
-      <span data-i18n="tocCount">09 CATALOGUED</span>
-    </div>
-    <div class="toc-grid">
-      <div class="toc-card">
-        <a href="#specimen-01" class="toc-card-link">
-          <span class="toc-num">01 / SORTING</span>
-          <h3>Bubble Sort</h3>
-          <p data-i18n="toc01">Neighbors compare, swap, and settle — repeatedly — until order emerges.</p>
-        </a>
-        <a href="algos/bubble-sort.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
+    <section class="toc" id="toc">
+      <div class="wrap">
+        <div class="toc-head">
+          <h2 data-i18n="tocHeading">Specimens in this guide</h2>
+          <span data-i18n="tocCount">09 CATALOGUED</span>
+        </div>
+        <div class="toc-grid">
+          <div class="toc-card">
+            <a href="#specimen-01" class="toc-card-link">
+              <span class="toc-num">01 / SORTING</span>
+              <h3>Bubble Sort</h3>
+              <p data-i18n="toc01">
+                Neighbors compare, swap, and settle - repeatedly - until order
+                emerges.
+              </p>
+            </a>
+            <a
+              href="algos/bubble-sort.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-02" class="toc-card-link">
+              <span class="toc-num">02 / SEARCHING</span>
+              <h3>Binary Search</h3>
+              <p data-i18n="toc02">
+                Halve the field of search every time. Fast, but only on sorted
+                ground.
+              </p>
+            </a>
+            <a
+              href="algos/binary-search.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-03" class="toc-card-link">
+              <span class="toc-num">03 / GRAPH TRAVERSAL</span>
+              <h3>Breadth-First Search</h3>
+              <p data-i18n="toc03">
+                Ripple outward from a starting point, one ring of neighbors at a
+                time.
+              </p>
+            </a>
+            <a
+              href="algos/bfs.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-04" class="toc-card-link">
+              <span class="toc-num">04 / TWO POINTERS</span>
+              <h3>Two Pointers</h3>
+              <p data-i18n="toc04">
+                One pointer from each end, closing in - the workhorse of
+                sorted-array problems.
+              </p>
+            </a>
+            <a
+              href="algos/two-pointers.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-05" class="toc-card-link">
+              <span class="toc-num">05 / SLIDING WINDOW</span>
+              <h3>Sliding Window</h3>
+              <p data-i18n="toc05">
+                Slide a fixed-size frame across the array instead of recomputing
+                from scratch.
+              </p>
+            </a>
+            <a
+              href="algos/sliding-window.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-06" class="toc-card-link">
+              <span class="toc-num">06 / FAST &amp; SLOW POINTERS</span>
+              <h3>Cycle Detection</h3>
+              <p data-i18n="toc06">
+                A tortoise and a hare on a linked list - if there's a loop, they
+                will meet.
+              </p>
+            </a>
+            <a
+              href="algos/fast-slow-pointers.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-07" class="toc-card-link">
+              <span class="toc-num">07 / PREFIX SUM</span>
+              <h3>Prefix Sum + Hash Map</h3>
+              <p data-i18n="toc07">
+                Running totals, stored as you go, turn subarray questions into
+                lookups.
+              </p>
+            </a>
+            <a
+              href="algos/prefix-sum.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-08" class="toc-card-link">
+              <span class="toc-num">08 / DYNAMIC PROGRAMMING</span>
+              <h3>1D DP (Climbing Stairs)</h3>
+              <p data-i18n="toc08">
+                Every answer built from two answers already sitting in the
+                table.
+              </p>
+            </a>
+            <a
+              href="algos/dp-1d.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+          <div class="toc-card">
+            <a href="#specimen-09" class="toc-card-link">
+              <span class="toc-num">09 / GRAPH TRAVERSAL</span>
+              <h3>Depth-First Search</h3>
+              <p data-i18n="toc09">
+                Follow one path as deep as it goes, then backtrack and try the
+                next.
+              </p>
+            </a>
+            <a
+              href="algos/dfs.html"
+              class="toc-learn-more"
+              data-i18n="learnMore"
+              >Learn more →</a
+            >
+          </div>
+        </div>
       </div>
-      <div class="toc-card">
-        <a href="#specimen-02" class="toc-card-link">
-          <span class="toc-num">02 / SEARCHING</span>
-          <h3>Binary Search</h3>
-          <p data-i18n="toc02">Halve the field of search every time. Fast, but only on sorted ground.</p>
-        </a>
-        <a href="algos/binary-search.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-03" class="toc-card-link">
-          <span class="toc-num">03 / GRAPH TRAVERSAL</span>
-          <h3>Breadth-First Search</h3>
-          <p data-i18n="toc03">Ripple outward from a starting point, one ring of neighbors at a time.</p>
-        </a>
-        <a href="algos/bfs.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-04" class="toc-card-link">
-          <span class="toc-num">04 / TWO POINTERS</span>
-          <h3>Two Pointers</h3>
-          <p data-i18n="toc04">One pointer from each end, closing in — the workhorse of sorted-array problems.</p>
-        </a>
-        <a href="algos/two-pointers.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-05" class="toc-card-link">
-          <span class="toc-num">05 / SLIDING WINDOW</span>
-          <h3>Sliding Window</h3>
-          <p data-i18n="toc05">Slide a fixed-size frame across the array instead of recomputing from scratch.</p>
-        </a>
-        <a href="algos/sliding-window.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-06" class="toc-card-link">
-          <span class="toc-num">06 / FAST &amp; SLOW POINTERS</span>
-          <h3>Cycle Detection</h3>
-          <p data-i18n="toc06">A tortoise and a hare on a linked list — if there's a loop, they will meet.</p>
-        </a>
-        <a href="algos/fast-slow-pointers.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-07" class="toc-card-link">
-          <span class="toc-num">07 / PREFIX SUM</span>
-          <h3>Prefix Sum + Hash Map</h3>
-          <p data-i18n="toc07">Running totals, stored as you go, turn subarray questions into lookups.</p>
-        </a>
-        <a href="algos/prefix-sum.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-08" class="toc-card-link">
-          <span class="toc-num">08 / DYNAMIC PROGRAMMING</span>
-          <h3>1D DP (Climbing Stairs)</h3>
-          <p data-i18n="toc08">Every answer built from two answers already sitting in the table.</p>
-        </a>
-        <a href="algos/dp-1d.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-      <div class="toc-card">
-        <a href="#specimen-09" class="toc-card-link">
-          <span class="toc-num">09 / GRAPH TRAVERSAL</span>
-          <h3>Depth-First Search</h3>
-          <p data-i18n="toc09">Follow one path as deep as it goes, then backtrack and try the next.</p>
-        </a>
-        <a href="algos/dfs.html" class="toc-learn-more" data-i18n="learnMore">Learn more →</a>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ============ SPECIMEN 01 — BUBBLE SORT ============ -->
-<section class="specimen" id="specimen-01">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 01 · O(n²) sorting</span>
-    <h2>Bubble Sort<i>Ordinatio Vicina — "ordering by neighbors"</i></h2>
-    <p class="desc" data-i18n="desc01">Walk down the row. Compare two neighbors. If the left one is bigger, swap them. By the end of one pass, the largest value has "bubbled" to the far end. Repeat until nothing needs swapping.</p>
-    <a href="algos/bubble-sort.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
+    <!-- ============ SPECIMEN 01 - BUBBLE SORT ============ -->
+    <section class="specimen" id="specimen-01">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 01 · O(n²) sorting</span>
+        <h2>Bubble Sort<i>Ordinatio Vicina - "ordering by neighbors"</i></h2>
+        <p class="desc" data-i18n="desc01">
+          Walk down the row. Compare two neighbors. If the left one is bigger,
+          swap them. By the end of one pass, the largest value has "bubbled" to
+          the far end. Repeat until nothing needs swapping.
+        </p>
+        <a
+          href="algos/bubble-sort.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
 
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="bs-svg"
+                  class="viz"
+                  viewBox="0 0 760 260"
+                  role="img"
+                  aria-label="Bar chart visualization of bubble sort"
+                ></svg>
+                <div class="stepline" id="bs-stepline">
+                  Press <b>Play</b> or <b>Step</b> to begin the observation.
+                </div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">bubble_sort.py</div>
+                <pre
+                  class="code-block"
+                  id="bs-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def bubble_sort(arr):</div><div class="cl" data-l="2"><span class="ln">2</span>    n = len(arr)</div><div class="cl" data-l="3"><span class="ln">3</span>    for i in range(n - 1):</div><div class="cl" data-l="4"><span class="ln">4</span>        for j in range(n - 1 - i):</div><div class="cl" data-l="5"><span class="ln">5</span>            if arr[j] > arr[j+1]:</div><div class="cl" data-l="6"><span class="ln">6</span>                arr[j], arr[j+1] = \</div><div class="cl" data-l="6b"><span class="ln"> </span>                    arr[j+1], arr[j]</div><div class="cl" data-l="7"><span class="ln">7</span>    return arr</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="bs-play">▶ Play</button>
+            <button id="bs-step">Step →</button>
+            <button id="bs-reset">↺ Reset</button>
+            <button id="bs-shuffle">⤮ New Array</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="bs-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
           <div>
-            <svg id="bs-svg" class="viz" viewBox="0 0 760 260" role="img" aria-label="Bar chart visualization of bubble sort"></svg>
-            <div class="stepline" id="bs-stepline">Press <b>Play</b> or <b>Step</b> to begin the observation.</div>
+            <div class="k" data-i18n="lblComparisons">Comparisons</div>
+            <div class="v" id="bs-comparisons">0</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">bubble_sort.py</div>
-            <pre class="code-block" id="bs-code"><div class="cl" data-l="1"><span class="ln">1</span>def bubble_sort(arr):</div><div class="cl" data-l="2"><span class="ln">2</span>    n = len(arr)</div><div class="cl" data-l="3"><span class="ln">3</span>    for i in range(n - 1):</div><div class="cl" data-l="4"><span class="ln">4</span>        for j in range(n - 1 - i):</div><div class="cl" data-l="5"><span class="ln">5</span>            if arr[j] > arr[j+1]:</div><div class="cl" data-l="6"><span class="ln">6</span>                arr[j], arr[j+1] = \</div><div class="cl" data-l="6b"><span class="ln"> </span>                    arr[j+1], arr[j]</div><div class="cl" data-l="7"><span class="ln">7</span>    return arr</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="bs-play">▶ Play</button>
-        <button id="bs-step">Step →</button>
-        <button id="bs-reset">↺ Reset</button>
-        <button id="bs-shuffle">⤮ New Array</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="bs-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblComparisons">Comparisons</div><div class="v" id="bs-comparisons">0</div></div>
-      <div><div class="k" data-i18n="lblSwaps">Swaps</div><div class="v" id="bs-swaps">0</div></div>
-      <div><div class="k" data-i18n="lblPass">Pass</div><div class="v" id="bs-pass">0</div></div>
-      <div><div class="k" data-i18n="lblStatus">Status</div><div class="v" id="bs-status">idle</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/sort-an-array/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>912. Sort an Array</a>
-        <a href="https://leetcode.com/problems/sort-colors/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>75. Sort Colors</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 02 — BINARY SEARCH ============ -->
-<section class="specimen" id="specimen-02">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 02 · O(log n) searching</span>
-    <h2>Binary Search<i>Quaerens Dimidium — "seeking by halves"</i></h2>
-    <p class="desc" data-i18n="desc02">On a row that's already sorted, look at the middle value. Too small? The answer must be to the right — discard the left half. Too big? Discard the right half. Repeat: the search space halves every step.</p>
-    <a href="algos/binary-search.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="bin-svg" class="viz" viewBox="0 0 760 220" role="img" aria-label="Visualization of binary search over a sorted array"></svg>
-            <div class="stepline" id="bin-stepline">Choose a target value below, then press <b>Play</b> or <b>Step</b>.</div>
-            <div class="target-picker" id="bin-targets"></div>
+            <div class="k" data-i18n="lblSwaps">Swaps</div>
+            <div class="v" id="bs-swaps">0</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">binary_search.py</div>
-            <pre class="code-block" id="bin-code"><div class="cl" data-l="1"><span class="ln">1</span>def binary_search(arr, target):</div><div class="cl" data-l="2"><span class="ln">2</span>    lo, hi = 0, len(arr) - 1</div><div class="cl" data-l="3"><span class="ln">3</span>    while lo <= hi:</div><div class="cl" data-l="4"><span class="ln">4</span>        mid = (lo + hi) // 2</div><div class="cl" data-l="5"><span class="ln">5</span>        if arr[mid] == target:</div><div class="cl" data-l="6"><span class="ln">6</span>            return mid</div><div class="cl" data-l="7"><span class="ln">7</span>        elif arr[mid] < target:</div><div class="cl" data-l="8"><span class="ln">8</span>            lo = mid + 1</div><div class="cl" data-l="9"><span class="ln">9</span>        else:</div><div class="cl" data-l="10"><span class="ln">10</span>            hi = mid - 1</div><div class="cl" data-l="11"><span class="ln">11</span>    return -1</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="bin-play">▶ Play</button>
-        <button id="bin-step">Step →</button>
-        <button id="bin-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="bin-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblLow">Low</div><div class="v" id="bin-low">–</div></div>
-      <div><div class="k" data-i18n="lblMid">Mid</div><div class="v" id="bin-mid">–</div></div>
-      <div><div class="k" data-i18n="lblHigh">High</div><div class="v" id="bin-high">–</div></div>
-      <div><div class="k" data-i18n="lblStepsTaken">Steps taken</div><div class="v" id="bin-steps">0</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>704. Binary Search</a>
-        <a href="https://leetcode.com/problems/search-insert-position/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>35. Search Insert Position</a>
-        <a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>34. First &amp; Last Position</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 03 — BFS ============ -->
-<section class="specimen" id="specimen-03">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 03 · O(V + E) traversal</span>
-    <h2>Breadth-First Search<i>Undae Explorans — "exploring in waves"</i></h2>
-    <p class="desc" data-i18n="desc03">Start at one node. Visit every direct neighbor first — that's ring one. Then every neighbor-of-a-neighbor — ring two. A queue keeps the order fair: first discovered, first explored.</p>
-    <a href="algos/bfs.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="bfs-svg" class="viz" viewBox="0 0 760 320" role="img" aria-label="Node and edge graph visualization of breadth-first search"></svg>
-            <div class="stepline" id="bfs-stepline">Pick a starting node, then press <b>Play</b> or <b>Step</b>.</div>
-            <div class="target-picker" id="bfs-starts"></div>
+            <div class="k" data-i18n="lblPass">Pass</div>
+            <div class="v" id="bs-pass">0</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">bfs.py</div>
-            <pre class="code-block" id="bfs-code"><div class="cl" data-l="1"><span class="ln">1</span>def bfs(graph, start):</div><div class="cl" data-l="2"><span class="ln">2</span>    visited = {start}</div><div class="cl" data-l="3"><span class="ln">3</span>    queue = deque([start])</div><div class="cl" data-l="4"><span class="ln">4</span>    while queue:</div><div class="cl" data-l="5"><span class="ln">5</span>        node = queue.popleft()</div><div class="cl" data-l="6"><span class="ln">6</span>        for neighbor in graph[node]:</div><div class="cl" data-l="7"><span class="ln">7</span>            if neighbor not in visited:</div><div class="cl" data-l="8"><span class="ln">8</span>                visited.add(neighbor)</div><div class="cl" data-l="9"><span class="ln">9</span>                queue.append(neighbor)</div><div class="cl" data-l="10"><span class="ln">10</span>    return visited</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="bfs-play">▶ Play</button>
-        <button id="bfs-step">Step →</button>
-        <button id="bfs-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="bfs-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblQueue">Queue</div><div class="v" id="bfs-queue">–</div></div>
-      <div><div class="k" data-i18n="lblVisiting">Visiting</div><div class="v" id="bfs-current">–</div></div>
-      <div><div class="k" data-i18n="lblVisitedCount">Visited count</div><div class="v" id="bfs-visited">0</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>200. Number of Islands</a>
-        <a href="https://leetcode.com/problems/rotting-oranges/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>994. Rotting Oranges</a>
-        <a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>102. Level Order Traversal</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 04 — TWO POINTERS ============ -->
-<section class="specimen" id="specimen-04">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 04 · O(n) on sorted input</span>
-    <h2>Two Pointers<i>Duo Indices — "the pair that closes in"</i></h2>
-    <p class="desc" data-i18n="desc04">On a sorted array, place one pointer at each end. If the pair sums too small, the only fix is to move the left pointer up. Too big, move the right pointer down. Every LeetCode problem titled "pair sum" or "container with most water" is this pattern.</p>
-    <a href="algos/two-pointers.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="tp-svg" class="viz" viewBox="0 0 760 220" role="img" aria-label="Visualization of the two pointers technique on a sorted array"></svg>
-            <div class="stepline" id="tp-stepline">Pick a target sum below, then press <b>Play</b> or <b>Step</b>.</div>
-            <div class="target-picker" id="tp-targets"></div>
+            <div class="k" data-i18n="lblStatus">Status</div>
+            <div class="v" id="bs-status">idle</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">two_sum_sorted.py</div>
-            <pre class="code-block" id="tp-code"><div class="cl" data-l="1"><span class="ln">1</span>def two_sum_sorted(arr, target):</div><div class="cl" data-l="2"><span class="ln">2</span>    left, right = 0, len(arr) - 1</div><div class="cl" data-l="3"><span class="ln">3</span>    while left < right:</div><div class="cl" data-l="4"><span class="ln">4</span>        s = arr[left] + arr[right]</div><div class="cl" data-l="5"><span class="ln">5</span>        if s == target:</div><div class="cl" data-l="6"><span class="ln">6</span>            return [left, right]</div><div class="cl" data-l="7"><span class="ln">7</span>        elif s < target:</div><div class="cl" data-l="8"><span class="ln">8</span>            left += 1</div><div class="cl" data-l="9"><span class="ln">9</span>        else:</div><div class="cl" data-l="10"><span class="ln">10</span>            right -= 1</div><div class="cl" data-l="11"><span class="ln">11</span>    return []</div></pre>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/sort-an-array/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>912. Sort an Array</a
+            >
+            <a
+              href="https://leetcode.com/problems/sort-colors/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>75. Sort Colors</a
+            >
           </div>
         </div>
       </div>
-      <div class="controls">
-        <button id="tp-play">▶ Play</button>
-        <button id="tp-step">Step →</button>
-        <button id="tp-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="tp-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
+    </section>
 
-    <div class="readout">
-      <div><div class="k" data-i18n="lblLeft">Left</div><div class="v" id="tp-left">–</div></div>
-      <div><div class="k" data-i18n="lblRight">Right</div><div class="v" id="tp-right">–</div></div>
-      <div><div class="k" data-i18n="lblCurrentSum">Current sum</div><div class="v" id="tp-sum">–</div></div>
-      <div><div class="k" data-i18n="lblStepsTaken">Steps taken</div><div class="v" id="tp-steps">0</div></div>
-    </div>
+    <!-- ============ SPECIMEN 02 - BINARY SEARCH ============ -->
+    <section class="specimen" id="specimen-02">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 02 · O(log n) searching</span>
+        <h2>Binary Search<i>Quaerens Dimidium - "seeking by halves"</i></h2>
+        <p class="desc" data-i18n="desc02">
+          On a row that's already sorted, look at the middle value. Too small?
+          The answer must be to the right - discard the left half. Too big?
+          Discard the right half. Repeat: the search space halves every step.
+        </p>
+        <a
+          href="algos/binary-search.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
 
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>167. Two Sum II</a>
-        <a href="https://leetcode.com/problems/container-with-most-water/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>11. Container With Most Water</a>
-        <a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>15. 3Sum</a>
-      </div>
-    </div>
-  </div>
-</section>
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="bin-svg"
+                  class="viz"
+                  viewBox="0 0 760 220"
+                  role="img"
+                  aria-label="Visualization of binary search over a sorted array"
+                ></svg>
+                <div class="stepline" id="bin-stepline">
+                  Choose a target value below, then press <b>Play</b> or
+                  <b>Step</b>.
+                </div>
+                <div class="target-picker" id="bin-targets"></div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">binary_search.py</div>
+                <pre
+                  class="code-block"
+                  id="bin-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def binary_search(arr, target):</div><div class="cl" data-l="2"><span class="ln">2</span>    lo, hi = 0, len(arr) - 1</div><div class="cl" data-l="3"><span class="ln">3</span>    while lo <= hi:</div><div class="cl" data-l="4"><span class="ln">4</span>        mid = (lo + hi) // 2</div><div class="cl" data-l="5"><span class="ln">5</span>        if arr[mid] == target:</div><div class="cl" data-l="6"><span class="ln">6</span>            return mid</div><div class="cl" data-l="7"><span class="ln">7</span>        elif arr[mid] < target:</div><div class="cl" data-l="8"><span class="ln">8</span>            lo = mid + 1</div><div class="cl" data-l="9"><span class="ln">9</span>        else:</div><div class="cl" data-l="10"><span class="ln">10</span>            hi = mid - 1</div><div class="cl" data-l="11"><span class="ln">11</span>    return -1</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="bin-play">▶ Play</button>
+            <button id="bin-step">Step →</button>
+            <button id="bin-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="bin-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
 
-<!-- ============ SPECIMEN 05 — SLIDING WINDOW ============ -->
-<section class="specimen" id="specimen-05">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 05 · O(n) amortized</span>
-    <h2>Sliding Window<i>Fenestra Mobilis — "the moving frame"</i></h2>
-    <p class="desc" data-i18n="desc05">Instead of recomputing a sum for every possible window, keep a running total: drop the value that just left the frame, add the value that just entered. One frame, sliding — not thousands of frames, recomputed.</p>
-    <a href="algos/sliding-window.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
+        <div class="readout">
           <div>
-            <svg id="sw-svg" class="viz" viewBox="0 0 760 220" role="img" aria-label="Visualization of a sliding window scanning across an array"></svg>
-            <div class="stepline" id="sw-stepline">Press <b>Play</b> or <b>Step</b> to slide the window.</div>
+            <div class="k" data-i18n="lblLow">Low</div>
+            <div class="v" id="bin-low">–</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">max_sum_subarray.py</div>
-            <pre class="code-block" id="sw-code"><div class="cl" data-l="1"><span class="ln">1</span>def max_sum_subarray(arr, k):</div><div class="cl" data-l="2"><span class="ln">2</span>    window_sum = sum(arr[:k])</div><div class="cl" data-l="3"><span class="ln">3</span>    max_sum = window_sum</div><div class="cl" data-l="4"><span class="ln">4</span>    for i in range(k, len(arr)):</div><div class="cl" data-l="5"><span class="ln">5</span>        window_sum += arr[i] - arr[i - k]</div><div class="cl" data-l="6"><span class="ln">6</span>        max_sum = max(max_sum, window_sum)</div><div class="cl" data-l="7"><span class="ln">7</span>    return max_sum</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="sw-play">▶ Play</button>
-        <button id="sw-step">Step →</button>
-        <button id="sw-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="sw-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblWindow">Window</div><div class="v" id="sw-window">–</div></div>
-      <div><div class="k" data-i18n="lblWindowSum">Window sum</div><div class="v" id="sw-sum">–</div></div>
-      <div><div class="k" data-i18n="lblMaxSum">Max sum so far</div><div class="v" id="sw-max">–</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>643. Maximum Average Subarray</a>
-        <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>3. Longest Substring</a>
-        <a href="https://leetcode.com/problems/permutation-in-string/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>567. Permutation in String</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 06 — FAST & SLOW POINTERS ============ -->
-<section class="specimen" id="specimen-06">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 06 · O(n) time, O(1) space</span>
-    <h2>Fast &amp; Slow Pointers<i>Testudo et Lepus — "the tortoise and the hare"</i></h2>
-    <p class="desc" data-i18n="desc06">Two pointers walk the same linked list — one node at a time, and two nodes at a time. If the list loops back on itself, the fast pointer eventually laps the slow one and they land on the same node. If the list ends, the fast pointer simply runs off the end.</p>
-    <a href="algos/fast-slow-pointers.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="fs-svg" class="viz" viewBox="0 0 760 260" role="img" aria-label="Visualization of fast and slow pointers detecting a cycle in a linked list"></svg>
-            <div class="stepline" id="fs-stepline">Press <b>Play</b> or <b>Step</b> to send the pointers walking.</div>
+            <div class="k" data-i18n="lblMid">Mid</div>
+            <div class="v" id="bin-mid">–</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">has_cycle.py</div>
-            <pre class="code-block" id="fs-code"><div class="cl" data-l="1"><span class="ln">1</span>def has_cycle(head):</div><div class="cl" data-l="2"><span class="ln">2</span>    slow, fast = head, head</div><div class="cl" data-l="3"><span class="ln">3</span>    while fast and fast.next:</div><div class="cl" data-l="4"><span class="ln">4</span>        slow = slow.next</div><div class="cl" data-l="5"><span class="ln">5</span>        fast = fast.next.next</div><div class="cl" data-l="6"><span class="ln">6</span>        if slow is fast:</div><div class="cl" data-l="7"><span class="ln">7</span>            return True</div><div class="cl" data-l="8"><span class="ln">8</span>    return False</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="fs-play">▶ Play</button>
-        <button id="fs-step">Step →</button>
-        <button id="fs-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="fs-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblSlowAt">Slow at</div><div class="v" id="fs-slow">–</div></div>
-      <div><div class="k" data-i18n="lblFastAt">Fast at</div><div class="v" id="fs-fast">–</div></div>
-      <div><div class="k" data-i18n="lblResult">Result</div><div class="v" id="fs-result">running</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/linked-list-cycle/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>141. Linked List Cycle</a>
-        <a href="https://leetcode.com/problems/middle-of-the-linked-list/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>876. Middle of the Linked List</a>
-        <a href="https://leetcode.com/problems/happy-number/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>202. Happy Number</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 07 — PREFIX SUM ============ -->
-<section class="specimen" id="specimen-07">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 07 · O(n) time, O(n) space</span>
-    <h2>Prefix Sum + Hash Map<i>Summa Praeviae — "the sum carried forward"</i></h2>
-    <p class="desc" data-i18n="desc07">Keep a running total as you scan. At each position, ask: "have I seen the running total minus k before?" If so, everything between that earlier position and here sums to exactly k. A hash map turns that question into an O(1) lookup.</p>
-    <a href="algos/prefix-sum.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="ps-svg" class="viz" viewBox="0 0 760 220" role="img" aria-label="Visualization of the prefix sum technique finding subarrays that sum to a target"></svg>
-            <div class="stepline" id="ps-stepline">Press <b>Play</b> or <b>Step</b> to scan the array.</div>
+            <div class="k" data-i18n="lblHigh">High</div>
+            <div class="v" id="bin-high">–</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">subarray_sum.py</div>
-            <pre class="code-block" id="ps-code"><div class="cl" data-l="1"><span class="ln">1</span>def subarray_sum(arr, k):</div><div class="cl" data-l="2"><span class="ln">2</span>    count, total = 0, 0</div><div class="cl" data-l="3"><span class="ln">3</span>    seen = {0: 1}</div><div class="cl" data-l="4"><span class="ln">4</span>    for num in arr:</div><div class="cl" data-l="5"><span class="ln">5</span>        total += num</div><div class="cl" data-l="6"><span class="ln">6</span>        need = total - k</div><div class="cl" data-l="7"><span class="ln">7</span>        count += seen.get(need, 0)</div><div class="cl" data-l="8"><span class="ln">8</span>        seen[total] = seen.get(total, 0) + 1</div><div class="cl" data-l="9"><span class="ln">9</span>    return count</div></pre>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <button id="ps-play">▶ Play</button>
-        <button id="ps-step">Step →</button>
-        <button id="ps-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="ps-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
-
-    <div class="readout">
-      <div><div class="k" data-i18n="lblRunningTotal">Running total</div><div class="v" id="ps-total">–</div></div>
-      <div><div class="k" data-i18n="lblNeed">Need (total − k)</div><div class="v" id="ps-need">–</div></div>
-      <div><div class="k" data-i18n="lblMatchesFound">Matches found</div><div class="v" id="ps-count">0</div></div>
-    </div>
-
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>560. Subarray Sum Equals K</a>
-        <a href="https://leetcode.com/problems/range-sum-query-immutable/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>303. Range Sum Query</a>
-        <a href="https://leetcode.com/problems/contiguous-array/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>525. Contiguous Array</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SPECIMEN 08 — 1D DYNAMIC PROGRAMMING ============ -->
-<section class="specimen" id="specimen-08">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 08 · O(n) time, O(n) space</span>
-    <h2>1D Dynamic Programming<i>Tabula Memoriae — "the table that remembers"</i></h2>
-    <p class="desc" data-i18n="desc08">Climbing n stairs, one or two steps at a time — how many distinct ways? Rather than re-deriving the answer for every n from scratch, build a table left to right: the answer for n is just the answer for n−1 plus the answer for n−2, already sitting in the table.</p>
-    <a href="algos/dp-1d.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
           <div>
-            <svg id="dp-svg" class="viz" viewBox="0 0 760 220" role="img" aria-label="Visualization of a 1D dynamic programming table filling in for the climbing stairs problem"></svg>
-            <div class="stepline" id="dp-stepline">Press <b>Play</b> or <b>Step</b> to fill the table.</div>
+            <div class="k" data-i18n="lblStepsTaken">Steps taken</div>
+            <div class="v" id="bin-steps">0</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">climb_stairs.py</div>
-            <pre class="code-block" id="dp-code"><div class="cl" data-l="1"><span class="ln">1</span>def climb_stairs(n):</div><div class="cl" data-l="2"><span class="ln">2</span>    if n <= 2:</div><div class="cl" data-l="3"><span class="ln">3</span>        return n</div><div class="cl" data-l="4"><span class="ln">4</span>    dp = [0] * (n + 1)</div><div class="cl" data-l="5"><span class="ln">5</span>    dp[1], dp[2] = 1, 2</div><div class="cl" data-l="6"><span class="ln">6</span>    for i in range(3, n + 1):</div><div class="cl" data-l="7"><span class="ln">7</span>        dp[i] = dp[i-1] + dp[i-2]</div><div class="cl" data-l="8"><span class="ln">8</span>    return dp[n]</div></pre>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/binary-search/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>704. Binary Search</a
+            >
+            <a
+              href="https://leetcode.com/problems/search-insert-position/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>35. Search Insert Position</a
+            >
+            <a
+              href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>34. First &amp; Last Position</a
+            >
           </div>
         </div>
       </div>
-      <div class="controls">
-        <button id="dp-play">▶ Play</button>
-        <button id="dp-step">Step →</button>
-        <button id="dp-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="dp-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
+    </section>
 
-    <div class="readout">
-      <div><div class="k" data-i18n="lblFillingDp">Filling dp[i]</div><div class="v" id="dp-i">–</div></div>
-      <div><div class="k">dp[i-1] + dp[i-2]</div><div class="v" id="dp-formula">–</div></div>
-      <div><div class="k" data-i18n="lblWaysToClimb">Ways to climb n=8</div><div class="v" id="dp-answer">–</div></div>
-    </div>
+    <!-- ============ SPECIMEN 03 - BFS ============ -->
+    <section class="specimen" id="specimen-03">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 03 · O(V + E) traversal</span>
+        <h2>
+          Breadth-First Search<i>Undae Explorans - "exploring in waves"</i>
+        </h2>
+        <p class="desc" data-i18n="desc03">
+          Start at one node. Visit every direct neighbor first - that's ring
+          one. Then every neighbor-of-a-neighbor - ring two. A queue keeps the
+          order fair: first discovered, first explored.
+        </p>
+        <a href="algos/bfs.html" class="btn learn-more" data-i18n="learnMore"
+          >Learn more →</a
+        >
 
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/climbing-stairs/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>70. Climbing Stairs</a>
-        <a href="https://leetcode.com/problems/house-robber/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>198. House Robber</a>
-        <a href="https://leetcode.com/problems/min-cost-climbing-stairs/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>746. Min Cost Climbing Stairs</a>
-      </div>
-    </div>
-  </div>
-</section>
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="bfs-svg"
+                  class="viz"
+                  viewBox="0 0 760 320"
+                  role="img"
+                  aria-label="Node and edge graph visualization of breadth-first search"
+                ></svg>
+                <div class="stepline" id="bfs-stepline">
+                  Pick a starting node, then press <b>Play</b> or <b>Step</b>.
+                </div>
+                <div class="target-picker" id="bfs-starts"></div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">bfs.py</div>
+                <pre
+                  class="code-block"
+                  id="bfs-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def bfs(graph, start):</div><div class="cl" data-l="2"><span class="ln">2</span>    visited = {start}</div><div class="cl" data-l="3"><span class="ln">3</span>    queue = deque([start])</div><div class="cl" data-l="4"><span class="ln">4</span>    while queue:</div><div class="cl" data-l="5"><span class="ln">5</span>        node = queue.popleft()</div><div class="cl" data-l="6"><span class="ln">6</span>        for neighbor in graph[node]:</div><div class="cl" data-l="7"><span class="ln">7</span>            if neighbor not in visited:</div><div class="cl" data-l="8"><span class="ln">8</span>                visited.add(neighbor)</div><div class="cl" data-l="9"><span class="ln">9</span>                queue.append(neighbor)</div><div class="cl" data-l="10"><span class="ln">10</span>    return visited</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="bfs-play">▶ Play</button>
+            <button id="bfs-step">Step →</button>
+            <button id="bfs-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="bfs-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
 
-<!-- ============ SPECIMEN 09 — DEPTH-FIRST SEARCH ============ -->
-<section class="specimen" id="specimen-09">
-  <div class="wrap">
-    <span class="specimen-tag">Specimen 09 · O(V + E) traversal</span>
-    <h2>Depth-First Search<i>Alte Explorans — "exploring the depths"</i></h2>
-    <p class="desc" data-i18n="desc09">Commit to one path and follow it as far as it goes. Only when you hit a dead end do you back up to the last fork and try the next branch. A stack remembers where to return — the exact opposite discipline to BFS's queue.</p>
-    <a href="algos/dfs.html" class="btn learn-more" data-i18n="learnMore">Learn more →</a>
-
-    <div class="plate">
-      <div class="plate-inner">
-        <div class="viz-code-grid">
+        <div class="readout">
           <div>
-            <svg id="dfs-svg" class="viz" viewBox="0 0 760 320" role="img" aria-label="Node and edge graph visualization of depth-first search going deep before backtracking"></svg>
-            <div class="stepline" id="dfs-stepline">Pick a starting node, then press <b>Play</b> or <b>Step</b>.</div>
-            <div class="target-picker" id="dfs-starts"></div>
+            <div class="k" data-i18n="lblQueue">Queue</div>
+            <div class="v" id="bfs-queue">–</div>
           </div>
-          <div class="code-col">
-            <div class="code-label">dfs.py</div>
-            <pre class="code-block" id="dfs-code"><div class="cl" data-l="1"><span class="ln">1</span>def dfs(graph, start):</div><div class="cl" data-l="2"><span class="ln">2</span>    visited = set()</div><div class="cl" data-l="3"><span class="ln">3</span>    stack = [start]</div><div class="cl" data-l="4"><span class="ln">4</span>    while stack:</div><div class="cl" data-l="5"><span class="ln">5</span>        node = stack.pop()</div><div class="cl" data-l="6"><span class="ln">6</span>        if node in visited:</div><div class="cl" data-l="7"><span class="ln">7</span>            continue</div><div class="cl" data-l="8"><span class="ln">8</span>        visited.add(node)</div><div class="cl" data-l="9"><span class="ln">9</span>        for nb in reversed(graph[node]):</div><div class="cl" data-l="10"><span class="ln">10</span>            if nb not in visited:</div><div class="cl" data-l="11"><span class="ln">11</span>                stack.append(nb)</div><div class="cl" data-l="12"><span class="ln">12</span>    return visited</div></pre>
+          <div>
+            <div class="k" data-i18n="lblVisiting">Visiting</div>
+            <div class="v" id="bfs-current">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblVisitedCount">Visited count</div>
+            <div class="v" id="bfs-visited">0</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/number-of-islands/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>200. Number of Islands</a
+            >
+            <a
+              href="https://leetcode.com/problems/rotting-oranges/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>994. Rotting Oranges</a
+            >
+            <a
+              href="https://leetcode.com/problems/binary-tree-level-order-traversal/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>102. Level Order Traversal</a
+            >
           </div>
         </div>
       </div>
-      <div class="controls">
-        <button id="dfs-play">▶ Play</button>
-        <button id="dfs-step">Step →</button>
-        <button id="dfs-reset">↺ Reset</button>
-        <div class="spacer"></div>
-        <label>Speed <input id="dfs-speed" type="range" min="1" max="5" value="3"></label>
-      </div>
-    </div>
+    </section>
 
-    <div class="readout">
-      <div><div class="k" data-i18n="lblStack">Stack</div><div class="v" id="dfs-stack">–</div></div>
-      <div><div class="k" data-i18n="lblVisiting">Visiting</div><div class="v" id="dfs-current">–</div></div>
-      <div><div class="k" data-i18n="lblVisitedCount">Visited count</div><div class="v" id="dfs-visited">0</div></div>
-    </div>
+    <!-- ============ SPECIMEN 04 - TWO POINTERS ============ -->
+    <section class="specimen" id="specimen-04">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 04 · O(n) on sorted input</span>
+        <h2>Two Pointers<i>Duo Indices - "the pair that closes in"</i></h2>
+        <p class="desc" data-i18n="desc04">
+          On a sorted array, place one pointer at each end. If the pair sums too
+          small, the only fix is to move the left pointer up. Too big, move the
+          right pointer down. Every LeetCode problem titled "pair sum" or
+          "container with most water" is this pattern.
+        </p>
+        <a
+          href="algos/two-pointers.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
 
-    <div class="practice">
-      <span class="practice-label" data-i18n="practiceLabel">Practice on LeetCode</span>
-      <div class="practice-links">
-        <a href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>200. Number of Islands</a>
-        <a href="https://leetcode.com/problems/max-area-of-island/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>695. Max Area of Island</a>
-        <a href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener noreferrer"><span class="lc-dot"></span>207. Course Schedule</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="notes">
-  <div class="wrap">
-    <h2 data-i18n="notesHeading">Field notes — specimen comparison</h2>
-    <table class="idcard">
-      <thead>
-        <tr><th data-i18n="thSpecimen">Specimen</th><th data-i18n="thBest">Best case</th><th data-i18n="thWorst">Worst case</th><th data-i18n="thSpace">Space</th><th data-i18n="thRequires">Requires</th></tr>
-      </thead>
-      <tbody>
-        <tr><td class="spec">Bubble Sort</td><td>O(n)</td><td>O(n²)</td><td>O(1)</td><td data-i18n="req01">nothing — works on any order</td></tr>
-        <tr><td class="spec">Binary Search</td><td>O(1)</td><td>O(log n)</td><td>O(1)</td><td data-i18n="req02">a sorted array</td></tr>
-        <tr><td class="spec">Breadth-First Search</td><td>O(V+E)</td><td>O(V+E)</td><td>O(V)</td><td data-i18n="req03">an adjacency list &amp; a queue</td></tr>
-        <tr><td class="spec">Two Pointers</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td data-i18n="req04">a sorted array</td></tr>
-        <tr><td class="spec">Sliding Window</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td data-i18n="req05">a contiguous window, fixed or growable</td></tr>
-        <tr><td class="spec">Fast &amp; Slow Pointers</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td data-i18n="req06">a linked structure to walk</td></tr>
-        <tr><td class="spec">Prefix Sum + Hash Map</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td data-i18n="req07">a hash map of running totals</td></tr>
-        <tr><td class="spec">1D Dynamic Programming</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td data-i18n="req08">overlapping subproblems</td></tr>
-        <tr><td class="spec">Depth-First Search</td><td>O(V+E)</td><td>O(V+E)</td><td>O(V)</td><td data-i18n="req09">an adjacency list &amp; a stack (or recursion)</td></tr>
-      </tbody>
-    </table>
-
-    <div class="resources">
-      <div class="resources-head">
-        <h2 data-i18n="resHeading">Go deeper — where to learn next</h2>
-        <p data-i18n="resIntro">This guide is a first look. When you're ready to go further, these are the resources worth your time — all free to start, none of them filler.</p>
-      </div>
-      <div class="res-grid">
-        <div class="res-col">
-          <h3 data-i18n="resColVisualize">Visualize more</h3>
-          <ul>
-            <li>
-              <a href="https://visualgo.net/en" target="_blank" rel="noopener noreferrer">VisuAlgo <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resVisualgo">Animated data structures &amp; algorithms with your own inputs — the gold standard.</span>
-            </li>
-            <li>
-              <a href="https://www.cs.usfca.edu/~galles/visualization/Algorithms.html" target="_blank" rel="noopener noreferrer">USF Visualizations <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resUSF">Classic step-by-step animations for trees, heaps, sorting, and hashing.</span>
-            </li>
-            <li>
-              <a href="https://www.bigocheatsheet.com/" target="_blank" rel="noopener noreferrer">Big-O Cheat Sheet <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resBigO">Time &amp; space complexity for every common structure, on one page.</span>
-            </li>
-          </ul>
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="tp-svg"
+                  class="viz"
+                  viewBox="0 0 760 220"
+                  role="img"
+                  aria-label="Visualization of the two pointers technique on a sorted array"
+                ></svg>
+                <div class="stepline" id="tp-stepline">
+                  Pick a target sum below, then press <b>Play</b> or
+                  <b>Step</b>.
+                </div>
+                <div class="target-picker" id="tp-targets"></div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">two_sum_sorted.py</div>
+                <pre
+                  class="code-block"
+                  id="tp-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def two_sum_sorted(arr, target):</div><div class="cl" data-l="2"><span class="ln">2</span>    left, right = 0, len(arr) - 1</div><div class="cl" data-l="3"><span class="ln">3</span>    while left < right:</div><div class="cl" data-l="4"><span class="ln">4</span>        s = arr[left] + arr[right]</div><div class="cl" data-l="5"><span class="ln">5</span>        if s == target:</div><div class="cl" data-l="6"><span class="ln">6</span>            return [left, right]</div><div class="cl" data-l="7"><span class="ln">7</span>        elif s < target:</div><div class="cl" data-l="8"><span class="ln">8</span>            left += 1</div><div class="cl" data-l="9"><span class="ln">9</span>        else:</div><div class="cl" data-l="10"><span class="ln">10</span>            right -= 1</div><div class="cl" data-l="11"><span class="ln">11</span>    return []</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="tp-play">▶ Play</button>
+            <button id="tp-step">Step →</button>
+            <button id="tp-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="tp-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
         </div>
-        <div class="res-col">
-          <h3 data-i18n="resColPractice">Practice problems</h3>
-          <ul>
-            <li>
-              <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener noreferrer">NeetCode Roadmap <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resNeetcode">A structured path through the patterns behind most interview problems.</span>
-            </li>
-            <li>
-              <a href="https://leetcode.com/studyplan/leetcode-75/" target="_blank" rel="noopener noreferrer">LeetCode 75 <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resLeetcode">A curated 75-problem starter set covering the core techniques here.</span>
-            </li>
-            <li>
-              <a href="https://usaco.guide/" target="_blank" rel="noopener noreferrer">USACO Guide <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resUsaco">Free, ordered curriculum from beginner to competitive-programming depth.</span>
-            </li>
-          </ul>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblLeft">Left</div>
+            <div class="v" id="tp-left">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblRight">Right</div>
+            <div class="v" id="tp-right">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblCurrentSum">Current sum</div>
+            <div class="v" id="tp-sum">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblStepsTaken">Steps taken</div>
+            <div class="v" id="tp-steps">0</div>
+          </div>
         </div>
-        <div class="res-col">
-          <h3 data-i18n="resColRead">Read deeper</h3>
-          <ul>
-            <li>
-              <a href="https://cp-algorithms.com/" target="_blank" rel="noopener noreferrer">CP-Algorithms <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resCpAlgo">Rigorous write-ups of algorithms well beyond the basics, with proofs.</span>
-            </li>
-            <li>
-              <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener noreferrer">MIT 6.006 <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resMit">MIT's Introduction to Algorithms — full lectures and notes, free.</span>
-            </li>
-            <li>
-              <a href="https://roadmap.sh/data-structures-and-algorithms" target="_blank" rel="noopener noreferrer">DSA Roadmap <span class="ext">↗</span></a>
-              <span class="res-note" data-i18n="resRoadmap">A visual map of what to learn and in what order, start to finish.</span>
-            </li>
-          </ul>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>167. Two Sum II</a
+            >
+            <a
+              href="https://leetcode.com/problems/container-with-most-water/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>11. Container With Most Water</a
+            >
+            <a
+              href="https://leetcode.com/problems/3sum/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>15. 3Sum</a
+            >
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="foot">
-      <span>© 2026 Davronbek</span>
-      <div class="socials">
-        <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
-        </a>
-        <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
-        </a>
-        <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
-        </a>
-        <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
-        </a>
+    <!-- ============ SPECIMEN 05 - SLIDING WINDOW ============ -->
+    <section class="specimen" id="specimen-05">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 05 · O(n) amortized</span>
+        <h2>Sliding Window<i>Fenestra Mobilis - "the moving frame"</i></h2>
+        <p class="desc" data-i18n="desc05">
+          Instead of recomputing a sum for every possible window, keep a running
+          total: drop the value that just left the frame, add the value that
+          just entered. One frame, sliding - not thousands of frames,
+          recomputed.
+        </p>
+        <a
+          href="algos/sliding-window.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
+
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="sw-svg"
+                  class="viz"
+                  viewBox="0 0 760 220"
+                  role="img"
+                  aria-label="Visualization of a sliding window scanning across an array"
+                ></svg>
+                <div class="stepline" id="sw-stepline">
+                  Press <b>Play</b> or <b>Step</b> to slide the window.
+                </div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">max_sum_subarray.py</div>
+                <pre
+                  class="code-block"
+                  id="sw-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def max_sum_subarray(arr, k):</div><div class="cl" data-l="2"><span class="ln">2</span>    window_sum = sum(arr[:k])</div><div class="cl" data-l="3"><span class="ln">3</span>    max_sum = window_sum</div><div class="cl" data-l="4"><span class="ln">4</span>    for i in range(k, len(arr)):</div><div class="cl" data-l="5"><span class="ln">5</span>        window_sum += arr[i] - arr[i - k]</div><div class="cl" data-l="6"><span class="ln">6</span>        max_sum = max(max_sum, window_sum)</div><div class="cl" data-l="7"><span class="ln">7</span>    return max_sum</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="sw-play">▶ Play</button>
+            <button id="sw-step">Step →</button>
+            <button id="sw-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="sw-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblWindow">Window</div>
+            <div class="v" id="sw-window">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblWindowSum">Window sum</div>
+            <div class="v" id="sw-sum">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblMaxSum">Max sum so far</div>
+            <div class="v" id="sw-max">–</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/maximum-average-subarray-i/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>643. Maximum Average Subarray</a
+            >
+            <a
+              href="https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>3. Longest Substring</a
+            >
+            <a
+              href="https://leetcode.com/problems/permutation-in-string/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>567. Permutation in String</a
+            >
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<script src="translations.js"></script>
-<script src="app.js"></script>
-</body>
+    <!-- ============ SPECIMEN 06 - FAST & SLOW POINTERS ============ -->
+    <section class="specimen" id="specimen-06">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 06 · O(n) time, O(1) space</span>
+        <h2>
+          Fast &amp; Slow Pointers<i
+            >Testudo et Lepus - "the tortoise and the hare"</i
+          >
+        </h2>
+        <p class="desc" data-i18n="desc06">
+          Two pointers walk the same linked list - one node at a time, and two
+          nodes at a time. If the list loops back on itself, the fast pointer
+          eventually laps the slow one and they land on the same node. If the
+          list ends, the fast pointer simply runs off the end.
+        </p>
+        <a
+          href="algos/fast-slow-pointers.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
+
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="fs-svg"
+                  class="viz"
+                  viewBox="0 0 760 260"
+                  role="img"
+                  aria-label="Visualization of fast and slow pointers detecting a cycle in a linked list"
+                ></svg>
+                <div class="stepline" id="fs-stepline">
+                  Press <b>Play</b> or <b>Step</b> to send the pointers walking.
+                </div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">has_cycle.py</div>
+                <pre
+                  class="code-block"
+                  id="fs-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def has_cycle(head):</div><div class="cl" data-l="2"><span class="ln">2</span>    slow, fast = head, head</div><div class="cl" data-l="3"><span class="ln">3</span>    while fast and fast.next:</div><div class="cl" data-l="4"><span class="ln">4</span>        slow = slow.next</div><div class="cl" data-l="5"><span class="ln">5</span>        fast = fast.next.next</div><div class="cl" data-l="6"><span class="ln">6</span>        if slow is fast:</div><div class="cl" data-l="7"><span class="ln">7</span>            return True</div><div class="cl" data-l="8"><span class="ln">8</span>    return False</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="fs-play">▶ Play</button>
+            <button id="fs-step">Step →</button>
+            <button id="fs-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="fs-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblSlowAt">Slow at</div>
+            <div class="v" id="fs-slow">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblFastAt">Fast at</div>
+            <div class="v" id="fs-fast">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblResult">Result</div>
+            <div class="v" id="fs-result">running</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/linked-list-cycle/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>141. Linked List Cycle</a
+            >
+            <a
+              href="https://leetcode.com/problems/middle-of-the-linked-list/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>876. Middle of the Linked List</a
+            >
+            <a
+              href="https://leetcode.com/problems/happy-number/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>202. Happy Number</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPECIMEN 07 - PREFIX SUM ============ -->
+    <section class="specimen" id="specimen-07">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 07 · O(n) time, O(n) space</span>
+        <h2>
+          Prefix Sum + Hash Map<i>Summa Praeviae - "the sum carried forward"</i>
+        </h2>
+        <p class="desc" data-i18n="desc07">
+          Keep a running total as you scan. At each position, ask: "have I seen
+          the running total minus k before?" If so, everything between that
+          earlier position and here sums to exactly k. A hash map turns that
+          question into an O(1) lookup.
+        </p>
+        <a
+          href="algos/prefix-sum.html"
+          class="btn learn-more"
+          data-i18n="learnMore"
+          >Learn more →</a
+        >
+
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="ps-svg"
+                  class="viz"
+                  viewBox="0 0 760 220"
+                  role="img"
+                  aria-label="Visualization of the prefix sum technique finding subarrays that sum to a target"
+                ></svg>
+                <div class="stepline" id="ps-stepline">
+                  Press <b>Play</b> or <b>Step</b> to scan the array.
+                </div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">subarray_sum.py</div>
+                <pre
+                  class="code-block"
+                  id="ps-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def subarray_sum(arr, k):</div><div class="cl" data-l="2"><span class="ln">2</span>    count, total = 0, 0</div><div class="cl" data-l="3"><span class="ln">3</span>    seen = {0: 1}</div><div class="cl" data-l="4"><span class="ln">4</span>    for num in arr:</div><div class="cl" data-l="5"><span class="ln">5</span>        total += num</div><div class="cl" data-l="6"><span class="ln">6</span>        need = total - k</div><div class="cl" data-l="7"><span class="ln">7</span>        count += seen.get(need, 0)</div><div class="cl" data-l="8"><span class="ln">8</span>        seen[total] = seen.get(total, 0) + 1</div><div class="cl" data-l="9"><span class="ln">9</span>    return count</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="ps-play">▶ Play</button>
+            <button id="ps-step">Step →</button>
+            <button id="ps-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="ps-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblRunningTotal">Running total</div>
+            <div class="v" id="ps-total">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblNeed">Need (total − k)</div>
+            <div class="v" id="ps-need">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblMatchesFound">Matches found</div>
+            <div class="v" id="ps-count">0</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/subarray-sum-equals-k/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>560. Subarray Sum Equals K</a
+            >
+            <a
+              href="https://leetcode.com/problems/range-sum-query-immutable/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>303. Range Sum Query</a
+            >
+            <a
+              href="https://leetcode.com/problems/contiguous-array/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>525. Contiguous Array</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPECIMEN 08 - 1D DYNAMIC PROGRAMMING ============ -->
+    <section class="specimen" id="specimen-08">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 08 · O(n) time, O(n) space</span>
+        <h2>
+          1D Dynamic Programming<i
+            >Tabula Memoriae - "the table that remembers"</i
+          >
+        </h2>
+        <p class="desc" data-i18n="desc08">
+          Climbing n stairs, one or two steps at a time - how many distinct
+          ways? Rather than re-deriving the answer for every n from scratch,
+          build a table left to right: the answer for n is just the answer for
+          n−1 plus the answer for n−2, already sitting in the table.
+        </p>
+        <a href="algos/dp-1d.html" class="btn learn-more" data-i18n="learnMore"
+          >Learn more →</a
+        >
+
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="dp-svg"
+                  class="viz"
+                  viewBox="0 0 760 220"
+                  role="img"
+                  aria-label="Visualization of a 1D dynamic programming table filling in for the climbing stairs problem"
+                ></svg>
+                <div class="stepline" id="dp-stepline">
+                  Press <b>Play</b> or <b>Step</b> to fill the table.
+                </div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">climb_stairs.py</div>
+                <pre
+                  class="code-block"
+                  id="dp-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def climb_stairs(n):</div><div class="cl" data-l="2"><span class="ln">2</span>    if n <= 2:</div><div class="cl" data-l="3"><span class="ln">3</span>        return n</div><div class="cl" data-l="4"><span class="ln">4</span>    dp = [0] * (n + 1)</div><div class="cl" data-l="5"><span class="ln">5</span>    dp[1], dp[2] = 1, 2</div><div class="cl" data-l="6"><span class="ln">6</span>    for i in range(3, n + 1):</div><div class="cl" data-l="7"><span class="ln">7</span>        dp[i] = dp[i-1] + dp[i-2]</div><div class="cl" data-l="8"><span class="ln">8</span>    return dp[n]</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="dp-play">▶ Play</button>
+            <button id="dp-step">Step →</button>
+            <button id="dp-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="dp-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblFillingDp">Filling dp[i]</div>
+            <div class="v" id="dp-i">–</div>
+          </div>
+          <div>
+            <div class="k">dp[i-1] + dp[i-2]</div>
+            <div class="v" id="dp-formula">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblWaysToClimb">Ways to climb n=8</div>
+            <div class="v" id="dp-answer">–</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/climbing-stairs/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>70. Climbing Stairs</a
+            >
+            <a
+              href="https://leetcode.com/problems/house-robber/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>198. House Robber</a
+            >
+            <a
+              href="https://leetcode.com/problems/min-cost-climbing-stairs/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>746. Min Cost Climbing Stairs</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPECIMEN 09 - DEPTH-FIRST SEARCH ============ -->
+    <section class="specimen" id="specimen-09">
+      <div class="wrap">
+        <span class="specimen-tag">Specimen 09 · O(V + E) traversal</span>
+        <h2>
+          Depth-First Search<i>Alte Explorans - "exploring the depths"</i>
+        </h2>
+        <p class="desc" data-i18n="desc09">
+          Commit to one path and follow it as far as it goes. Only when you hit
+          a dead end do you back up to the last fork and try the next branch. A
+          stack remembers where to return - the exact opposite discipline to
+          BFS's queue.
+        </p>
+        <a href="algos/dfs.html" class="btn learn-more" data-i18n="learnMore"
+          >Learn more →</a
+        >
+
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="viz-code-grid">
+              <div>
+                <svg
+                  id="dfs-svg"
+                  class="viz"
+                  viewBox="0 0 760 320"
+                  role="img"
+                  aria-label="Node and edge graph visualization of depth-first search going deep before backtracking"
+                ></svg>
+                <div class="stepline" id="dfs-stepline">
+                  Pick a starting node, then press <b>Play</b> or <b>Step</b>.
+                </div>
+                <div class="target-picker" id="dfs-starts"></div>
+              </div>
+              <div class="code-col">
+                <div class="code-label">dfs.py</div>
+                <pre
+                  class="code-block"
+                  id="dfs-code"
+                ><div class="cl" data-l="1"><span class="ln">1</span>def dfs(graph, start):</div><div class="cl" data-l="2"><span class="ln">2</span>    visited = set()</div><div class="cl" data-l="3"><span class="ln">3</span>    stack = [start]</div><div class="cl" data-l="4"><span class="ln">4</span>    while stack:</div><div class="cl" data-l="5"><span class="ln">5</span>        node = stack.pop()</div><div class="cl" data-l="6"><span class="ln">6</span>        if node in visited:</div><div class="cl" data-l="7"><span class="ln">7</span>            continue</div><div class="cl" data-l="8"><span class="ln">8</span>        visited.add(node)</div><div class="cl" data-l="9"><span class="ln">9</span>        for nb in reversed(graph[node]):</div><div class="cl" data-l="10"><span class="ln">10</span>            if nb not in visited:</div><div class="cl" data-l="11"><span class="ln">11</span>                stack.append(nb)</div><div class="cl" data-l="12"><span class="ln">12</span>    return visited</div></pre>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="dfs-play">▶ Play</button>
+            <button id="dfs-step">Step →</button>
+            <button id="dfs-reset">↺ Reset</button>
+            <div class="spacer"></div>
+            <label
+              >Speed
+              <input id="dfs-speed" type="range" min="1" max="5" value="3"
+            /></label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="k" data-i18n="lblStack">Stack</div>
+            <div class="v" id="dfs-stack">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblVisiting">Visiting</div>
+            <div class="v" id="dfs-current">–</div>
+          </div>
+          <div>
+            <div class="k" data-i18n="lblVisitedCount">Visited count</div>
+            <div class="v" id="dfs-visited">0</div>
+          </div>
+        </div>
+
+        <div class="practice">
+          <span class="practice-label" data-i18n="practiceLabel"
+            >Practice on LeetCode</span
+          >
+          <div class="practice-links">
+            <a
+              href="https://leetcode.com/problems/number-of-islands/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>200. Number of Islands</a
+            >
+            <a
+              href="https://leetcode.com/problems/max-area-of-island/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>695. Max Area of Island</a
+            >
+            <a
+              href="https://leetcode.com/problems/course-schedule/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="lc-dot"></span>207. Course Schedule</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div class="wrap">
+        <h2 data-i18n="notesHeading">Field notes - specimen comparison</h2>
+        <table class="idcard">
+          <thead>
+            <tr>
+              <th data-i18n="thSpecimen">Specimen</th>
+              <th data-i18n="thBest">Best case</th>
+              <th data-i18n="thWorst">Worst case</th>
+              <th data-i18n="thSpace">Space</th>
+              <th data-i18n="thRequires">Requires</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="spec">Bubble Sort</td>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(1)</td>
+              <td data-i18n="req01">nothing - works on any order</td>
+            </tr>
+            <tr>
+              <td class="spec">Binary Search</td>
+              <td>O(1)</td>
+              <td>O(log n)</td>
+              <td>O(1)</td>
+              <td data-i18n="req02">a sorted array</td>
+            </tr>
+            <tr>
+              <td class="spec">Breadth-First Search</td>
+              <td>O(V+E)</td>
+              <td>O(V+E)</td>
+              <td>O(V)</td>
+              <td data-i18n="req03">an adjacency list &amp; a queue</td>
+            </tr>
+            <tr>
+              <td class="spec">Two Pointers</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td>O(1)</td>
+              <td data-i18n="req04">a sorted array</td>
+            </tr>
+            <tr>
+              <td class="spec">Sliding Window</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td>O(1)</td>
+              <td data-i18n="req05">a contiguous window, fixed or growable</td>
+            </tr>
+            <tr>
+              <td class="spec">Fast &amp; Slow Pointers</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td>O(1)</td>
+              <td data-i18n="req06">a linked structure to walk</td>
+            </tr>
+            <tr>
+              <td class="spec">Prefix Sum + Hash Map</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td data-i18n="req07">a hash map of running totals</td>
+            </tr>
+            <tr>
+              <td class="spec">1D Dynamic Programming</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td>O(n)</td>
+              <td data-i18n="req08">overlapping subproblems</td>
+            </tr>
+            <tr>
+              <td class="spec">Depth-First Search</td>
+              <td>O(V+E)</td>
+              <td>O(V+E)</td>
+              <td>O(V)</td>
+              <td data-i18n="req09">
+                an adjacency list &amp; a stack (or recursion)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="resources">
+          <div class="resources-head">
+            <h2 data-i18n="resHeading">Go deeper - where to learn next</h2>
+            <p data-i18n="resIntro">
+              This guide is a first look. When you're ready to go further, these
+              are the resources worth your time - all free to start, none of
+              them filler.
+            </p>
+          </div>
+          <div class="res-grid">
+            <div class="res-col">
+              <h3 data-i18n="resColVisualize">Visualize more</h3>
+              <ul>
+                <li>
+                  <a
+                    href="https://visualgo.net/en"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >VisuAlgo <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resVisualgo"
+                    >Animated data structures &amp; algorithms with your own
+                    inputs - the gold standard.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.cs.usfca.edu/~galles/visualization/Algorithms.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >USF Visualizations <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resUSF"
+                    >Classic step-by-step animations for trees, heaps, sorting,
+                    and hashing.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.bigocheatsheet.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Big-O Cheat Sheet <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resBigO"
+                    >Time &amp; space complexity for every common structure, on
+                    one page.</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="res-col">
+              <h3 data-i18n="resColPractice">Practice problems</h3>
+              <ul>
+                <li>
+                  <a
+                    href="https://neetcode.io/roadmap"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >NeetCode Roadmap <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resNeetcode"
+                    >A structured path through the patterns behind most
+                    interview problems.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://leetcode.com/studyplan/leetcode-75/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >LeetCode 75 <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resLeetcode"
+                    >A curated 75-problem starter set covering the core
+                    techniques here.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://usaco.guide/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >USACO Guide <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resUsaco"
+                    >Free, ordered curriculum from beginner to
+                    competitive-programming depth.</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="res-col">
+              <h3 data-i18n="resColRead">Read deeper</h3>
+              <ul>
+                <li>
+                  <a
+                    href="https://cp-algorithms.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >CP-Algorithms <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resCpAlgo"
+                    >Rigorous write-ups of algorithms well beyond the basics,
+                    with proofs.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >MIT 6.006 <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resMit"
+                    >MIT's Introduction to Algorithms - full lectures and notes,
+                    free.</span
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://roadmap.sh/data-structures-and-algorithms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >DSA Roadmap <span class="ext">↗</span></a
+                  >
+                  <span class="res-note" data-i18n="resRoadmap"
+                    >A visual map of what to learn and in what order, start to
+                    finish.</span
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span>© 2026 Davronbek</span>
+          <div class="socials">
+            <a
+              href="https://www.davronbek.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Website - davronbek.dev"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18" />
+                <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
+              </svg>
+            </a>
+            <a
+              href="https://t.me/davron_coder"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram - @davron_coder"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"
+                />
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/davronbek-boltayev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn - Davronbek Boltayev"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"
+                />
+              </svg>
+            </a>
+            <a
+              href="https://github.com/firdavsdev"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub - firdavsdev"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="translations.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

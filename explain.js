@@ -2,15 +2,6 @@
   'use strict';
 
   var LANG_KEY = 'afg-lang';
-  var MUTED_KEY = 'afg-muted';
-
-  /* mirrors translations.js soundOn/soundOff exactly, kept local since
-     explain.js does not depend on translations.js (i-en/i-uz blocks carry
-     page content; this is the one bit of chrome text explain.js owns). */
-  var SOUND_LABELS = {
-    en: { on: '🔊 Sound: On', off: '🔇 Sound: Off' },
-    uz: { on: '🔊 Ovoz: Yoniq', off: "🔇 Ovoz: O'chiq" }
-  };
 
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
@@ -21,11 +12,9 @@
     catch (e) { /* localStorage unavailable (private mode, disabled, etc) — state just won't persist */ }
   }
 
-  /* ---------- sound: short synthesized click, no audio files ---------- */
-  var muted = false;
+  /* ---------- sound: short synthesized click, no audio files, always on ---------- */
   var audioCtx = null;
   function playClick(){
-    if (muted) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -45,8 +34,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', function(){
-    var refreshSoundBtn = null; // set once #sound-toggle is wired below; lang toggle refreshes it too
-
     /* ---------- language ---------- */
     var lang = readStorage(LANG_KEY) === 'uz' ? 'uz' : 'en';
     function applyLang(){
@@ -62,29 +49,10 @@
         lang = lang === 'uz' ? 'en' : 'uz';
         applyLang();
         refreshLangBtn();
-        if (refreshSoundBtn) refreshSoundBtn();
         writeStorage(LANG_KEY, lang);
         playClick();
       });
       refreshLangBtn();
-    }
-
-    /* ---------- sound ---------- */
-    muted = readStorage(MUTED_KEY) === '1';
-    var soundBtn = document.getElementById('sound-toggle');
-    if (soundBtn) {
-      refreshSoundBtn = function(){
-        var labels = SOUND_LABELS[lang] || SOUND_LABELS.en;
-        soundBtn.textContent = muted ? labels.off : labels.on;
-        soundBtn.setAttribute('aria-pressed', String(!muted));
-      };
-      soundBtn.addEventListener('click', function(){
-        muted = !muted;
-        refreshSoundBtn();
-        writeStorage(MUTED_KEY, muted ? '1' : '0');
-        playClick();
-      });
-      refreshSoundBtn();
     }
 
     /* ---------- quiz reveal ---------- */

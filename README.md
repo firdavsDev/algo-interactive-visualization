@@ -22,7 +22,7 @@ An interactive, bilingual (English / Uzbek) field guide to nine common algorithm
 - **Synchronized code highlighting** — the pseudocode line being executed lights up as the animation runs.
 - **Explanation pages** — each of the nine algorithms also gets a dedicated write-up (intuition, how it works, complexity, common mistakes, when to use it, a LeetCode walkthrough, and a self-check quiz), linked from the main page and chained together with prev/next navigation.
 - **Bilingual** — full English / Uzbek translation, toggled with one click. Technical vocabulary stays in English in both languages. The language choice persists across the main page and every explanation page.
-- **Sound effects** — optional interaction sounds (can be muted); the mute setting also persists across all pages.
+- **Sound effects** — short synthesized interaction sounds, always on.
 - **No dependencies, no build step** — plain HTML, CSS, and vanilla JavaScript. Everything runs in the browser; no data leaves the page.
 
 ## Project structure
@@ -37,7 +37,7 @@ explain.js       — shared chrome for explanation pages: language/mute persiste
 algos/           — one explanation page per algorithm (e.g. bubble-sort.html, binary-search.html, dfs.html)
 ```
 
-`translations.js` must load before `app.js` (it defines the global `I18N` object). Language (`afg-lang`) and mute (`afg-muted`) choices are stored in `localStorage` and shared between `app.js` and `explain.js`, so a preference set on one page carries over to every other page.
+`translations.js` must load before `app.js` (it defines the global `I18N` object). Language choice (`afg-lang`) is stored in `localStorage` and shared between `app.js` and `explain.js`, so a preference set on one page carries over to every other page.
 
 ## Run locally
 
