@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Window — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 05 · O(n) amortized</div>
+      <h1>Sliding Window</h1>
+      <p class="explain-tagline">Instead of recomputing a sum for every possible window, keep a running total: drop the value that just left the frame, add the value that just entered. One frame, sliding — not thousands of frames, recomputed.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">05-namuna · O(n) amortized</div>
+      <h1>Sliding Window</h1>
+      <p class="explain-tagline">Har bir mumkin bo'lgan window uchun sum'ni qaytadan hisoblash o'rniga, running total saqlang: freymdan chiqqan qiymatni ayiring, kirgan qiymatni qo'shing. Bitta freym siljiydi — minglab freym qayta hisoblanmaydi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Imagine a weather station logging one temperature reading per day, and you want a smoothed 3-day rolling average so a single freak-hot or freak-cold day doesn't throw off the trend. The obvious way: for every group of 3 consecutive days, add up the three readings and divide by three. Do that once — fine. Do it for every group of 3 days across a full year of readings, and you're re-adding the same numbers over and over, because two out of every three days in one window are still sitting in the next window too.</p>
+      <p>Look closer at what actually changes when the 3-day window slides forward by one day. Two of the three readings are exactly the same as before — they were inside yesterday's window and they're still inside today's window. Only two things happen: the oldest day in the old window drops out of view, and a brand-new day slides into view on the other side. So instead of re-adding three numbers, you only need two operations: subtract the day that left, add the day that arrived.</p>
+      <p>That's the sliding window: keep a running total for a window of fixed size k, and when the window moves one step forward, update the total by subtracting the value at the trailing edge and adding the value at the leading edge — never touching the values that stayed put in the middle. The "window" is really just a fixed-size range of indices into the array, and sliding it costs a constant amount of work no matter how big k is, because only the two boundary values ever change.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Ob-havo stansiyasi har kuni bitta harorat o'lchovini yozib boradi, deb tasavvur qiling, va sizga tendensiyani buzib yubormasligi uchun tekislangan 3 kunlik rolling average kerak — shunda bitta g'alati issiq yoki sovuq kun tendensiyani chalg'itmaydi. Aniq yo'l: har bir ketma-ket 3 kunlik guruh uchun uchta o'lchovni qo'shib, uchga bo'ling. Buni bir marta qilish — yaxshi. Lekin butun yillik o'lchovlar bo'ylab har bir 3 kunlik guruh uchun buni qilish — bir xil sonlarni qayta-qayta qo'shish demak, chunki bitta window'dagi uchta kundan ikkitasi keyingi window'da ham bor.</p>
+      <p>3 kunlik window bir kunga siljiganda aslida nima o'zgarishiga yaqinroq qarang. Uchta o'lchovdan ikkitasi avvalgi bilan aynan bir xil — ular kechagi window ichida edi va bugungi window ichida ham qolmoqda. Faqat ikkita narsa sodir bo'ladi: eski window'dagi eng qadimgi kun ko'rinishdan chiqadi, va ikkinchi tomondan yangi kun kirib keladi. Shunday qilib, uchta sonni qayta qo'shish o'rniga, sizga faqat ikkita amal kerak: chiqib ketgan kunni ayiring, kirib kelgan kunni qo'shing.</p>
+      <p>Aynan shu — sliding window: belgilangan k o'lchamdagi window uchun running total saqlang, va window bir qadam oldinga siljiganda, orqa chetdagi qiymatni ayirib, old chetdagi qiymatni qo'shib totalni yangilang — o'rtada qolgan qiymatlarga hech tegmang. "Window" aslida array ichidagi belgilangan o'lchamli indekslar oralig'i, xolos, va uni siljitish k qanchalik katta bo'lishidan qat'i nazar doimiy miqdordagi ishni talab qiladi, chunki faqat ikkita chegara qiymati o'zgaradi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Fix the window size <code>k</code> (given by the problem) and check that the array has at least <code>k</code> elements — with fewer than <code>k</code> elements, no window of that size exists.</li>
+        <li>Build the first window by summing its <code>k</code> elements directly: <code>window_sum = sum(arr[0:k])</code>. This one-time cost covers indices <code>0</code> through <code>k - 1</code>.</li>
+        <li>Record whatever the first window tells you — e.g. set <code>best = window_sum</code>, since it's the only window seen so far.</li>
+        <li>Slide the window one index at a time: for each next right edge <code>i</code> from <code>k</code> to <code>len(arr) - 1</code>, update the running total by subtracting the element leaving on the left, <code>arr[i - k]</code>, and adding the element entering on the right, <code>arr[i]</code>.</li>
+        <li>After each slide, the running total is exactly the sum of the current window <code>[i - k + 1, i]</code> — no re-summing needed — so compare it against <code>best</code> and update if it's better.</li>
+        <li>Repeat steps 4–5 until <code>i</code> reaches the last index of the array; at that point every window of size <code>k</code> has been visited exactly once.</li>
+        <li>Return whatever the problem asks for, derived from <code>best</code> — a sum, a max, or (as in LC 643) an average obtained by dividing <code>best</code> by <code>k</code>.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Window o'lchami <code>k</code>ni belgilang (masala bergan) va array'da kamida <code>k</code> ta element borligini tekshiring — <code>k</code> tadan kam element bo'lsa, shunday o'lchamdagi window umuman mavjud emas.</li>
+        <li>Birinchi window'ni uning <code>k</code> ta elementini to'g'ridan-to'g'ri qo'shib quring: <code>window_sum = sum(arr[0:k])</code>. Bu bir martalik xarajat <code>0</code> dan <code>k - 1</code> gacha bo'lgan indekslarni qamrab oladi.</li>
+        <li>Birinchi window sizga nima aytayotganini qayd eting — masalan, <code>best = window_sum</code> deb belgilang, chunki bu hozircha ko'rilgan yagona window.</li>
+        <li>Window'ni bir indeksdan siljiting: har bir keyingi o'ng chet <code>i</code> uchun (<code>k</code> dan <code>len(arr) - 1</code> gacha), chapdan chiqib ketayotgan elementni, <code>arr[i - k]</code>ni, ayirib va o'ngdan kirib kelayotgan elementni, <code>arr[i]</code>ni, qo'shib running total'ni yangilang.</li>
+        <li>Har bir siljishdan so'ng, running total aynan joriy window <code>[i - k + 1, i]</code>ning yig'indisiga teng — qayta qo'shish shart emas — shuning uchun uni <code>best</code> bilan solishtiring va yaxshiroq bo'lsa yangilang.</li>
+        <li><code>i</code> array'ning oxirgi indeksiga yetguncha 4–5-qadamlarni takrorlang; shu nuqtada har bir <code>k</code> o'lchamdagi window aynan bir marta ko'rib chiqilgan bo'ladi.</li>
+        <li>Masala talab qilgan narsani, <code>best</code>dan kelib chiqib qaytaring — yig'indi, maksimum, yoki (LC 643'dagidek) <code>best</code>ni <code>k</code>ga bo'lish orqali olingan average.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(n).</strong> Building the very first window costs O(k) — summing <code>k</code> elements once. After that, each of the remaining <code>n - k</code> slides does a fixed amount of work: one subtraction and one addition, regardless of how big <code>k</code> is. So the total work is O(k) + O(n - k) · O(1), which simplifies to O(n). Compare that to the brute-force approach of re-summing every window from scratch, which redoes O(k) work for each of the <code>n - k + 1</code> windows — O(n·k) overall; sliding window collapses that <code>k</code> factor away entirely.</p>
+      <p><strong>Space: O(1).</strong> The algorithm only ever tracks a running total and a best-so-far value (plus a loop index) — no matter how long the array is or how big <code>k</code> is, no extra array, hash map, or other structure that grows with the input is ever allocated.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(n).</strong> Eng birinchi window'ni qurish O(k) turadi — <code>k</code> ta elementni bir marta qo'shish. Shundan keyin, qolgan <code>n - k</code> ta siljishning har biri belgilangan miqdordagi ish qiladi: bitta ayirish va bitta qo'shish, <code>k</code> qanchalik katta bo'lishidan qat'i nazar. Shunday qilib, jami ish O(k) + O(n - k) · O(1) bo'lib, bu O(n)ga soddalashadi. Buni har bir window'ni noldan qayta qo'shadigan brute-force yondashuv bilan solishtiring — u <code>n - k + 1</code> ta window'ning har biri uchun O(k) ish takrorlaydi, jami O(n·k); sliding window esa bu <code>k</code> ko'paytuvchisini butunlay yo'q qiladi.</p>
+      <p><strong>Xotira: O(1).</strong> Algoritm faqat running total va best-so-far qiymatini (va loop indeksini) kuzatib boradi — array qanchalik uzun yoki <code>k</code> qanchalik katta bo'lishidan qat'i nazar, kirish hajmiga qarab o'sadigan qo'shimcha array, hash map yoki boshqa struktura hech qachon yaratilmaydi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Recomputing the window sum from scratch on every slide (e.g. <code>sum(arr[i-k+1:i+1])</code> inside the loop) instead of updating the running total. Fix: only ever add the one incoming value and subtract the one outgoing value — re-summing the whole window throws away the entire point of the technique and silently turns O(n) back into O(n·k).</li>
+        <li>Off-by-one on which index leaves the window. When the window's right edge is at <code>i</code>, the element leaving is <code>arr[i - k]</code> (the previous left edge), not <code>arr[i - k + 1]</code> or <code>arr[i - 1]</code>. Fix: write out a tiny example by hand (say <code>k = 3</code>, <code>i = 5</code>) and check the index arithmetic before trusting it in code.</li>
+        <li>Forgetting to guard against an array shorter than <code>k</code>, which leaves no valid window at all. Fix: check <code>len(arr) >= k</code> before building the first window, and decide up front what the function should return when it isn't (often 0, None, or an explicit error, depending on the problem).</li>
+        <li>Returning the raw window sum when the problem asks for an average (like LC 643) or some other derived value. Fix: keep the running total as the sum throughout the scan — dividing every step is wasteful and can introduce floating-point drift — and convert to the final answer once, after the best sum has been found.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Har bir siljishda window sum'ini noldan qayta hisoblash (masalan, loop ichida <code>sum(arr[i-k+1:i+1])</code>) — running total'ni yangilash o'rniga. Yechim: har doim faqat bitta kirib kelayotgan qiymatni qo'shing va bitta chiqib ketayotgan qiymatni ayiring — butun window'ni qayta qo'shish texnikaning butun mag'zini yo'qqa chiqaradi va O(n)ni sezilmagan holda yana O(n·k)ga aylantiradi.</li>
+        <li>Qaysi indeks window'dan chiqishida off-by-one xatosi. Window'ning o'ng cheti <code>i</code>da bo'lsa, chiqib ketayotgan element <code>arr[i - k]</code> (avvalgi chap chet), <code>arr[i - k + 1]</code> yoki <code>arr[i - 1]</code> emas. Yechim: qo'lda kichik misol yozing (aytaylik, <code>k = 3</code>, <code>i = 5</code>) va kodga ishonishdan oldin indeks arifmetikasini tekshiring.</li>
+        <li>Array'ning <code>k</code>dan qisqa bo'lishiga qarshi tekshiruvni unutish — bu holda hech qanday to'g'ri window mavjud emas. Yechim: birinchi window'ni qurishdan oldin <code>len(arr) >= k</code> ekanligini tekshiring va bu bo'lmasa funksiya nima qaytarishi kerakligini oldindan hal qiling (odatda 0, None, yoki masalaga qarab aniq xato).</li>
+        <li>Masala average so'ragan (LC 643'dagidek) yoki boshqa hosila qiymat kerak bo'lganda xom window sum'ini qaytarish. Yechim: skanerlash davomida running total'ni yig'indi sifatida saqlang — har bir qadamda bo'lish behuda va floating-point siljishga olib kelishi mumkin — va yakuniy javobga faqat eng yaxshi yig'indi topilgach, bir marta o'ting.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The problem asks for an aggregate — sum, average, max, min, or count of matches — over every contiguous subarray or substring of a fixed length <code>k</code>. That's the direct fit for the fixed-size sliding window covered here.</li>
+        <li>You'd otherwise recompute that aggregate from scratch for every window — O(n·k) — and want to bring it down to O(n) by updating incrementally as the window slides one step at a time.</li>
+        <li>Look for phrasing like "of size k", "k consecutive elements", or "window of length k" in the problem statement — that's usually a direct signal.</li>
+        <li>If the window's size itself needs to grow or shrink depending on a condition (e.g. "longest substring without repeating characters", "smallest subarray with sum ≥ target"), that's the variable-size sliding window cousin — same subtract/add spirit, but with two independently moving edges instead of one block sliding by exactly one step.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Masala belgilangan <code>k</code> uzunlikdagi har bir ketma-ket subarray yoki substring bo'yicha agregat — yig'indi, average, maksimum, minimum yoki mos kelishlar soni — so'raydi. Bu shu yerda ko'rib chiqilgan belgilangan o'lchamli sliding window uchun to'g'ridan-to'g'ri mos keladi.</li>
+        <li>Aks holda siz o'sha agregatni har bir window uchun noldan qayta hisoblardingiz — O(n·k) — va window bir qadamdan siljiganda uni bosqichma-bosqich yangilab, buni O(n)ga tushirmoqchisiz.</li>
+        <li>Masala matnida "of size k", "k consecutive elements" yoki "window of length k" kabi iboralarni izlang — bu odatda to'g'ridan-to'g'ri signal.</li>
+        <li>Agar window'ning o'lchami shartga qarab o'sishi yoki qisqarishi kerak bo'lsa (masalan, "longest substring without repeating characters", "smallest subarray with sum ≥ target"), bu variable-size sliding window'ning qarindoshi — xuddi shu ayirish/qo'shish ruhi, lekin bitta blok bir qadamga siljish o'rniga ikkita mustaqil harakatlanadigan chet bilan.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener noreferrer">643. Maximum Average Subarray I ↗</a></p>
+      <p><strong>Restated:</strong> given an integer array <code>nums</code> of length <code>n</code> and an integer <code>k</code>, find the contiguous subarray of length exactly <code>k</code> that has the maximum average value, and return that average. Any answer within 10⁻⁵ of the true value is accepted.</p>
+      <ol>
+        <li><strong>Spot the shape.</strong> Fixed window size <code>k</code>, and you need the best average over every length-<code>k</code> subarray — that's the fixed-size sliding window pattern, not a brute-force scan of every possible window.</li>
+        <li><strong>Simplify the goal.</strong> Maximizing average (<code>sum / k</code>) over windows of the same fixed size <code>k</code> is the same as maximizing the plain sum, since dividing by the same constant <code>k</code> never changes which window wins. So track the maximum sum, and only divide by <code>k</code> once, at the very end.</li>
+        <li><strong>Build the first window.</strong> <code>window_sum = sum(nums[:k])</code> covers indices <code>0</code> through <code>k - 1</code>; set <code>max_sum = window_sum</code> as the best seen so far.</li>
+        <li><strong>Slide across the rest of the array.</strong> For each <code>i</code> from <code>k</code> to <code>len(nums) - 1</code>, update <code>window_sum += nums[i] - nums[i - k]</code> (add the entering value, drop the leaving one), and update <code>max_sum</code> if <code>window_sum</code> is bigger.</li>
+        <li><strong>Convert once at the end.</strong> Return <code>max_sum / k</code> — the required average of the best window found.</li>
+      </ol>
+      <pre class="code">def findMaxAverage(nums, k):
+    # build the first window: sum of the first k elements (indices 0..k-1)
+    window_sum = sum(nums[:k])
+    max_sum = window_sum
+
+    # slide the window one index at a time across the rest of the array
+    for i in range(k, len(nums)):
+        window_sum += nums[i] - nums[i - k]  # add the value entering, drop the value leaving
+        max_sum = max(max_sum, window_sum)
+
+    return max_sum / k  # convert the best sum into an average, once, at the end</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener noreferrer">643. Maximum Average Subarray I ↗</a></p>
+      <p><strong>Qayta bayon:</strong> uzunligi <code>n</code> bo'lgan butun sonlar array'i <code>nums</code> va butun son <code>k</code> berilgan — average qiymati eng katta bo'lgan, uzunligi aynan <code>k</code> ga teng contiguous subarray'ni toping va o'sha average'ni qaytaring. Haqiqiy qiymatdan 10⁻⁵ farq bilan berilgan har qanday javob qabul qilinadi.</p>
+      <ol>
+        <li><strong>Shaklni tanib oling.</strong> Belgilangan window o'lchami <code>k</code>, va sizga har bir uzunligi <code>k</code> bo'lgan subarray ustidan eng yaxshi average kerak — bu belgilangan o'lchamli sliding window pattern, har bir mumkin bo'lgan window'ni brute-force skanerlash emas.</li>
+        <li><strong>Maqsadni soddalashtiring.</strong> Bir xil belgilangan <code>k</code> o'lchamidagi window'lar ustida average'ni (<code>sum / k</code>) maksimallashtirish oddiy yig'indini maksimallashtirish bilan bir xil, chunki bir xil o'zgarmas <code>k</code>ga bo'lish qaysi window g'olib chiqishini hech qachon o'zgartirmaydi. Shuning uchun maksimal yig'indini kuzating va faqat oxirida, bir marta, <code>k</code>ga bo'ling.</li>
+        <li><strong>Birinchi window'ni quring.</strong> <code>window_sum = sum(nums[:k])</code> <code>0</code> dan <code>k - 1</code> gacha bo'lgan indekslarni qamraydi; hozircha ko'rilgan eng yaxshi natija sifatida <code>max_sum = window_sum</code> deb belgilang.</li>
+        <li><strong>Array'ning qolgan qismi bo'ylab siljiting.</strong> Har bir <code>i</code> uchun (<code>k</code> dan <code>len(nums) - 1</code> gacha), <code>window_sum += nums[i] - nums[i - k]</code> ni yangilang (kirib kelayotgan qiymatni qo'shing, chiqib ketayotganini tashlang), va <code>window_sum</code> kattaroq bo'lsa <code>max_sum</code>ni yangilang.</li>
+        <li><strong>Oxirida bir marta o'tkazing.</strong> <code>max_sum / k</code> ni qaytaring — topilgan eng yaxshi window'ning talab qilingan average'i.</li>
+      </ol>
+      <pre class="code">def findMaxAverage(nums, k):
+    # build the first window: sum of the first k elements (indices 0..k-1)
+    window_sum = sum(nums[:k])
+    max_sum = window_sum
+
+    # slide the window one index at a time across the rest of the array
+    for i in range(k, len(nums)):
+        window_sum += nums[i] - nums[i - k]  # add the value entering, drop the value leaving
+        max_sum = max(max_sum, window_sum)
+
+    return max_sum / k  # convert the best sum into an average, once, at the end</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">When a fixed-size window slides one step to the right, exactly which two array values change in the running total, and how?</button>
+        <div class="quiz-a" hidden>Exactly two: the value at the new right edge enters and gets added, and the value at the old left edge (<code>arr[i - k]</code>, where <code>i</code> is the new right edge) leaves and gets subtracted. Every other value already inside the window stays exactly as it was — it's never re-added or re-subtracted.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">What's the key mechanical difference between a fixed-size sliding window (like the one on this page) and a variable-size sliding window (like Longest Substring Without Repeating Characters)?</button>
+        <div class="quiz-a" hidden>A fixed-size window has one moving edge in practice — the right edge advances by one each step, and the left edge is always derived from it (<code>left = right - k + 1</code>), so the size never changes. A variable-size window has two independently controlled edges: the right edge expands to grow the window, and the left edge advances separately, on its own condition, to shrink it back — so the window's size changes over the course of the scan instead of staying fixed at <code>k</code>.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">If the window's right edge just moved to index <code>i</code>, which single index leaves the window on this slide — and why not <code>arr[i - k + 1]</code>?</button>
+        <div class="quiz-a" hidden><code>arr[i - k]</code> leaves. Before this slide, the window spanned indices <code>[i - k, i - 1]</code> (width <code>k</code>); after the slide it spans <code>[i - k + 1, i]</code>. The only index that was in the old window but isn't in the new one is <code>i - k</code> — that's the one dropped. <code>arr[i - k + 1]</code> is still inside both the old and the new window, so subtracting it would incorrectly remove a value that's still supposed to be counted.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Belgilangan o'lchamdagi window bir qadam o'ngga siljiganda, running total'da aynan qaysi ikkita array qiymati o'zgaradi va qanday?</button>
+        <div class="quiz-a" hidden>Aynan ikkitasi: yangi o'ng chetdagi qiymat kiradi va qo'shiladi, eski chap chetdagi qiymat (<code>arr[i - k]</code>, bu yerda <code>i</code> — yangi o'ng chet) esa chiqadi va ayiriladi. Window ichida allaqachon bo'lgan boshqa har qanday qiymat aynan o'zgarishsiz qoladi — u hech qachon qayta qo'shilmaydi yoki qayta ayirilmaydi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Belgilangan o'lchamli sliding window (shu sahifadagidek) bilan o'zgaruvchan o'lchamli sliding window (Longest Substring Without Repeating Characters'dagidek) orasidagi asosiy mexanik farq nima?</button>
+        <div class="quiz-a" hidden>Belgilangan o'lchamli window'da amalda bitta harakatlanuvchi chet bor — o'ng chet har qadamda bittaga oldinga suriladi, chap chet esa har doim undan hisoblab chiqiladi (<code>left = right - k + 1</code>), shuning uchun o'lcham hech qachon o'zgarmaydi. O'zgaruvchan o'lchamli window'da esa ikkita mustaqil boshqariladigan chet bor: o'ng chet window'ni kengaytirish uchun kengayadi, chap chet esa uni qisqartirish uchun o'z sharti bo'yicha alohida siljiydi — shuning uchun window'ning o'lchami skanerlash davomida <code>k</code>da qat'iy turmasdan o'zgarib boradi.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Agar window'ning o'ng cheti hozirgina <code>i</code> indeksiga siljigan bo'lsa, shu siljishda qaysi bitta indeks window'dan chiqadi — va nega <code>arr[i - k + 1]</code> emas?</button>
+        <div class="quiz-a" hidden><code>arr[i - k]</code> chiqadi. Shu siljishdan oldin window <code>[i - k, i - 1]</code> indekslarini qamrab olgan edi (kengligi <code>k</code>); siljishdan keyin u <code>[i - k + 1, i]</code>ni qamraydi. Eski window'da bo'lib, yangisida bo'lmagan yagona indeks — <code>i - k</code>; aynan shu tashlab yuboriladi. <code>arr[i - k + 1]</code> esa hali ham eski va yangi window'ning ikkalasida ham bor, shuning uchun uni ayirish hali ham hisoblanishi kerak bo'lgan qiymatni noto'g'ri olib tashlagan bo'lardi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="two-pointers.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Two Pointers</span>
+      </a>
+      <a href="fast-slow-pointers.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Fast &amp; Slow Pointers →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="two-pointers.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Two Pointers</span>
+      </a>
+      <a href="fast-slow-pointers.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Fast &amp; Slow Pointers →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
