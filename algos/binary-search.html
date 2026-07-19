@@ -30,17 +30,17 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of binary search narrowing a sorted list to find a target"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture a phone book the size of a phone booth — thousands of names, all in alphabetical order. You're looking for "Karimov." You don't start at "Aabbas" and read every name until you hit it. You flip the book open somewhere near the middle, glance at the name on that page, and immediately know which half of the book "Karimov" has to be in. If the middle name starts with "M," Karimov must be earlier — so you tear that entire second half out of consideration without reading a single name in it.</p>
-      <p>That's the whole idea behind binary search. Given a sorted array and a target value, look at the element sitting exactly in the middle. If it matches, you're done. If it's too small, the target — if it exists at all — has to be somewhere to the right, because everything to the left is even smaller; discard the entire left half, middle included. If it's too big, discard the entire right half the same way. Either way, one comparison just eliminated half of everything you had left to check.</p>
-      <p>Do that again on whatever's left, and again, and again. Each round the range you're searching gets cut in half, so it shrinks unbelievably fast — a range of a million elements gets down to a single candidate in about 20 comparisons, not a million. The catch, and it's a hard one: this only works because the array is sorted. The moment you can't trust that everything on one side is smaller and everything on the other is bigger, the whole "throw away half" trick stops being valid.</p>
+      <p>Watch the bars below: each round checks the middle of the current range and throws away the half that can't contain the target. Do that enough times and a range of thousands shrinks to one candidate in about twenty comparisons — but only because the array is sorted.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Telefon kitobchasidek katta, lekin minglab ismlar alifbo tartibida terilgan qalin daftarni tasavvur qiling. Siz "Karimov" degan ismni qidiryapsiz. "Aabbos"dan boshlab har bir ismni birma-bir o'qib chiqmaysiz — daftarni taxminan o'rtasidan ochasiz, o'sha sahifadagi ismga qarab, "Karimov" qaysi yarmida bo'lishi shart ekanini darhol bilib olasiz. Agar o'rtadagi ism "M" harfidan boshlansa, Karimov undan oldinroq bo'lishi kerak — demak, ikkinchi yarmini o'qimasdanoq butunlay chetga surib qo'yasiz.</p>
-      <p>Binary search'ning asosiy g'oyasi ham aynan shu. Saralangan array va target qiymat berilganda, aynan o'rtada turgan elementga qarang. Agar u target bilan mos kelsa — topdingiz. Agar u juda kichik bo'lsa, target (agar mavjud bo'lsa) faqat o'ngda bo'lishi mumkin, chunki chap tarafdagi hamma narsa undan ham kichikroq — chap yarmini, o'rtadagi element bilan birga, butunlay tashlab yuboring. Agar u juda katta bo'lsa, xuddi shunday o'ng yarmini tashlab yuboring. Har ikkala holatda ham, bitta solishtirish qolgan ish hajmining yarmini yo'q qildi.</p>
-      <p>Buni qolgan qismda yana takrorlang, yana va yana. Har bosqichda qidirilayotgan diapazon ikkiga bo'linadi, shuning uchun u ishonib bo'lmas darajada tez qisqaradi — million elementli diapazon atigi 20 taga yaqin solishtirishda bitta nomzodgacha qisqaradi, million emas. Lekin bir shart bor, va u qattiq shart: bu faqat array saralangan bo'lgani uchun ishlaydi. Bir tarafdagi hamma narsa kichikroq, ikkinchi tarafdagi hamma narsa kattaroq ekaniga ishona olmagan zahotingiz, "yarmini tashlash" hiylasi ishlamay qoladi.</p>
+      <p>Quyidagi ustunlarga qarang: har bosqich joriy diapazonning o'rtasini tekshiradi va target bo'lishi mumkin bo'lmagan yarmini tashlab yuboradi. Buni yetarlicha takrorlasangiz, minglab elementli diapazon atigi yigirmaga yaqin solishtirishda bitta nomzodgacha qisqaradi — lekin bu faqat array saralangan bo'lgani uchun ishlaydi.</p>
     </div>
   </section>
 
@@ -254,5 +254,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-binary-search.js" defer></script>
 </body>
 </html>
