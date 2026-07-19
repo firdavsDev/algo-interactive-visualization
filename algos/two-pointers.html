@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Pointers — The Algorithm Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../explain.css">
+</head>
+<body class="lang-en">
+<button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Toggle interaction sounds">🔊 Sound: On</button>
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Specimen 04 · O(n) on sorted input</div>
+      <h1>Two Pointers</h1>
+      <p class="explain-tagline">Place one pointer at the start of a sorted array and one at the end. Sum too small — nudge the left pointer up. Too big — pull the right pointer down. They close in until they meet the target or cross.</p>
+      <a href="../index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">04-namuna · O(n) saralangan array bo'yicha</div>
+      <h1>Two Pointers</h1>
+      <p class="explain-tagline">Saralangan array boshiga bitta pointer, oxiriga ikkinchisini qo'ying. Yig'indi kichik bo'lsa — left pointer'ni oldinga suring. Katta bo'lsa — right pointer'ni orqaga torting. Ular target'ga yetguncha yoki bir-birini kesib o'tguncha yaqinlashadi.</p>
+      <a href="../index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="intuition">
+    <div class="i-en">
+      <h2>Intuition</h2>
+      <p>Picture a long shelf of books arranged by page count, thinnest on the left, thickest on the right, and you need to find two books whose page counts add up to exactly 500 for a joint report. Checking every possible pair means picking up book one and comparing it against every other book, then book two against every other book, and so on — a lot of wasted comparisons. Instead, put one hand on the thinnest book at the far left and your other hand on the thickest book at the far right, and add their page counts together.</p>
+      <p>If that sum comes in too small, there's only one hand worth moving: the left one. Sliding it one book to the right trades a thin book for a slightly thicker one, which is the only move that can raise the sum — sliding the right hand inward would trade a thick book for a thinner one and push the sum down even further, exactly the wrong direction. If the sum comes in too big, it's the mirror move: pull the right hand one book inward toward a thinner book, and leave the left hand alone. Either way, exactly one hand moves per check, always toward the middle, never back outward.</p>
+      <p>That's two pointers: a left index and a right index that start at opposite ends of a sorted array and step toward each other, guided entirely by whether the current pair's sum is too small or too big. Because the shelf is sorted, every step is informed — a too-small sum can only be fixed by moving left up, a too-big sum only by moving right down, so no comparison is ever repeated and no pair is checked twice. The two hands can pass each other after at most n steps total, which is why this beats checking every pair by a wide margin.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Tushuncha (Intuition)</h2>
+      <p>Sahifalar soni bo'yicha tartiblangan uzun kitob javonini tasavvur qiling — chapda eng yupqasi, o'ngda eng qalini, va sizga birgalikdagi hisobot uchun sahifalari yig'indisi aynan 500 ga teng bo'lgan ikkita kitobni topish kerak. Har bir mumkin bo'lgan juftlikni tekshirish — birinchi kitobni qolgan hamma kitob bilan solishtirish, keyin ikkinchisini qolganlari bilan, va hokazo — juda ko'p behuda solishtirish demakdir. Buning o'rniga, bir qo'lingizni eng chapdagi eng yupqa kitobga, ikkinchi qo'lingizni eng o'ngdagi eng qalin kitobga qo'ying va ularning sahifalari yig'indisini hisoblang.</p>
+      <p>Agar bu yig'indi juda kichik chiqsa, faqat bitta qo'lni siljitish ma'noli: chap qo'l. Uni bir kitob o'ngga surish yupqa kitobni biroz qalinroqqa almashtiradi — bu yig'indini oshirishning yagona yo'li. O'ng qo'lni ichkariga surish esa qalin kitobni yupqaroqqa almashtirib, yig'indini yanada pasaytirar edi — bu butunlay noto'g'ri yo'nalish. Agar yig'indi juda katta chiqsa, aksincha harakat qilinadi: o'ng qo'lni bir kitob ichkariga, yupqaroq tomonga torting, chap qo'lni esa tinch qoldiring. Har ikki holatda ham har bir tekshiruvda aynan bitta qo'l harakat qiladi — har doim o'rtaga tomon, hech qachon orqaga emas.</p>
+      <p>Aynan shu — two pointers: saralangan array'ning qarama-qarshi uchlaridan boshlanadigan va bir-biriga tomon qadam-baqadam yaqinlashadigan left pointer va right pointer. Har bir qadam joriy juftlik yig'indisi juda kichik yoki juda kattaligiga qarab boshqariladi. Javon saralangan bo'lgani uchun har bir qadam asosli: juda kichik yig'indi faqat left pointer'ni oldinga surish bilan, juda katta yig'indi esa faqat right pointer'ni orqaga tortish bilan tuzatiladi — shuning uchun hech qanday solishtirish takrorlanmaydi va hech qanday juftlik ikki marta tekshirilmaydi. Ikki qo'l ko'pi bilan n qadamdan so'ng bir-birini kesib o'tishi mumkin, va aynan shuning uchun bu usul har bir juftlikni tekshirishdan ancha ustun turadi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="how-it-works">
+    <div class="i-en">
+      <h2>How It Works</h2>
+      <ol>
+        <li>Set two pointers: <code>left = 0</code> and <code>right = len(arr) - 1</code>, pointing at the two ends of the sorted array.</li>
+        <li>While <code>left &lt; right</code>, there are still two distinct elements to check, so compute the current pair sum: <code>arr[left] + arr[right]</code>.</li>
+        <li>If the sum equals <code>target</code>, you've found the pair — return the two indices right away.</li>
+        <li>If the sum is smaller than <code>target</code>, the only move that can raise it is dropping the smallest value still in play — move <code>left += 1</code>. Moving <code>right</code> down would replace a large value with a smaller one and push the sum even further from target.</li>
+        <li>If the sum is bigger than <code>target</code>, the mirror move applies: drop the largest value still in play by moving <code>right -= 1</code>, and leave <code>left</code> alone.</li>
+        <li>Go back to step 2 with the narrowed <code>[left, right]</code> range — exactly one pointer has moved one step closer to the other.</li>
+        <li>Stop when <code>left</code> meets or crosses <code>right</code>: every possible pair has been considered exactly once, and none summed to <code>target</code>, so no answer exists.</li>
+      </ol>
+    </div>
+    <div class="i-uz">
+      <h2>Qanday Ishlaydi</h2>
+      <ol>
+        <li>Ikkita pointer o'rnating: <code>left = 0</code> va <code>right = len(arr) - 1</code> — bular saralangan array'ning ikki uchini ko'rsatadi.</li>
+        <li><code>left &lt; right</code> bo'lar ekan, hali tekshirish uchun ikkita alohida element bor, shuning uchun joriy juftlik yig'indisini hisoblang: <code>arr[left] + arr[right]</code>.</li>
+        <li>Agar yig'indi <code>target</code>ga teng bo'lsa — juftlik topildi, darhol ikkala indeksni qaytaring.</li>
+        <li>Agar yig'indi <code>target</code>dan kichik bo'lsa, uni oshirishning yagona yo'li — hozircha ishtirokdagi eng kichik qiymatni tashlab yuborish: <code>left += 1</code> qiling. <code>right</code>ni orqaga surish esa katta qiymatni kichikroqqa almashtirib, yig'indini target'dan yanada uzoqlashtirar edi.</li>
+        <li>Agar yig'indi <code>target</code>dan katta bo'lsa, aksincha harakat qiling: hozircha ishtirokdagi eng katta qiymatni tashlab yuborish uchun <code>right -= 1</code> qiling, <code>left</code>ni esa tinch qoldiring.</li>
+        <li>Yangi, toraygan <code>[left, right]</code> maydoni bilan 2-qadamga qayting — aynan bitta pointer ikkinchisiga bir qadam yaqinlashdi.</li>
+        <li><code>left</code> <code>right</code>ga yetganda yoki undan oshib ketganda to'xtang: har bir mumkin bo'lgan juftlik aynan bir marta ko'rib chiqildi va hech biri <code>target</code>ga teng yig'indi bermadi, demak javob yo'q.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="explain-section" id="complexity">
+    <div class="i-en">
+      <h2>Complexity</h2>
+      <p><strong>Time: O(n).</strong> Every iteration moves exactly one pointer one step inward — either <code>left</code> up or <code>right</code> down — and never moves a pointer back outward. Since the gap between <code>left</code> and <code>right</code> starts at <code>n - 1</code> and shrinks by at least one on every iteration, the loop can run at most <code>n</code> times before the pointers meet. No pair of indices is ever compared twice, so a single pass — not a nested loop over all pairs — is enough to check every candidate that matters.</p>
+      <p><strong>Space: O(1).</strong> The algorithm tracks only two index variables, <code>left</code> and <code>right</code>, no matter how large the array is — it never allocates a second array, hash map, or any structure that grows with the input.</p>
+    </div>
+    <div class="i-uz">
+      <h2>Murakkablik</h2>
+      <p><strong>Vaqt: O(n).</strong> Har bir iteratsiya aynan bitta pointer'ni bir qadam ichkariga suradi — yoki <code>left</code>ni oldinga, yoki <code>right</code>ni orqaga — va hech qachon pointer'ni tashqariga qaytarmaydi. <code>left</code> va <code>right</code> orasidagi masofa <code>n - 1</code>dan boshlanib har bir iteratsiyada kamida bittaga qisqargani uchun, loop pointer'lar uchrashguncha ko'pi bilan <code>n</code> marta ishlaydi. Hech qanday indekslar jufti ikki marta solishtirilmaydi, shuning uchun barcha juftliklar ustidan nested loop emas, bitta pass yetarli.</p>
+      <p><strong>Xotira: O(1).</strong> Algoritm array qanchalik katta bo'lishidan qat'i nazar faqat ikkita indeks o'zgaruvchisini — <code>left</code> va <code>right</code>ni — kuzatib boradi; u hech qachon ikkinchi array, hash map yoki kirish hajmiga qarab o'sadigan boshqa struktura yaratmaydi.</p>
+    </div>
+  </section>
+
+  <section class="explain-section" id="mistakes">
+    <div class="i-en">
+      <h2>Common Mistakes</h2>
+      <ul>
+        <li>Moving the wrong pointer when the sum misses the target — e.g. pulling <code>right</code> down when the sum is too small. Fix: reason from the sorted order — a too-small sum can only grow by dropping the smallest value still in play, so move <code>left</code> up; a too-big sum can only shrink by dropping the largest value, so move <code>right</code> down. Moving the other pointer pushes the sum further from the target.</li>
+        <li>Running two pointers on an array that isn't sorted. Fix: sort it first if the problem allows, or reach for a different approach (like a hash map for the general Two Sum) — without sorted order, moving a pointer doesn't reliably raise or lower the sum, so the whole "narrow the range" logic falls apart.</li>
+        <li>Using <code>left &lt;= right</code> as the loop condition instead of <code>left &lt; right</code>. Fix: keep the strict <code>&lt;</code> — with <code>&lt;=</code>, the loop can let <code>left</code> and <code>right</code> land on the same index and compare an element to itself, which is rarely what the problem asks for.</li>
+        <li>Forgetting to move a pointer at all inside a branch, leaving the range unchanged and looping forever. Fix: double-check every branch either returns an answer or advances exactly one pointer before looping back.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Ko'p Uchraydigan Xatolar</h2>
+      <ul>
+        <li>Yig'indi target'ga mos kelmaganda noto'g'ri pointer'ni siljitish — masalan, yig'indi kichik bo'lganda <code>right</code>ni orqaga tortish. Yechim: saralangan tartibdan xulosa chiqaring — juda kichik yig'indi faqat hozircha ishtirokdagi eng kichik qiymatni tashlab yuborish orqali o'sishi mumkin, shuning uchun <code>left</code>ni oldinga suring; juda katta yig'indi faqat eng katta qiymatni tashlab yuborish orqali kichrayishi mumkin, shuning uchun <code>right</code>ni orqaga torting. Boshqa pointer'ni siljitish yig'indini target'dan yanada uzoqlashtiradi.</li>
+        <li>Two pointers'ni saralanmagan array'da ishlatish. Yechim: masala ruxsat bersa avval saralang, yoki boshqa yondashuvga murojaat qiling (masalan, umumiy Two Sum uchun hash map) — saralangan tartib bo'lmasa, pointer'ni siljitish yig'indini ishonchli tarzda oshirmaydi yoki kamaytirmaydi, shuning uchun butun "maydonni toraytirish" mantig'i buziladi.</li>
+        <li>Loop shartida <code>left &lt; right</code> o'rniga <code>left &lt;= right</code> ishlatish. Yechim: qat'iy <code>&lt;</code>ni saqlang — <code>&lt;=</code> bilan, loop <code>left</code> va <code>right</code>ni bitta indeksga tushirib, elementni o'zi bilan solishtirishga yo'l qo'yishi mumkin, bu esa masala talabiga kamdan-kam mos keladi.</li>
+        <li>Biror tarmoq ichida pointer'ni umuman siljitishni unutish — bu maydonni o'zgarishsiz qoldirib, cheksiz loop'ga olib keladi. Yechim: loop qaytishdan oldin har bir tarmoq javob qaytarishini yoki aynan bitta pointer'ni siljitishini qayta tekshiring.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="when-to-use">
+    <div class="i-en">
+      <h2>When to Use It</h2>
+      <ul>
+        <li>The input is already sorted, or can be sorted cheaply up front, and you need a pair (or triplet, in problems like 3Sum) whose sum, difference, or product hits a target — two pointers exploits the fact that moving one pointer has a predictable, monotonic effect on that value.</li>
+        <li>You'd otherwise reach for a nested loop checking every pair — O(n²) — and want to cut it down to a single O(n) pass by narrowing the range from both ends instead of checking every combination.</li>
+        <li>Classic shapes: pair-sum-equals-target (Two Sum II), maximizing an area or capacity bounded by two ends (Container With Most Water), or partitioning and compacting an array in place (removing duplicates, reversing in place).</li>
+        <li>Skip it when the array isn't sorted and can't be, or when the problem needs every matching pair or subset rather than narrowing toward one answer — a hash map or different traversal usually fits those better.</li>
+      </ul>
+    </div>
+    <div class="i-uz">
+      <h2>Qachon Ishlatish Kerak</h2>
+      <ul>
+        <li>Kirish ma'lumoti allaqachon saralangan, yoki arzon narxda oldindan saralanishi mumkin, va sizga yig'indisi, ayirmasi yoki ko'paytmasi target'ga teng bo'lgan juftlik (yoki 3Sum kabi masalalarda uchlik) kerak — two pointers bitta pointer'ni siljitish o'sha qiymatga bashorat qilinadigan, monoton ta'sir ko'rsatishidan foydalanadi.</li>
+        <li>Aks holda har bir juftlikni tekshiradigan nested loop — O(n²) — ishlatgan bo'lardingiz, va har bir kombinatsiyani tekshirish o'rniga maydonni ikkala uchidan toraytirib, bitta O(n) pass'ga tushirmoqchisiz.</li>
+        <li>Klassik shakllar: juftlik yig'indisi target'ga teng (Two Sum II), ikki uch bilan chegaralangan maydon yoki sig'imni maksimallashtirish (Container With Most Water), yoki array'ni joyida bo'lish va siqish (dublikatlarni olib tashlash, joyida teskari aylantirish).</li>
+        <li>Array saralanmagan va saralanishi mumkin bo'lmasa, yoki masala bitta javobga toraytirish o'rniga har bir mos juftlik yoki subset'ni talab qilsa, undan saqlaning — bunday hollarda odatda hash map yoki boshqa traversal yaxshiroq mos keladi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="explain-section" id="leetcode">
+    <div class="i-en">
+      <h2>LeetCode Practice</h2>
+      <p><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener noreferrer">167. Two Sum II - Input Array Is Sorted ↗</a></p>
+      <p><strong>Restated:</strong> given a 1-indexed array <code>numbers</code> sorted in non-decreasing order and an integer <code>target</code>, find two numbers that add up to <code>target</code> and return their 1-indexed positions as <code>[index1, index2]</code> with <code>index1 &lt; index2</code>. Exactly one valid pair is guaranteed to exist.</p>
+      <ol>
+        <li><strong>Spot the shape.</strong> Sorted array, looking for a pair whose sum hits an exact target — that's the pair-sum pattern two pointers was built for, instead of an O(n²) check of every pair.</li>
+        <li><strong>Set up the pointers.</strong> <code>left, right = 0, len(numbers) - 1</code> — using ordinary 0-indexed positions internally, even though the array itself is described as 1-indexed.</li>
+        <li><strong>Loop and compare.</strong> While <code>left &lt; right</code>, compute <code>total = numbers[left] + numbers[right]</code> and compare it to <code>target</code>.</li>
+        <li><strong>Branch exactly as worked out above.</strong> Equal → found it. Too small → <code>left += 1</code>. Too big → <code>right -= 1</code>.</li>
+        <li><strong>Convert back to 1-indexed before returning.</strong> LeetCode wants positions, not 0-indexed array indices, so the answer is <code>[left + 1, right + 1]</code>, not <code>[left, right]</code> — an easy detail to forget since the pointer logic itself is entirely 0-indexed.</li>
+      </ol>
+      <pre class="code">def twoSum(numbers, target):
+    left, right = 0, len(numbers) - 1
+
+    while left &lt; right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return [left + 1, right + 1]  # LeetCode expects 1-indexed positions
+        elif total &lt; target:
+            left += 1    # sum too small: only a bigger left value can raise it
+        else:
+            right -= 1   # sum too big: only a smaller right value can lower it
+
+    return []  # no pair sums to target (LC guarantees one exists, so this won't trigger)</pre>
+    </div>
+    <div class="i-uz">
+      <h2>LeetCode Amaliyoti</h2>
+      <p><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener noreferrer">167. Two Sum II - Input Array Is Sorted ↗</a></p>
+      <p><strong>Qayta bayon:</strong> kamaymaydigan tartibda saralangan 1-indeksli array <code>numbers</code> va butun son <code>target</code> berilgan — yig'indisi <code>target</code>ga teng bo'ladigan ikkita sonni toping va ularning 1-indeksli pozitsiyalarini <code>[index1, index2]</code> ko'rinishida qaytaring, bunda <code>index1 &lt; index2</code>. Aynan bitta to'g'ri juftlik mavjudligi kafolatlangan.</p>
+      <ol>
+        <li><strong>Shaklni tanib oling.</strong> Saralangan array, yig'indisi aniq target'ga teng bo'ladigan juftlikni qidirish — bu aynan two pointers uchun mo'ljallangan pair-sum pattern, har bir juftlikni O(n²) da tekshirish o'rniga.</li>
+        <li><strong>Pointer'larni o'rnating.</strong> <code>left, right = 0, len(numbers) - 1</code> — array 1-indeksli deb ta'riflangan bo'lsa-da, ichki hisoblashda oddiy 0-indeksli pozitsiyalar ishlatiladi.</li>
+        <li><strong>Loop qiling va solishtiring.</strong> <code>left &lt; right</code> bo'lar ekan, <code>total = numbers[left] + numbers[right]</code> ni hisoblang va uni <code>target</code> bilan solishtiring.</li>
+        <li><strong>Xuddi yuqorida ko'rib chiqilganidek tarmoqlaning.</strong> Teng → topildi. Juda kichik → <code>left += 1</code>. Juda katta → <code>right -= 1</code>.</li>
+        <li><strong>Qaytarishdan oldin 1-indeksga o'tkazing.</strong> LeetCode 0-indeksli array indekslarini emas, pozitsiyalarni talab qiladi, shuning uchun javob <code>[left, right]</code> emas, <code>[left + 1, right + 1]</code> — pointer mantig'ining o'zi to'liq 0-indeksli bo'lgani uchun bu detalni unutish oson.</li>
+      </ol>
+      <pre class="code">def twoSum(numbers, target):
+    left, right = 0, len(numbers) - 1
+
+    while left &lt; right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return [left + 1, right + 1]  # LeetCode expects 1-indexed positions
+        elif total &lt; target:
+            left += 1    # sum too small: only a bigger left value can raise it
+        else:
+            right -= 1   # sum too big: only a smaller right value can lower it
+
+    return []  # no pair sums to target (LC guarantees one exists, so this won't trigger)</pre>
+    </div>
+  </section>
+
+  <section class="explain-section" id="quiz">
+    <div class="i-en">
+      <h2>Check Yourself</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">In two pointers on a sorted array, if the current pair sum is smaller than the target, which pointer moves — and why would moving the other one be wrong?</button>
+        <div class="quiz-a" hidden>The left pointer moves up. Because the array is sorted ascending, increasing left trades in the smallest value still in play for a bigger one, which is the only move that can raise a sum that's too small. Moving right down would trade the largest value still in play for a smaller one, shrinking an already-too-small sum even further — moving it in exactly the wrong direction.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Why does the two-pointer pair-sum technique require the array to be sorted?</button>
+        <div class="quiz-a" hidden>The entire pruning logic depends on a predictable relationship between pointer movement and the sum: moving left up can only increase the sum, moving right down can only decrease it, and that's only guaranteed when the array is in sorted order. On unsorted data, sliding either pointer could raise or lower the sum unpredictably, so a comparison no longer tells you which pairs are safe to discard — you'd be back to checking pairs one by one.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Two pointers only does a single pass with two indices, yet it checks every relevant pair. Why is it O(n) instead of O(n²) like a nested-loop pair check?</button>
+        <div class="quiz-a" hidden>Because left and right only ever move toward each other, never back outward, and every iteration moves at least one of them one step closer to the other. The gap between them starts at n - 1 and shrinks by at least one each time, so the loop runs at most n times total — no index pair gets compared more than once, unlike a nested loop that re-examines combinations from scratch for every starting index.</div>
+      </div>
+    </div>
+    <div class="i-uz">
+      <h2>O'zingizni Sinang</h2>
+      <div class="quiz-item">
+        <button class="quiz-q">Saralangan array ustida two pointers'da, agar joriy juftlik yig'indisi target'dan kichik bo'lsa, qaysi pointer siljiydi — va nega boshqasini siljitish noto'g'ri bo'lardi?</button>
+        <div class="quiz-a" hidden>Left pointer oldinga suriladi. Array o'sish tartibida saralangani uchun, left'ni oshirish hozircha ishtirokdagi eng kichik qiymatni kattaroqqa almashtiradi — bu juda kichik yig'indini oshirishning yagona yo'li. Right'ni orqaga tortish esa hozircha ishtirokdagi eng katta qiymatni kichikroqqa almashtirib, allaqachon juda kichik bo'lgan yig'indini yanada pasaytirar edi — bu aynan noto'g'ri yo'nalish.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Nega two-pointer pair-sum texnikasi array saralangan bo'lishini talab qiladi?</button>
+        <div class="quiz-a" hidden>Butun toraytirish mantig'i pointer harakati va yig'indi o'rtasidagi bashorat qilinadigan bog'liqlikka tayanadi: left'ni oshirish faqat yig'indini oshirishi, right'ni orqaga tortish faqat kamaytirishi mumkin — bu esa faqat array saralangan bo'lgandagina kafolatlanadi. Saralanmagan ma'lumotda, ikkala pointer'ni ham siljitish yig'indini bashorat qilib bo'lmaydigan tarzda oshirishi yoki kamaytirishi mumkin, shuning uchun solishtirish endi qaysi juftliklarni tashlab yuborish xavfsizligini aytib bermaydi — siz yana juftliklarni birma-bir tekshirishga qaytib qolasiz.</div>
+      </div>
+      <div class="quiz-item">
+        <button class="quiz-q">Two pointers atigi ikkita indeks bilan bitta pass qiladi, lekin baribir har bir tegishli juftlikni tekshiradi. Nega bu nested-loop juftlik tekshiruvidagi kabi O(n²) emas, balki O(n)?</button>
+        <div class="quiz-a" hidden>Chunki left va right faqat bir-biriga tomon harakat qiladi, hech qachon tashqariga qaytmaydi, va har bir iteratsiyada ulardan kamida bittasi ikkinchisiga bir qadam yaqinlashadi. Ular orasidagi masofa n - 1dan boshlanadi va har safar kamida bittaga qisqaradi, shuning uchun loop jami ko'pi bilan n marta ishlaydi — hech qanday indekslar jufti bir martadan ortiq solishtirilmaydi, bu esa har bir boshlang'ich indeks uchun kombinatsiyalarni qaytadan ko'rib chiqadigan nested loop'dan farq qiladi.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="i-en">
+    <nav class="pn-nav">
+      <a href="bfs.html" class="pn-prev">
+        <span class="pn-dir">Prev specimen</span>
+        <span>← Breadth-First Search</span>
+      </a>
+      <a href="sliding-window.html" class="pn-next">
+        <span class="pn-dir">Next specimen</span>
+        <span>Sliding Window →</span>
+      </a>
+    </nav>
+  </div>
+  <div class="i-uz">
+    <nav class="pn-nav">
+      <a href="bfs.html" class="pn-prev">
+        <span class="pn-dir">Oldingi namuna</span>
+        <span>← Breadth-First Search</span>
+      </a>
+      <a href="sliding-window.html" class="pn-next">
+        <span class="pn-dir">Keyingi namuna</span>
+        <span>Sliding Window →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Davronbek</span>
+    <div class="socials">
+      <a href="https://www.davronbek.dev/" target="_blank" rel="noopener noreferrer" aria-label="Website — davronbek.dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a href="https://t.me/davron_coder" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @davron_coder">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.5 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19l-10.75 6.77-4.63-1.45c-1-.32-1.03-1 .21-1.49l18.1-6.98c.84-.31 1.57.19 1.3 1.5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/davronbek-boltayev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Davronbek Boltayev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.75-1.95 4 0 4.75 2.5 4.75 5.9V21h-4v-5.4c0-1.3-.02-3-1.85-3-1.85 0-2.13 1.4-2.13 2.9V21H9V9Z"/></svg>
+      </a>
+      <a href="https://github.com/firdavsdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — firdavsdev">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../explain.js" defer></script>
+</body>
+</html>
