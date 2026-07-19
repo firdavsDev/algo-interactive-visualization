@@ -144,7 +144,7 @@
       <p>The bottom-up array version first, matching the table-filling idea above:</p>
       <pre class="code">def climb_stairs(n):
     # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
-    if n <= 2:
+    if n &lt;= 2:
         return n
 
     # dp[i] = number of distinct ways to reach step i
@@ -159,7 +159,7 @@
       <p>The optimized, final solution — same logic, O(1) space via two rolling variables:</p>
       <pre class="code">def climb_stairs(n):
     # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
-    if n <= 2:
+    if n &lt;= 2:
         return n
 
     # prev2 = ways to reach two steps back, prev1 = ways to reach one step back
@@ -187,7 +187,7 @@
       <p>Avval bottom-up array versiyasi, yuqoridagi jadval-to'ldirish g'oyasiga mos ravishda:</p>
       <pre class="code">def climb_stairs(n):
     # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
-    if n <= 2:
+    if n &lt;= 2:
         return n
 
     # dp[i] = number of distinct ways to reach step i
@@ -202,7 +202,7 @@
       <p>Optimallashtirilgan, yakuniy yechim — bir xil mantiq, ikkita rolling o'zgaruvchi orqali O(1) xotira:</p>
       <pre class="code">def climb_stairs(n):
     # base cases: 1 step has exactly 1 way, 2 steps have exactly 2 ways
-    if n <= 2:
+    if n &lt;= 2:
         return n
 
     # prev2 = ways to reach two steps back, prev1 = ways to reach one step back
