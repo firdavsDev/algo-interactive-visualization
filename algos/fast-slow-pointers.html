@@ -30,43 +30,46 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 160" role="img" aria-label="Animated diagram of a slow and fast pointer meeting inside a linked list cycle"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture two runners on a running track: one jogs at a steady pace, one moves twice as fast. If the track is a straight one-way path — a long hallway with a closed door at the far end, not a loop — the faster runner reaches the door first, opens it, and is simply gone. The slower runner keeps walking toward a door that's already been passed through; the two never meet again.</p>
-      <p>Now put both runners on a circular track instead. The faster runner doesn't run off anywhere — a loop has no end to fall off of. Every lap, the fast runner gains exactly one runner's-worth of ground on the slow one (twice the speed means twice the distance covered in the same time, so the gap between them shrinks by one unit of distance per unit of time). Sooner or later that shrinking gap has to hit zero — the fast runner comes back around and steps onto the same spot the slow runner is standing on, at the same moment. They meet.</p>
-      <p>A linked list is the same track, node by node: the slow pointer steps to <code>slow.next</code> once per turn (the jogger); the fast pointer steps to <code>fast.next.next</code> once per turn — two nodes at a time (the sprinter). If the list is a straight line that ends in <code>None</code>, fast reaches that dead end first, the same way the sprinter reaches the closed door — no cycle. But if some node's <code>.next</code> secretly loops back to an earlier node, fast never falls off the end; it keeps circling inside that loop, gaining one node of ground on slow every step, until the gap between them closes to exactly zero and they land on the very same node. That's the entire trick behind the tortoise and the hare: no visited-set, no extra memory — just two pointers moving at different speeds, and the geometry of a loop guaranteeing they collide.</p>
+      <p>Watch the loop below: the solid ring is the tortoise, the dashed ring is the hare, moving twice as fast. On a straight path the hare would simply vanish off the end — but inside a loop, the gap between them shrinks every step until they land on the same node.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Yugurish yo'lakchasida ikkita yuguruvchini tasavvur qiling: biri barqaror tezlikda yuguradi, ikkinchisi esa undan ikki baravar tez. Agar yo'lakcha to'g'ri, bir yo'nalishli bo'lsa — masalan, oxirida yopiq eshigi bo'lgan uzun dahliz, loop emas — tezroq yuguruvchi eshikka birinchi yetib boradi, uni ochadi va shunchaki g'oyib bo'ladi. Sekinroq yuguruvchi esa allaqachon o'tib ketilgan eshik tomon yura beradi; ikkalasi endi hech qachon uchrashmaydi.</p>
-      <p>Endi ikkala yuguruvchini aylana shaklidagi yo'lakchaga qo'ying. Bu safar tezroq yuguruvchi hech qayerga yugurib ketmaydi — loop'da tushib ketadigan oxiri yo'q. Har bir aylanishda, tez yuguruvchi sekiningizdan aynan bitta yuguruvchi masofasiga ustunlik oladi (ikki baravar tezlik degani — bir xil vaqt ichida ikki baravar masofa bosib o'tish demak, ya'ni ular orasidagi masofa har vaqt birligida bir birlikka qisqaradi). Ertami-kechmi bu qisqarayotgan masofa nolga tushishi shart — tez yuguruvchi aylanib kelib, sekin yuguruvchi turgan aynan o'sha nuqtaga bir vaqtning o'zida qadam qo'yadi. Ular uchrashadi.</p>
-      <p>Linked list ham xuddi shunday yo'lakcha, faqat node'ma-node: slow pointer har navbatda bir marta <code>slow.next</code>ga qadam qo'yadi (sekin yuguruvchi); fast pointer esa har navbatda bir marta <code>fast.next.next</code>ga — bir vaqtda ikkita node'ga — qadam qo'yadi (tez yuguruvchi). Agar list <code>None</code> bilan tugaydigan to'g'ri chiziq bo'lsa, fast o'sha o'lik uchga birinchi yetib boradi — xuddi sprinter yopiq eshikka yetganidek — cycle yo'q. Lekin agar biror node'ning <code>.next</code>i sirli tarzda avvalgi node'ga qaytib bog'lansa, fast list oxiriga hech qachon yiqilib tushmaydi; u loop ichida aylanishda davom etadi, har qadamda slow'dan bitta node masofasiga ustunlik olib, toki ular orasidagi masofa aynan nolga yetib, ikkalasi bir xil node'da uchrashguncha. Aynan shu — toshbaqa va quyon texnikasining butun siri: visited-set yo'q, qo'shimcha xotira yo'q — faqat turli tezlikda harakatlanadigan ikkita pointer, va loop geometriyasi ularning albatta to'qnashishini kafolatlaydi.</p>
+      <p>Quyidagi loop'ga qarang: to'liq halqa — toshbaqa, shtrixli halqa esa undan ikki baravar tez harakatlanadigan quyon. To'g'ri yo'lda quyon oxirigacha yetib g'oyib bo'lar edi — lekin loop ichida ular orasidagi masofa har qadamda qisqarib, oxir-oqibat bir xil node'da uchrashadi.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 160" role="img" aria-label="Fast and slow pointers step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Point two pointers at the head of the list to start: <code>slow = head</code>, <code>fast = head</code>. Both begin on the same node — that's fine, since the comparison that matters happens after they've moved.</li>
-        <li>Check the loop guard before touching <code>fast</code> at all: <code>while fast is not None and fast.next is not None</code>. Both parts matter — advancing <code>fast</code> is about to require two <code>.next</code> hops, and either one can blow up if the node in front of it is <code>None</code>.</li>
-        <li>Move the tortoise one step: <code>slow = slow.next</code>.</li>
-        <li>Move the hare two steps: <code>fast = fast.next.next</code> — the first hop lands on <code>fast.next</code> (already known not to be <code>None</code> from the guard), the second hop is only safe because that node was reachable through a real node too.</li>
-        <li>Compare the two pointers by identity right after moving them: if <code>slow is fast</code>, they now sit on the exact same node — that can only happen if some path led <code>fast</code> back around to a node <code>slow</code> already occupies, i.e. a cycle. Return <code>True</code> immediately.</li>
-        <li>If they're not on the same node yet, go back to step 2 and take another turn — the loop guard re-checks <code>fast</code> and <code>fast.next</code> before either pointer moves again.</li>
-        <li>If the <code>while</code> condition eventually fails — <code>fast</code> lands on <code>None</code>, or <code>fast.next</code> is <code>None</code> — the list ran out of nodes without <code>slow</code> and <code>fast</code> ever coinciding, so there's no cycle: return <code>False</code>.</li>
+        <li data-step="1">Point two pointers at the head of the list to start: <code>slow = head</code>, <code>fast = head</code>. Both begin on the same node — that's fine, since the comparison that matters happens after they've moved.</li>
+        <li data-step="2">Check the loop guard before touching <code>fast</code> at all: <code>while fast is not None and fast.next is not None</code>. Both parts matter — advancing <code>fast</code> is about to require two <code>.next</code> hops, and either one can blow up if the node in front of it is <code>None</code>.</li>
+        <li data-step="3">Move the tortoise one step: <code>slow = slow.next</code>.</li>
+        <li data-step="4">Move the hare two steps: <code>fast = fast.next.next</code> — the first hop lands on <code>fast.next</code> (already known not to be <code>None</code> from the guard), the second hop is only safe because that node was reachable through a real node too.</li>
+        <li data-step="5">Compare the two pointers by identity right after moving them: if <code>slow is fast</code>, they now sit on the exact same node — that can only happen if some path led <code>fast</code> back around to a node <code>slow</code> already occupies, i.e. a cycle. Return <code>True</code> immediately.</li>
+        <li data-step="6">If they're not on the same node yet, go back to step 2 and take another turn — the loop guard re-checks <code>fast</code> and <code>fast.next</code> before either pointer moves again.</li>
+        <li data-step="7">If the <code>while</code> condition eventually fails — <code>fast</code> lands on <code>None</code>, or <code>fast.next</code> is <code>None</code> — the list ran out of nodes without <code>slow</code> and <code>fast</code> ever coinciding, so there's no cycle: return <code>False</code>.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Ikkita pointer'ni list boshiga qo'ying: <code>slow = head</code>, <code>fast = head</code>. Ikkalasi bitta node'dan boshlanishi muhim emas — ahamiyatli solishtirish ular harakatlangandan keyin sodir bo'ladi.</li>
-        <li><code>fast</code>ga tegishdan oldin loop shartini tekshiring: <code>while fast is not None and fast.next is not None</code>. Ikkala qism ham muhim — <code>fast</code>ni siljitish ikkita <code>.next</code> qadamini talab qiladi, va agar oldingi node <code>None</code> bo'lsa, ulardan har biri xatoga olib kelishi mumkin.</li>
-        <li>Toshbaqani bir qadam siljiting: <code>slow = slow.next</code>.</li>
-        <li>Quyonni ikki qadam siljiting: <code>fast = fast.next.next</code> — birinchi sakrash <code>fast.next</code>ga tushadi (guard orqali <code>None</code> emasligi allaqachon ma'lum), ikkinchi sakrash esa o'sha node ham haqiqiy node orqali yetib bo'lgani uchungina xavfsiz.</li>
-        <li>Ikkala pointer'ni harakatlangandan darhol so'ng identity bo'yicha solishtiring: agar <code>slow is fast</code> bo'lsa, ular endi aynan bitta node'da turibdi — bu faqat <code>fast</code> biror yo'l orqali <code>slow</code> allaqachon turgan node'ga aylanib qaytganda, ya'ni cycle mavjud bo'lgandagina sodir bo'lishi mumkin. Darhol <code>True</code> qaytaring.</li>
-        <li>Agar ular hali bir xil node'da bo'lmasa, 2-qadamga qayting va yana bir navbat oling — loop shartida har ikkala pointer harakatlanishidan oldin <code>fast</code> va <code>fast.next</code> qayta tekshiriladi.</li>
-        <li>Agar oxir-oqibat <code>while</code> sharti bajarilmasa — <code>fast</code> <code>None</code>ga yetsa yoki <code>fast.next</code> <code>None</code> bo'lsa — list <code>slow</code> va <code>fast</code> hech qachon bir-biriga to'g'ri kelmasdan tugagan, demak cycle yo'q: <code>False</code> qaytaring.</li>
+        <li data-step="1">Ikkita pointer'ni list boshiga qo'ying: <code>slow = head</code>, <code>fast = head</code>. Ikkalasi bitta node'dan boshlanishi muhim emas — ahamiyatli solishtirish ular harakatlangandan keyin sodir bo'ladi.</li>
+        <li data-step="2"><code>fast</code>ga tegishdan oldin loop shartini tekshiring: <code>while fast is not None and fast.next is not None</code>. Ikkala qism ham muhim — <code>fast</code>ni siljitish ikkita <code>.next</code> qadamini talab qiladi, va agar oldingi node <code>None</code> bo'lsa, ulardan har biri xatoga olib kelishi mumkin.</li>
+        <li data-step="3">Toshbaqani bir qadam siljiting: <code>slow = slow.next</code>.</li>
+        <li data-step="4">Quyonni ikki qadam siljiting: <code>fast = fast.next.next</code> — birinchi sakrash <code>fast.next</code>ga tushadi (guard orqali <code>None</code> emasligi allaqachon ma'lum), ikkinchi sakrash esa o'sha node ham haqiqiy node orqali yetib bo'lgani uchungina xavfsiz.</li>
+        <li data-step="5">Ikkala pointer'ni harakatlangandan darhol so'ng identity bo'yicha solishtiring: agar <code>slow is fast</code> bo'lsa, ular endi aynan bitta node'da turibdi — bu faqat <code>fast</code> biror yo'l orqali <code>slow</code> allaqachon turgan node'ga aylanib qaytganda, ya'ni cycle mavjud bo'lgandagina sodir bo'lishi mumkin. Darhol <code>True</code> qaytaring.</li>
+        <li data-step="6">Agar ular hali bir xil node'da bo'lmasa, 2-qadamga qayting va yana bir navbat oling — loop shartida har ikkala pointer harakatlanishidan oldin <code>fast</code> va <code>fast.next</code> qayta tekshiriladi.</li>
+        <li data-step="7">Agar oxir-oqibat <code>while</code> sharti bajarilmasa — <code>fast</code> <code>None</code>ga yetsa yoki <code>fast.next</code> <code>None</code> bo'lsa — list <code>slow</code> va <code>fast</code> hech qachon bir-biriga to'g'ri kelmasdan tugagan, demak cycle yo'q: <code>False</code> qaytaring.</li>
       </ol>
     </div>
   </section>
@@ -258,5 +261,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-fast-slow-pointers.js" defer></script>
 </body>
 </html>
