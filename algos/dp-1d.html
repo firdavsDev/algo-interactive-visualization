@@ -30,45 +30,48 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of a DP table filling in left to right from the sum of the two previous slots"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Imagine a staircase with n steps, and a rule: each move takes you up either 1 step or 2 steps. Standing at the bottom, how many distinct sequences of moves land you exactly on the top step? For a small staircase you could just list them out by hand, but as the number of steps grows, the number of sequences grows fast, and listing them stops being practical.</p>
-      <p>Here's the key observation: whatever sequence of moves got you to step n, the very last move in that sequence was either a single step from step n−1, or a double step from step n−2 — there's no third option. So every way of reaching step n falls into exactly one of those two groups, which means the total number of ways to reach step n is simply the number of ways to reach step n−1 plus the number of ways to reach step n−2. A big problem just turned into two smaller versions of the exact same problem.</p>
-      <p>That's the core idea of dynamic programming: break a problem into smaller copies of itself, solve the smallest ones first, and reuse those answers instead of recomputing them. Instead of solving "ways to reach step n" by working backward and re-deriving n−1 and n−2 from scratch every time, keep a table — one slot per step — and fill it forward from the bottom. By the time the table reaches slot n, the answers for n−1 and n−2 are already sitting right there, ready to be added.</p>
+      <p>Watch the bars below: each new slot is built from the sum of the two bars just before it — once a slot is filled, it's never recomputed, only reused.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>n ta zinapoyadan iborat zinapoyani tasavvur qiling, va bitta qoida bor: har bir harakat sizni 1 qadam yoki 2 qadam yuqoriga ko'taradi. Pastda turib, tepadagi zinapoyaga aynan tushish uchun nechta xil harakatlar ketma-ketligi bor? Kichik zinapoya uchun buni qo'lda sanab chiqish mumkin, lekin zinapoyalar soni ortishi bilan ketma-ketliklar soni tez o'sadi, va sanab chiqish amaliy bo'lmay qoladi.</p>
-      <p>Mana asosiy kuzatuv: n-zinapoyaga olib kelgan har qanday harakatlar ketma-ketligida, o'sha ketma-ketlikdagi eng oxirgi harakat — yo (n−1)-zinapoyadan bitta qadam, yoki (n−2)-zinapoyadan ikkita qadam bo'lgan — uchinchi variant yo'q. Demak, n-zinapoyaga yetib borishning har bir yo'li aynan shu ikki guruhning biriga tushadi, ya'ni n-zinapoyaga yetib borish yo'llarining jami soni — (n−1)-zinapoyaga yetib borish yo'llari soni bilan (n−2)-zinapoyaga yetib borish yo'llari sonining yig'indisi, xolos. Katta masala aynan shu masalaning ikkita kichikroq nusxasiga aylandi.</p>
-      <p>Dinamik dasturlashning asosiy g'oyasi aynan shu: masalani o'zining kichikroq nusxalariga bo'lish, eng kichiklarini avval yechish, va javoblarni qaytadan hisoblash o'rniga qayta ishlatish. "n-zinapoyaga yetish yo'llari"ni orqaga qarab, har safar n−1 va n−2'ni qaytadan hisoblab yechish o'rniga, jadval — har bir zinapoya uchun bitta katakcha — saqlang va uni pastdan boshlab oldinga to'ldiring. Jadval n-katakchaga yetganda, n−1 va n−2 uchun javoblar allaqachon o'sha yerda turibdi, qo'shishga tayyor.</p>
+      <p>Quyidagi ustunlarga qarang: har bir yangi katakcha undan oldingi ikkita ustunning yig'indisidan quriladi — bir marta to'ldirilgan katakcha hech qachon qayta hisoblanmaydi, faqat qayta ishlatiladi.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="1D DP step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Recognize the recurrence: the number of ways to reach step i equals the number of ways to reach step i−1 (then take one more step) plus the number of ways to reach step i−2 (then take two more steps).</li>
-        <li>Nail down the two base cases directly, since the recurrence needs both to get started: reaching step 1 has exactly 1 way (a single step), and reaching step 2 has exactly 2 ways (two single steps, or one double step).</li>
-        <li>Create an array <code>dp</code> with one slot per step, from 0 up to n.</li>
-        <li>Seed the table with the base cases: <code>dp[1] = 1</code> and <code>dp[2] = 2</code>.</li>
-        <li>Walk <code>i</code> from 3 up to n, filling the table strictly left to right, one slot at a time.</li>
-        <li>At each <code>i</code>, compute <code>dp[i] = dp[i-1] + dp[i-2]</code>. Because the table is filled in increasing order of <code>i</code>, both <code>dp[i-1]</code> and <code>dp[i-2]</code> are already sitting in the table by the time <code>dp[i]</code> needs them — nothing is recomputed, nothing is guessed.</li>
-        <li>After the loop finishes, <code>dp[n]</code> holds the answer: the total number of distinct ways to climb all n stairs.</li>
-        <li>Notice that filling <code>dp[i]</code> only ever touches the two most recent entries, <code>dp[i-1]</code> and <code>dp[i-2]</code> — every older entry is never read again. That observation is what later motivates replacing the whole table with two rolling variables (see Complexity).</li>
+        <li data-step="1">Recognize the recurrence: the number of ways to reach step i equals the number of ways to reach step i−1 (then take one more step) plus the number of ways to reach step i−2 (then take two more steps).</li>
+        <li data-step="2">Nail down the two base cases directly, since the recurrence needs both to get started: reaching step 1 has exactly 1 way (a single step), and reaching step 2 has exactly 2 ways (two single steps, or one double step).</li>
+        <li data-step="3">Create an array <code>dp</code> with one slot per step, from 0 up to n.</li>
+        <li data-step="4">Seed the table with the base cases: <code>dp[1] = 1</code> and <code>dp[2] = 2</code>.</li>
+        <li data-step="5">Walk <code>i</code> from 3 up to n, filling the table strictly left to right, one slot at a time.</li>
+        <li data-step="6">At each <code>i</code>, compute <code>dp[i] = dp[i-1] + dp[i-2]</code>. Because the table is filled in increasing order of <code>i</code>, both <code>dp[i-1]</code> and <code>dp[i-2]</code> are already sitting in the table by the time <code>dp[i]</code> needs them — nothing is recomputed, nothing is guessed.</li>
+        <li data-step="7">After the loop finishes, <code>dp[n]</code> holds the answer: the total number of distinct ways to climb all n stairs.</li>
+        <li data-step="8">Notice that filling <code>dp[i]</code> only ever touches the two most recent entries, <code>dp[i-1]</code> and <code>dp[i-2]</code> — every older entry is never read again. That observation is what later motivates replacing the whole table with two rolling variables (see Complexity).</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Recurrence'ni tanib oling: i-zinapoyaga yetish yo'llari soni — (i−1)-zinapoyaga yetish yo'llari soniga (keyin yana bitta qadam qo'yiladi) va (i−2)-zinapoyaga yetish yo'llari soniga (keyin yana ikkita qadam qo'yiladi) teng.</li>
-        <li>Ikkita base case'ni aniq belgilang, chunki recurrence boshlanishi uchun ikkalasi ham kerak: 1-zinapoyaga yetish aynan 1 yo'lga ega (bitta qadam), 2-zinapoyaga yetish esa aynan 2 yo'lga ega (ikkita bitta qadam, yoki bitta ikkita qadam).</li>
-        <li>Har bir zinapoya uchun bitta katakcha bo'lgan <code>dp</code> array yarating, 0'dan n'gacha.</li>
-        <li>Jadvalni base case'lar bilan urug'lantiring: <code>dp[1] = 1</code> va <code>dp[2] = 2</code>.</li>
-        <li><code>i</code>ni 3'dan n'gacha yurgizing, jadvalni qat'iy ravishda chapdan o'ngga, bir vaqtning o'zida bitta katakcha to'ldirib boring.</li>
-        <li>Har bir <code>i</code>da <code>dp[i] = dp[i-1] + dp[i-2]</code>ni hisoblang. Jadval <code>i</code>ning o'sib boruvchi tartibida to'ldirilgani uchun, <code>dp[i-1]</code> va <code>dp[i-2]</code> ikkalasi ham <code>dp[i]</code>ga kerak bo'lgan paytda allaqachon jadvalda turibdi — hech narsa qaytadan hisoblanmaydi, hech narsa taxmin qilinmaydi.</li>
-        <li>Loop tugagach, <code>dp[n]</code> javobni saqlaydi: barcha n ta zinapoyaga chiqishning jami xil yo'llari soni.</li>
-        <li>E'tibor bering: <code>dp[i]</code>ni to'ldirish faqat eng so'nggi ikkita yozuvga — <code>dp[i-1]</code> va <code>dp[i-2]</code>ga — tegadi, undan oldingi har qanday yozuv boshqa hech qachon o'qilmaydi. Aynan shu kuzatuv keyinchalik butun jadvalni ikkita rolling o'zgaruvchiga almashtirishga turtki beradi (Murakkablik bo'limiga qarang).</li>
+        <li data-step="1">Recurrence'ni tanib oling: i-zinapoyaga yetish yo'llari soni — (i−1)-zinapoyaga yetish yo'llari soniga (keyin yana bitta qadam qo'yiladi) va (i−2)-zinapoyaga yetish yo'llari soniga (keyin yana ikkita qadam qo'yiladi) teng.</li>
+        <li data-step="2">Ikkita base case'ni aniq belgilang, chunki recurrence boshlanishi uchun ikkalasi ham kerak: 1-zinapoyaga yetish aynan 1 yo'lga ega (bitta qadam), 2-zinapoyaga yetish esa aynan 2 yo'lga ega (ikkita bitta qadam, yoki bitta ikkita qadam).</li>
+        <li data-step="3">Har bir zinapoya uchun bitta katakcha bo'lgan <code>dp</code> array yarating, 0'dan n'gacha.</li>
+        <li data-step="4">Jadvalni base case'lar bilan urug'lantiring: <code>dp[1] = 1</code> va <code>dp[2] = 2</code>.</li>
+        <li data-step="5"><code>i</code>ni 3'dan n'gacha yurgizing, jadvalni qat'iy ravishda chapdan o'ngga, bir vaqtning o'zida bitta katakcha to'ldirib boring.</li>
+        <li data-step="6">Har bir <code>i</code>da <code>dp[i] = dp[i-1] + dp[i-2]</code>ni hisoblang. Jadval <code>i</code>ning o'sib boruvchi tartibida to'ldirilgani uchun, <code>dp[i-1]</code> va <code>dp[i-2]</code> ikkalasi ham <code>dp[i]</code>ga kerak bo'lgan paytda allaqachon jadvalda turibdi — hech narsa qaytadan hisoblanmaydi, hech narsa taxmin qilinmaydi.</li>
+        <li data-step="7">Loop tugagach, <code>dp[n]</code> javobni saqlaydi: barcha n ta zinapoyaga chiqishning jami xil yo'llari soni.</li>
+        <li data-step="8">E'tibor bering: <code>dp[i]</code>ni to'ldirish faqat eng so'nggi ikkita yozuvga — <code>dp[i-1]</code> va <code>dp[i-2]</code>ga — tegadi, undan oldingi har qanday yozuv boshqa hech qachon o'qilmaydi. Aynan shu kuzatuv keyinchalik butun jadvalni ikkita rolling o'zgaruvchiga almashtirishga turtki beradi (Murakkablik bo'limiga qarang).</li>
       </ol>
     </div>
   </section>
@@ -296,5 +299,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-dp-1d.js" defer></script>
 </body>
 </html>
