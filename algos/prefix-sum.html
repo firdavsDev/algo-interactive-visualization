@@ -30,45 +30,48 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 140" role="img" aria-label="Animated diagram of a scan boxing every subarray whose running total matches a target"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Imagine a long road trip where, at every town you pass through, you jot down the odometer reading — not the distance since the last town, but the total distance traveled since the very start of the trip. That running number is a prefix sum: the cumulative total up to a point, one entry per stop.</p>
-      <p>Now suppose you want to know: is there a stretch of road, from some earlier town to some later town, that measures exactly 50 kilometers? You don't need to re-measure the road between them — the answer is just (odometer at the later town) minus (odometer at the earlier town). Checking every pair of towns this way works, but it means comparing every town against every earlier town, which gets slow fast as the trip grows. The shortcut: at each town, instead of glancing back through the whole list of earlier odometer readings, keep a notebook — a hash map — recording every reading you've already seen and how many times. Then the question "was there an earlier reading exactly 50 km less than today's?" is answered by a single instant lookup in the notebook, not a search through history.</p>
-      <p>That's the whole trick behind prefix sum plus hash map: keep a running total while scanning the array once; at each position, the running total is a prefix sum, and subtracting an earlier prefix sum from the current one gives the sum of everything in between — a subarray. To find subarrays that sum to exactly k, look up (current total − k) in the hash map of totals seen so far; every match found is one more subarray that sums to k. Because the trick only ever looks at differences between totals, it works exactly the same whether the array's numbers are all positive, a mix of positive and negative, or include zero — the running total can rise, fall, or repeat, and the hash map doesn't care which.</p>
+      <p>Watch the bars below: as the scan moves right, every matching stretch that sums to the target gets boxed — no re-measuring, just one lookup per step against everything already seen.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Uzoq yo'l sayohatini tasavvur qiling: har safar biror shaharchadan o'tganingizda, spidometr ko'rsatkichini yozib qo'yasiz — oldingi shaharchadan bu yergacha bosib o'tilgan masofani emas, balki sayohat boshidan beri bosib o'tilgan jami masofani. Bu doimiy o'sib boruvchi son aynan prefix sum: har bir to'xtash nuqtasigacha to'plangan jami qiymat.</p>
-      <p>Endi, aytaylik, bilmoqchisiz: biror oldingi shaharchadan keyingi shaharchagacha aynan 50 kilometr masofa bormi? Bu ikkisi orasidagi yo'lni qaytadan o'lchashning hojati yo'q — javob shunchaki (keyingi shaharchadagi spidometr) minus (oldingi shaharchadagi spidometr). Har bir juftlikni shu tarzda tekshirish ishlaydi, lekin bu har bir shaharchani undan oldingi barcha shaharchalar bilan solishtirish degani, va sayohat uzayishi bilan bu tezda sekinlashadi. Qisqa yo'li: har bir shaharchada, oldingi barcha spidometr ko'rsatkichlarini qaytadan ko'rib chiqish o'rniga, daftar — hash map — yuritiladi, unda har bir ko'rilgan ko'rsatkich va u necha marta uchraganligi yozib boriladi. Shunda "bugungidan aynan 50 km kam bo'lgan ko'rsatkich avval bo'lganmidi?" degan savol tarixni qidirish o'rniga daftardan bitta zumdagi lookup bilan javob topadi.</p>
-      <p>Aynan shu — prefix sum va hash map'ning butun siri: array bir marta skanerlanayotganda running total saqlanadi; har bir pozitsiyada running total aynan prefix sum bo'ladi, va hozirgi prefix sum'dan oldingi biror prefix sum'ni ayirish ular orasidagi hamma narsaning yig'indisini — subarray'ni — beradi. Aynan k'ga teng bo'lgan subarray'larni topish uchun, (hozirgi total minus k) ni hozirgacha ko'rilgan totallar hash map'idan qidiring; topilgan har bir moslik — k'ga teng bo'lgan yana bitta subarray. Bu texnika faqat totallar orasidagi farqqa qaraganligi uchun, array'dagi sonlarning hammasi musbat bo'ladimi, musbat-manfiy aralashmi, yoki nolni ham o'z ichiga oladimi — baribir bir xil ishlaydi: running total ko'tarilishi, tushishi yoki takrorlanishi mumkin, hash map buning qaysi biri ekanligiga ahamiyat bermaydi.</p>
+      <p>Quyidagi ustunlarga qarang: skan o'ngga siljigan sari, target'ga teng bo'lgan har bir mos qism ramkaga olinadi — qayta o'lchash yo'q, har qadamda hozirgacha ko'rilganlar orasida bitta lookup, xolos.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 140" role="img" aria-label="Prefix sum step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Start with <code>count = 0</code> (subarrays found so far) and <code>total = 0</code> (the running prefix sum).</li>
-        <li>Seed the hash map before the loop begins: <code>seen = {0: 1}</code>. This records that a prefix sum of 0 — the "empty" total before any elements have been added — has already occurred once.</li>
-        <li>Walk through the array one number at a time.</li>
-        <li>Add the current number to <code>total</code>, so <code>total</code> always holds the prefix sum through the current index.</li>
-        <li>Compute <code>need = total - k</code> — the exact prefix sum an earlier position would need to have had for everything between that position and here to sum to k.</li>
-        <li>Look up <code>need</code> in <code>seen</code>. If it's there, add its count to <code>count</code> — each occurrence marks a different earlier position where a matching subarray begins.</li>
-        <li>Only now, after the lookup, record the current total in the map: <code>seen[total] = seen.get(total, 0) + 1</code>. Doing this after the lookup — not before — keeps the current position from ever matching against itself.</li>
-        <li>After the loop finishes, <code>count</code> holds the total number of subarrays that sum to exactly k.</li>
+        <li data-step="1">Start with <code>count = 0</code> (subarrays found so far) and <code>total = 0</code> (the running prefix sum).</li>
+        <li data-step="2">Seed the hash map before the loop begins: <code>seen = {0: 1}</code>. This records that a prefix sum of 0 — the "empty" total before any elements have been added — has already occurred once.</li>
+        <li data-step="3">Walk through the array one number at a time.</li>
+        <li data-step="4">Add the current number to <code>total</code>, so <code>total</code> always holds the prefix sum through the current index.</li>
+        <li data-step="5">Compute <code>need = total - k</code> — the exact prefix sum an earlier position would need to have had for everything between that position and here to sum to k.</li>
+        <li data-step="6">Look up <code>need</code> in <code>seen</code>. If it's there, add its count to <code>count</code> — each occurrence marks a different earlier position where a matching subarray begins.</li>
+        <li data-step="7">Only now, after the lookup, record the current total in the map: <code>seen[total] = seen.get(total, 0) + 1</code>. Doing this after the lookup — not before — keeps the current position from ever matching against itself.</li>
+        <li data-step="8">After the loop finishes, <code>count</code> holds the total number of subarrays that sum to exactly k.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li><code>count = 0</code> (hozirgacha topilgan subarray'lar soni) va <code>total = 0</code> (running prefix sum) bilan boshlang.</li>
-        <li>Loop boshlanishidan oldin hash map'ni urug'lantiring: <code>seen = {0: 1}</code>. Bu hech qanday element qo'shilmagan holatdagi "bo'sh" prefix sum — 0 — allaqachon bir marta uchraganini bildiradi.</li>
-        <li>Array bo'ylab bir vaqtning o'zida bitta sondan yurib chiqing.</li>
-        <li>Hozirgi sonni <code>total</code>ga qo'shing, shunda <code>total</code> doimo hozirgi indeksgacha bo'lgan prefix sum'ni saqlaydi.</li>
-        <li><code>need = total - k</code>ni hisoblang — bu, agar oldingi biror pozitsiya shu qiymatga ega bo'lganida, o'sha pozitsiya bilan hozirgi orasidagi hamma narsa aynan k'ga teng bo'lishi uchun kerak bo'lgan prefix sum.</li>
-        <li><code>need</code>ni <code>seen</code>dan qidiring. Agar u u yerda bo'lsa, uning count'ini <code>count</code>ga qo'shing — har bir uchrash mos keluvchi subarray boshlanadigan boshqa-boshqa oldingi pozitsiyani bildiradi.</li>
-        <li>Faqat shundan keyin, qidiruvdan so'ng, hozirgi totalni map'ga yozing: <code>seen[total] = seen.get(total, 0) + 1</code>. Buni qidiruvdan keyin — oldin emas — bajarish hozirgi pozitsiyaning o'z-o'ziga mos kelib qolishining oldini oladi.</li>
-        <li>Loop tugagach, <code>count</code> aynan k'ga teng bo'lgan subarray'larning jami sonini saqlaydi.</li>
+        <li data-step="1"><code>count = 0</code> (hozirgacha topilgan subarray'lar soni) va <code>total = 0</code> (running prefix sum) bilan boshlang.</li>
+        <li data-step="2">Loop boshlanishidan oldin hash map'ni urug'lantiring: <code>seen = {0: 1}</code>. Bu hech qanday element qo'shilmagan holatdagi "bo'sh" prefix sum — 0 — allaqachon bir marta uchraganini bildiradi.</li>
+        <li data-step="3">Array bo'ylab bir vaqtning o'zida bitta sondan yurib chiqing.</li>
+        <li data-step="4">Hozirgi sonni <code>total</code>ga qo'shing, shunda <code>total</code> doimo hozirgi indeksgacha bo'lgan prefix sum'ni saqlaydi.</li>
+        <li data-step="5"><code>need = total - k</code>ni hisoblang — bu, agar oldingi biror pozitsiya shu qiymatga ega bo'lganida, o'sha pozitsiya bilan hozirgi orasidagi hamma narsa aynan k'ga teng bo'lishi uchun kerak bo'lgan prefix sum.</li>
+        <li data-step="6"><code>need</code>ni <code>seen</code>dan qidiring. Agar u u yerda bo'lsa, uning count'ini <code>count</code>ga qo'shing — har bir uchrash mos keluvchi subarray boshlanadigan boshqa-boshqa oldingi pozitsiyani bildiradi.</li>
+        <li data-step="7">Faqat shundan keyin, qidiruvdan so'ng, hozirgi totalni map'ga yozing: <code>seen[total] = seen.get(total, 0) + 1</code>. Buni qidiruvdan keyin — oldin emas — bajarish hozirgi pozitsiyaning o'z-o'ziga mos kelib qolishining oldini oladi.</li>
+        <li data-step="8">Loop tugagach, <code>count</code> aynan k'ga teng bo'lgan subarray'larning jami sonini saqlaydi.</li>
       </ol>
     </div>
   </section>
@@ -280,5 +283,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-prefix-sum.js" defer></script>
 </body>
 </html>
