@@ -30,45 +30,48 @@
   </header>
 
   <section class="explain-section" id="intuition">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-intuition-svg" viewBox="0 0 340 160" role="img" aria-label="Animated diagram of DFS plunging as deep as possible before backing up through a graph"></svg>
+      <button type="button" class="viz-replay" id="bs-viz-replay" aria-label="Replay animation">↺ Replay</button>
+    </div>
     <div class="i-en">
       <h2>Intuition</h2>
-      <p>Picture walking into a maze with no map, carrying a ball of string. At the first junction you don't split into copies of yourself to check every corridor at once — you pick one direction, tie off the string, and commit to it fully, walking that single corridor as far as it goes before ever glancing at the others.</p>
-      <p>Eventually one of two things happens: you reach a dead end, or you find the exit. At a dead end, you don't teleport back to the start — you retrace your own string, step by step, back to the last junction that still had an unexplored corridor, and only then do you commit to that new direction. The string is doing exactly one job: remembering, in order, every junction you still owe a visit — most recently visited first.</p>
-      <p>That "most recently visited first" detail is the whole algorithm. A stack works the same way — last in, first out — so it's the natural structure for remembering the string: every junction gets pushed on arrival, and the next one explored is always the one pushed most recently. Compare that to breadth-first search's queue, which explores in the order things were <em>discovered</em> instead — BFS fans out evenly in rings from the start, while depth-first search plunges down a single corridor as deep as it can go before ever backing up to try a sibling. Same maze, same junctions, two completely different orders of visiting them — and the only difference between the two algorithms in code is swapping a queue for a stack (or, equivalently, writing DFS recursively and letting the language's own call stack remember the string).</p>
+      <p>Watch the graph below: each dive commits to one neighbor and follows it as deep as it goes before backing up — a completely different order from BFS's rings, using the exact same graph.</p>
     </div>
     <div class="i-uz">
       <h2>Tushuncha (Intuition)</h2>
-      <p>Xaritasiz labirintga ip to'pi bilan kirganingizni tasavvur qiling. Birinchi ayrilishda o'zingizni nusxalab, barcha yo'laklarni bir vaqtda tekshirmaysiz — bitta yo'nalishni tanlaysiz, ipni bog'lab, unga to'liq bog'lanasiz va boshqalariga qaramasdan o'sha yagona yo'lakni oxirigacha yurasiz.</p>
-      <p>Oxir-oqibat ikkita narsadan biri sodir bo'ladi: boshi berk ko'chaga duch kelasiz, yoki chiqish joyini topasiz. Boshi berk ko'chada, boshlanish nuqtasiga teleport bo'lmaysiz — o'z ipingizni qadam-baqadam orqaga qaytarib, hali tekshirilmagan yo'lagi bor oxirgi ayrilishga yetib borasiz, va faqat o'shanda o'sha yangi yo'nalishga bog'lanasiz. Ip aynan bitta vazifani bajaradi: hali tashrif qarzingiz bor har bir ayrilishni tartib bilan eslab qolish — eng so'nggi tashrif buyurilgani birinchi.</p>
-      <p>Aynan shu "eng so'nggi tashrif buyurilgani birinchi" detali — butun algoritm. Stack ham xuddi shunday ishlaydi — last in, first out — shuning uchun u ipni eslab qolish uchun tabiiy struktura: har bir ayrilish kelganda stack'ga qo'shiladi, va keyin tekshiriladigani har doim eng so'nggi qo'shilgani bo'ladi. Buni breadth-first search'ning queue'siga solishtiring — u narsalarni <em>topilgan</em> tartibida qidiradi: BFS boshlanish nuqtasidan halqa-halqa tekis tarqaladi, depth-first search esa boshqa shoxni sinashdan oldin bitta yo'lak bo'ylab iloji boricha chuqurroq sho'ng'iydi. Bir xil labirint, bir xil ayrilishlar, ikkita mutlaqo boshqa ko'rish tartibi — va ikkala algoritm orasidagi yagona farq kodda queue'ni stack'ga almashtirishdan iborat (yoki, xuddi shunday, DFS'ni rekursiv yozib, tilning o'z call stack'iga ipni eslab qolishni topshirish).</p>
+      <p>Quyidagi grafga qarang: har bir sho'ng'ish bitta qo'shniga bog'lanadi va orqaga qaytishdan oldin uni iloji boricha chuqur kuzatadi — bir xil grafda, lekin BFS'ning halqalaridan mutlaqo boshqa tartibda.</p>
     </div>
   </section>
 
   <section class="explain-section" id="how-it-works">
+    <div class="viz-plate viz-plate--tall">
+      <svg id="bs-howitworks-svg" viewBox="0 0 340 160" role="img" aria-label="DFS step viewer — click a step below to see it"></svg>
+    </div>
     <div class="i-en">
       <h2>How It Works</h2>
       <ol>
-        <li>Create an empty stack and push the <code>start</code> node onto it. Create an empty <code>visited</code> set — unlike BFS, nothing gets marked visited yet.</li>
-        <li>While the stack isn't empty, pop the node at the <strong>top</strong> of the stack (not the front of a line — that's what makes this depth-first instead of breadth-first) and call it <code>node</code>.</li>
-        <li>If <code>node</code> is already in <code>visited</code>, skip it and go back to step 2 — it was pushed more than once before ever being explored, and there's no reason to explore it twice.</li>
-        <li>Otherwise, mark <code>node</code> visited right now, at the moment it's popped (not when it was pushed). This is the "commit" moment: <code>node</code> is officially explored.</li>
-        <li>Look at every neighbor of <code>node</code> and push every one that is <strong>not</strong> yet in <code>visited</code> onto the top of the stack.</li>
-        <li>Because a stack is last-in-first-out, the neighbor pushed most recently is the one explored next, before any neighbor pushed earlier — that's what drives DFS to commit to one path and follow it as deep as it goes, instead of spreading out evenly.</li>
-        <li>When every neighbor of the current node is already visited (a dead end), the loop simply pops whatever is next on the stack — the most recently pushed still-unvisited node from a few steps back. That's "backing up to the last fork," and it falls straight out of the stack with no separate backtracking logic required.</li>
-        <li>Stop when the stack is empty. Every node reachable from <code>start</code> has now been visited.</li>
+        <li data-step="1">Create an empty stack and push the <code>start</code> node onto it. Create an empty <code>visited</code> set — unlike BFS, nothing gets marked visited yet.</li>
+        <li data-step="2">While the stack isn't empty, pop the node at the <strong>top</strong> of the stack (not the front of a line — that's what makes this depth-first instead of breadth-first) and call it <code>node</code>.</li>
+        <li data-step="3">If <code>node</code> is already in <code>visited</code>, skip it and go back to step 2 — it was pushed more than once before ever being explored, and there's no reason to explore it twice.</li>
+        <li data-step="4">Otherwise, mark <code>node</code> visited right now, at the moment it's popped (not when it was pushed). This is the "commit" moment: <code>node</code> is officially explored.</li>
+        <li data-step="5">Look at every neighbor of <code>node</code> and push every one that is <strong>not</strong> yet in <code>visited</code> onto the top of the stack.</li>
+        <li data-step="6">Because a stack is last-in-first-out, the neighbor pushed most recently is the one explored next, before any neighbor pushed earlier — that's what drives DFS to commit to one path and follow it as deep as it goes, instead of spreading out evenly.</li>
+        <li data-step="7">When every neighbor of the current node is already visited (a dead end), the loop simply pops whatever is next on the stack — the most recently pushed still-unvisited node from a few steps back. That's "backing up to the last fork," and it falls straight out of the stack with no separate backtracking logic required.</li>
+        <li data-step="8">Stop when the stack is empty. Every node reachable from <code>start</code> has now been visited.</li>
       </ol>
     </div>
     <div class="i-uz">
       <h2>Qanday Ishlaydi</h2>
       <ol>
-        <li>Bo'sh stack yarating va <code>start</code> node'ni unga qo'shing. Bo'sh <code>visited</code> to'plamini yarating — BFS'dan farqli o'laroq, hali hech narsa visited deb belgilanmagan.</li>
-        <li>Stack bo'sh emas ekan, stack'ning <strong>tepasidan</strong> node'ni oling (navbat oldidan emas — aynan shu narsa breadth-first emas, depth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
-        <li>Agar <code>node</code> allaqachon <code>visited</code>da bo'lsa, uni o'tkazib yuboring va 2-qadamga qayting — u hali hech qachon ko'rilmasdan turib bir necha marta stack'ga qo'shilgan, uni ikki marta ko'rishning hojati yo'q.</li>
-        <li>Aks holda, <code>node</code>ni aynan hozir, stack'dan olingan paytda (qo'shilgan paytda emas) visited deb belgilang. Bu — "bog'lanish" lahzasi: <code>node</code> rasman ko'rilgan hisoblanadi.</li>
-        <li><code>node</code>ning har bir qo'shnisiga qarang va hali <code>visited</code>da <strong>bo'lmagan</strong> har birini stack'ning tepasiga qo'shing.</li>
-        <li>Stack last-in-first-out bo'lgani uchun, eng so'nggi qo'shilgan qo'shni keyin ko'riladi — undan oldin qo'shilgan har qanday qo'shnidan oldin. Aynan shu narsa DFS'ni bitta yo'lga bog'lanib, uni tekis tarqalish o'rniga iloji boricha chuqurroq kuzatishga undaydi.</li>
-        <li>Joriy node'ning barcha qo'shnilari allaqachon ko'rilgan bo'lsa (boshi berk ko'cha), loop shunchaki stack'dagi keyingi narsani oladi — bu bir necha qadam oldin qo'shilgan, hali ko'rilmagan eng so'nggi node. Bu — "oxirgi ayrilishga qaytish", va u qo'shimcha backtracking logikasisiz, to'g'ridan-to'g'ri stack'dan kelib chiqadi.</li>
-        <li>Stack bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan.</li>
+        <li data-step="1">Bo'sh stack yarating va <code>start</code> node'ni unga qo'shing. Bo'sh <code>visited</code> to'plamini yarating — BFS'dan farqli o'laroq, hali hech narsa visited deb belgilanmagan.</li>
+        <li data-step="2">Stack bo'sh emas ekan, stack'ning <strong>tepasidan</strong> node'ni oling (navbat oldidan emas — aynan shu narsa breadth-first emas, depth-first bo'lishini ta'minlaydi) va uni <code>node</code> deb ataymiz.</li>
+        <li data-step="3">Agar <code>node</code> allaqachon <code>visited</code>da bo'lsa, uni o'tkazib yuboring va 2-qadamga qayting — u hali hech qachon ko'rilmasdan turib bir necha marta stack'ga qo'shilgan, uni ikki marta ko'rishning hojati yo'q.</li>
+        <li data-step="4">Aks holda, <code>node</code>ni aynan hozir, stack'dan olingan paytda (qo'shilgan paytda emas) visited deb belgilang. Bu — "bog'lanish" lahzasi: <code>node</code> rasman ko'rilgan hisoblanadi.</li>
+        <li data-step="5"><code>node</code>ning har bir qo'shnisiga qarang va hali <code>visited</code>da <strong>bo'lmagan</strong> har birini stack'ning tepasiga qo'shing.</li>
+        <li data-step="6">Stack last-in-first-out bo'lgani uchun, eng so'nggi qo'shilgan qo'shni keyin ko'riladi — undan oldin qo'shilgan har qanday qo'shnidan oldin. Aynan shu narsa DFS'ni bitta yo'lga bog'lanib, uni tekis tarqalish o'rniga iloji boricha chuqurroq kuzatishga undaydi.</li>
+        <li data-step="7">Joriy node'ning barcha qo'shnilari allaqachon ko'rilgan bo'lsa (boshi berk ko'cha), loop shunchaki stack'dagi keyingi narsani oladi — bu bir necha qadam oldin qo'shilgan, hali ko'rilmagan eng so'nggi node. Bu — "oxirgi ayrilishga qaytish", va u qo'shimcha backtracking logikasisiz, to'g'ridan-to'g'ri stack'dan kelib chiqadi.</li>
+        <li data-step="8">Stack bo'shaganda to'xtang. <code>start</code>dan yetib boriladigan har bir node endi ko'rilgan.</li>
       </ol>
     </div>
   </section>
@@ -274,5 +277,6 @@
 </div>
 
 <script src="../explain.js" defer></script>
+<script src="../viz-dfs.js" defer></script>
 </body>
 </html>
