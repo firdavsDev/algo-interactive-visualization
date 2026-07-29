@@ -24,6 +24,7 @@ Don't invent build or test scripts that don't exist.
 `app.js` and `explain.js` each independently read/write the same keys — keep them in sync when changing this:
 - `afg-lang`: `"en"` / `"uz"` (default `en`)
 - `afg-theme`: `"dark"` / `"light"` (default light). Applied pre-paint by an identical inline `<head>` script on every page (before the stylesheet links) — keep that snippet in sync too.
+- `afg-progress`: JSON object `{ "<algo-slug>": true }`. Written by `explain.js` on each visited `algos/*.html` (path-guarded — it must not record on other pages loading explain.js), read by `app.js` to show "studied" badges on the index. Parse defensively: corrupt values fall back to `{}`.
 
 Both wrap every read/write in try/catch (localStorage can be unavailable). Preserve this pattern in any new code touching these keys.
 

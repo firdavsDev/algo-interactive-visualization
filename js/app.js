@@ -20,6 +20,7 @@
   /* ---------- persistence: shared afg-lang/afg-theme contract with explain.js ---------- */
   const LANG_KEY = "afg-lang";
   const THEME_KEY = "afg-theme";
+  const PROGRESS_KEY = "afg-progress";
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
     catch (e) { return null; }
@@ -264,6 +265,43 @@
       });
     }, { threshold: 0.2, rootMargin: '-10% 0px' });
     io.observe(grid);
+  })();
+
+  /* ============================================================
+     TOC — "studied" badges + progress count from afg-progress
+     (written by explain.js on each visited explanation page).
+     ============================================================ */
+  (function tocProgress(){
+    const grid = document.querySelector('.toc-grid');
+    if (!grid) return;
+    let progress;
+    try { progress = JSON.parse(readStorage(PROGRESS_KEY)) || {}; }
+    catch (e) { progress = {}; }
+    if (typeof progress !== 'object' || progress === null || Array.isArray(progress)) progress = {};
+
+    const badges = [];
+    let studied = 0;
+    grid.querySelectorAll('.toc-card').forEach(card => {
+      const link = card.querySelector('.toc-learn-more');
+      const num = card.querySelector('.toc-num');
+      const m = link && (link.getAttribute('href') || '').match(/algos\/([\w-]+)\.html$/);
+      if (!m || !num || !progress[m[1]]) return;
+      studied++;
+      const badge = document.createElement('span');
+      badge.className = 'toc-badge';
+      num.insertAdjacentElement('afterend', badge);
+      badges.push(badge);
+    });
+
+    const elProgress = document.getElementById('toc-progress');
+    function refresh(){
+      badges.forEach(b => { b.textContent = t('badgeStudied'); });
+      if (!elProgress) return;
+      elProgress.hidden = studied === 0;
+      if (studied > 0) elProgress.textContent = t('studiedOf').replace('{n}', studied);
+    }
+    refresh();
+    langRefreshCallbacks.push(refresh);
   })();
 
   /* ============================================================

@@ -174,6 +174,13 @@
   }
   .toc-card h3{ font-size:20px; margin-top:8px; }
   .toc-card p{ margin:8px 0 0; font-size:14px; color:var(--ink-soft); }
+  .toc-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.06em;
+    color:var(--mustard); border:1px solid var(--mustard); padding:1px 6px;
+    margin-left:10px; display:inline-block; vertical-align:2px;
+  }
+  .toc-head-meta{ display:inline-flex; align-items:baseline; gap:8px; }
+  #toc-progress{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--mustard); }
   .toc-learn-more{
     display:inline-flex; align-items:center; margin-top:14px;
     font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.03em;

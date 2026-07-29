@@ -3,6 +3,7 @@
 
   var LANG_KEY = 'afg-lang';
   var THEME_KEY = 'afg-theme';
+  var PROGRESS_KEY = 'afg-progress';
 
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
@@ -71,6 +72,20 @@
         playClick();
       });
       refreshThemeBtn();
+    }
+
+    /* ---------- progress: mark this algo studied (index page reads afg-progress).
+       Path guard matters: this script also loads on non-algo pages (e.g. cheatsheet.html). ---------- */
+    var slugMatch = location.pathname.match(/\/algos\/([\w-]+)\.html$/);
+    if (slugMatch) {
+      var progress;
+      try { progress = JSON.parse(readStorage(PROGRESS_KEY)) || {}; }
+      catch (e) { progress = {}; }
+      if (typeof progress !== 'object' || progress === null || Array.isArray(progress)) progress = {};
+      if (!progress[slugMatch[1]]) {
+        progress[slugMatch[1]] = true;
+        writeStorage(PROGRESS_KEY, JSON.stringify(progress));
+      }
     }
 
     /* ---------- quiz reveal ---------- */
