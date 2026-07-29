@@ -2,6 +2,7 @@
   'use strict';
 
   var LANG_KEY = 'afg-lang';
+  var THEME_KEY = 'afg-theme';
 
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
@@ -53,6 +54,23 @@
         playClick();
       });
       refreshLangBtn();
+    }
+
+    /* ---------- theme (afg-theme; the inline head script applied the stored value pre-paint) ---------- */
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      var refreshThemeBtn = function(){
+        themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾';
+      };
+      themeBtn.addEventListener('click', function(){
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (dark) document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'dark');
+        writeStorage(THEME_KEY, dark ? 'light' : 'dark');
+        refreshThemeBtn();
+        playClick();
+      });
+      refreshThemeBtn();
     }
 
     /* ---------- quiz reveal ---------- */

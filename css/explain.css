@@ -101,9 +101,9 @@ body.lang-uz .i-en{ display:none !important; }
 pre.code{
   margin:20px 0 0;
   padding:16px 18px;
-  background:#26443A;
+  background:var(--code-bg);
   border:1px solid var(--ink);
-  color:#CBD9CF;
+  color:var(--code-text);
   font-family:'JetBrains Mono', monospace;
   font-size:12.5px;
   line-height:1.9;

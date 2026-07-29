@@ -17,8 +17,9 @@
     });
   }
 
-  /* ---------- persistence: shared afg-lang contract with explain.js ---------- */
+  /* ---------- persistence: shared afg-lang/afg-theme contract with explain.js ---------- */
   const LANG_KEY = "afg-lang";
+  const THEME_KEY = "afg-theme";
   function readStorage(key){
     try { return window.localStorage.getItem(key); }
     catch (e) { return null; }
@@ -27,6 +28,18 @@
     try { window.localStorage.setItem(key, value); }
     catch (e) { /* localStorage unavailable (private mode, disabled, etc) — state just won't persist */ }
   }
+
+  /* ---------- theme-aware canvas colors (canvas fillStyle can't resolve var()) ---------- */
+  let themeRGBCache = null;
+  function themeRGB(name, fallback){
+    if (!themeRGBCache) themeRGBCache = {};
+    if (!themeRGBCache[name]) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      themeRGBCache[name] = v || fallback;
+    }
+    return themeRGBCache[name];
+  }
+  function invalidateThemeRGB(){ themeRGBCache = null; }
 
   /* ---------- i18n: EN default, UZ toggle (unless afg-lang says otherwise). Tech/code vocabulary stays English in both. ---------- */
   let currentLang = readStorage(LANG_KEY) === 'uz' ? 'uz' : 'en';
@@ -97,6 +110,21 @@
   })();
   applyStaticTranslations();
 
+  (function wireThemeToggle(){
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function refresh(){ btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; }
+    btn.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      if (dark) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = 'dark';
+      writeStorage(THEME_KEY, dark ? 'light' : 'dark');
+      invalidateThemeRGB();
+      refresh();
+    });
+    refresh();
+  })();
+
   /* ============================================================
      HERO — mouse-tracking 0/1 field (palette-matched "algo rain")
      Confined to the hero, drawn in ink/mustard so it belongs to the
@@ -115,7 +143,7 @@
     let glyphs = [];            // one glyph per grid cell
     let mouse = { x: -9999, y: -9999, active: false };
 
-    function inkRGB(){ return '31,61,46'; }   // matches --ink
+    function inkRGB(){ return themeRGB('--ink-rgb', '31,61,46'); }
 
     function build(){
       const rect = hero.getBoundingClientRect();
@@ -166,8 +194,8 @@
           if (dist < R){
             const t = 1 - dist / R;            // 0..1, strongest at cursor
             alpha = g.base + t * 0.55;
-            // near the cursor, warm toward mustard (matches --mustard 201,154,46)
-            if (t > 0.45) color = '201,154,46';
+            // near the cursor, warm toward mustard
+            if (t > 0.45) color = themeRGB('--mustard-rgb', '201,154,46');
           }
         }
         ctx.fillStyle = `rgba(${color},${alpha.toFixed(3)})`;
@@ -412,7 +440,7 @@
         const y = 200 - h;
         let fill = 'var(--paper-dark)';
         let stroke = 'var(--ink)';
-        if (idx >= sortedFrom) fill = '#DCE7DA';
+        if (idx >= sortedFrom) fill = 'var(--viz-done)';
         if (state.type === 'compare' || state.type === 'swap'){
           if (idx === state.i || idx === state.j) fill = state.type === 'swap' ? 'var(--rust)' : 'var(--mustard)';
         }
@@ -569,8 +597,8 @@
         const x = padX + idx*gap + (gap-barW)/2;
         let fill = 'var(--paper-dark)';
         let inRange = state && idx >= state.lo && idx <= state.hi;
-        if (state && !state.exhausted && !inRange) fill = '#F1EADA';
-        if (state && idx === state.mid) fill = state.found ? '#8FBF9F' : 'var(--mustard)';
+        if (state && !state.exhausted && !inRange) fill = 'var(--viz-dim)';
+        if (state && idx === state.mid) fill = state.found ? 'var(--viz-found)' : 'var(--mustard)';
         const rect = el('rect', {x, y:70, width:barW, height:40, fill, stroke:'var(--ink)', 'stroke-width':1});
         svg.appendChild(rect);
         const label = el('text', {x:x+barW/2, y:95, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'13'});
@@ -737,9 +765,9 @@
       Object.keys(nodes).forEach(k => {
         const {x,y} = nodes[k];
         let fill = 'var(--paper-dark)';
-        if (state.visited.has(k)) fill = '#DCE7DA';
+        if (state.visited.has(k)) fill = 'var(--viz-done)';
         if (state.current === k) fill = 'var(--mustard)';
-        if (k === start) fill = state.current===k ? 'var(--mustard)' : '#EAD9A8';
+        if (k === start) fill = state.current===k ? 'var(--mustard)' : 'var(--viz-start)';
         const c = el('circle', {cx:x, cy:y, r:22, fill, stroke:'var(--ink)', 'stroke-width':1.4});
         svg.appendChild(c);
         const t = el('text', {x, y:y+5, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'14'});
@@ -893,9 +921,9 @@
       Object.keys(nodes).forEach(k => {
         const {x,y} = nodes[k];
         let fill = 'var(--paper-dark)';
-        if (state.visited.has(k)) fill = '#DCE7DA';
+        if (state.visited.has(k)) fill = 'var(--viz-done)';
         if (state.current === k) fill = 'var(--mustard)';
-        if (k === start && state.current !== k && !state.visited.has(k)) fill = '#EAD9A8';
+        if (k === start && state.current !== k && !state.visited.has(k)) fill = 'var(--viz-start)';
         const c = el('circle', {cx:x, cy:y, r:22, fill, stroke:'var(--ink)', 'stroke-width':1.4});
         svg.appendChild(c);
         const t2 = el('text', {x, y:y+5, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'14'});
@@ -1023,8 +1051,8 @@
       arr.forEach((v, idx) => {
         const x = padX + idx*gap + (gap-barW)/2;
         let fill = 'var(--paper-dark)';
-        if (state && !state.exhausted && idx > state.l && idx < state.r) fill = '#F1EADA';
-        if (state && (idx === state.l || idx === state.r)) fill = state.found ? '#8FBF9F' : 'var(--mustard)';
+        if (state && !state.exhausted && idx > state.l && idx < state.r) fill = 'var(--viz-dim)';
+        if (state && (idx === state.l || idx === state.r)) fill = state.found ? 'var(--viz-found)' : 'var(--mustard)';
         svg.appendChild(el('rect', {x, y:70, width:barW, height:40, fill, stroke:'var(--ink)', 'stroke-width':1}));
         const label = el('text', {x:x+barW/2, y:95, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'13'});
         label.textContent = v;
@@ -1282,9 +1310,9 @@
         const k = +kStr;
         const {x,y} = nodePos[k];
         let fill = 'var(--paper-dark)';
-        if (state.slow === k && state.fast === k) fill = state.meet ? '#8FBF9F' : 'var(--mustard)';
+        if (state.slow === k && state.fast === k) fill = state.meet ? 'var(--viz-found)' : 'var(--mustard)';
         else if (state.slow === k) fill = 'var(--mustard)';
-        else if (state.fast === k) fill = '#E7C6B8';
+        else if (state.fast === k) fill = 'var(--viz-fast)';
         svg.appendChild(el('circle', {cx:x, cy:y, r:20, fill, stroke:'var(--ink)', 'stroke-width':1.4}));
         const t = el('text', {x, y:y+5, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'12'});
         t.textContent = k;
@@ -1409,7 +1437,7 @@
         const y = v >= 0 ? baseline-h : baseline;
         let fill = 'var(--paper-dark)';
         if (state.i === idx){
-          fill = state.phase === 'record' ? '#DCE7DA' : (state.foundCount > 0 ? '#8FBF9F' : 'var(--mustard)');
+          fill = state.phase === 'record' ? 'var(--viz-done)' : (state.foundCount > 0 ? 'var(--viz-found)' : 'var(--mustard)');
         }
         svg.appendChild(el('rect', {x, y, width:barW, height:Math.max(h,2), fill, stroke:'var(--ink)', 'stroke-width':1}));
         const label = el('text', {x:x+barW/2, y: v>=0 ? y-6 : y+h+14, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'12'});
@@ -1528,9 +1556,9 @@
       for (let i=1;i<=n;i++){
         const x = padX + (i-1)*gap + (gap-cellW)/2;
         let fill = 'var(--paper-dark)';
-        if (state.dp[i] != null) fill = '#DCE7DA';
+        if (state.dp[i] != null) fill = 'var(--viz-done)';
         if (state.i === i && state.phase !== 'done') fill = 'var(--mustard)';
-        if (state.i === i && state.phase === 'done') fill = '#8FBF9F';
+        if (state.i === i && state.phase === 'done') fill = 'var(--viz-found)';
         svg.appendChild(el('rect', {x, y:cellY, width:cellW, height:cellH, fill, stroke:'var(--ink)', 'stroke-width':1}));
         const val = el('text', {x:x+cellW/2, y:cellY+38, 'text-anchor':'middle', class:'bar-label mono', 'font-size':'16'});
         val.textContent = state.dp[i] != null ? state.dp[i] : '·';
