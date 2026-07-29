@@ -101,10 +101,10 @@
     cursor:pointer; display:flex; align-items:center; gap:7px; box-shadow:0 2px 8px rgba(var(--ink-rgb),0.18);
   }
   .sound-toggle:hover{ background:var(--ink); color:var(--plate); }
-  .theme-toggle{ right:104px; }
+  .theme-toggle{ right:104px; justify-content:center; }
   @media (max-width:600px){
     .sound-toggle{ top:auto; bottom:18px; right:18px; }
-    .theme-toggle{ right:104px; }
+    .theme-toggle{ right:18px; bottom:66px; }
   }
 
   .hero-plate{
