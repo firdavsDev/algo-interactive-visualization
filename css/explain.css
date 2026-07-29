@@ -159,3 +159,23 @@ pre.code code{ background:none; color:inherit; font-family:inherit; }
   .pn-nav a{ max-width:100%; }
   .pn-nav .pn-next{ margin-left:0; align-items:flex-start; text-align:left; }
 }
+
+/* ---------- cheat-sheet table (cheatsheet.html) ---------- */
+.cheat-table-wrap{ overflow-x:auto; background:var(--plate); border:1px solid var(--line-strong); }
+.cheat-table{ width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+.cheat-table th{
+  font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:500; text-align:left;
+  padding:12px 14px; border-bottom:1px solid var(--line-strong);
+}
+.cheat-table td{ padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+.cheat-table tbody tr:last-child td{ border-bottom:none; }
+.cheat-table tbody tr:hover{ background:var(--paper-dark); }
+.cheat-table td:nth-child(2), .cheat-table td:nth-child(3){
+  font-family:'JetBrains Mono', monospace; font-size:12.5px; white-space:nowrap; color:var(--ink-soft);
+}
+.cheat-table td a{
+  font-family:'Fraunces', serif; font-weight:600; font-size:15px;
+  color:var(--ink); text-decoration:none;
+}
+.cheat-table td a:hover{ color:var(--rust); }

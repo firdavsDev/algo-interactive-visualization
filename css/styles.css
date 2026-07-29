@@ -180,6 +180,11 @@
     margin-left:10px; display:inline-block; vertical-align:2px;
   }
   .toc-head-meta{ display:inline-flex; align-items:baseline; gap:8px; }
+  .toc-cheatsheet{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--rust);
+    text-decoration:none; margin-left:8px;
+  }
+  .toc-cheatsheet:hover{ text-decoration:underline; }
   #toc-progress{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--mustard); }
   .toc-learn-more{
     display:inline-flex; align-items:center; margin-top:14px;

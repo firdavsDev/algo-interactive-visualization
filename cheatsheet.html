@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet — The Algorithm Field Guide</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23EFE6D3'/><rect x='6' y='18' width='5' height='8' fill='%23B5442E'/><rect x='13.5' y='12' width='5' height='14' fill='%23C99A2E'/><rect x='21' y='6' width='5' height='20' fill='%231F3D2E'/></svg>">
+<script>try{if(localStorage.getItem('afg-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/explain.css">
+</head>
+<body class="lang-en">
+<button id="lang-toggle" class="sound-toggle lang-toggle" aria-label="Tilni almashtirish / Switch language">EN 🌐</button>
+<button id="theme-toggle" class="sound-toggle theme-toggle" aria-label="Tungi rejim / Toggle dark mode">☾</button>
+
+<div class="explain-wrap">
+
+  <header class="explain-header">
+    <div class="i-en">
+      <div class="explain-num">Field reference · all 09 specimens</div>
+      <h1>Cheat Sheet</h1>
+      <p class="explain-tagline">Every algorithm in the guide on one page: complexity at a glance and the one-line rule for when to reach for it.</p>
+      <a href="index.html" class="explain-back">← Back to the Field Guide</a>
+    </div>
+    <div class="i-uz">
+      <div class="explain-num">Dala ma'lumotnomasi · barcha 09 namuna</div>
+      <h1>Shpargalka</h1>
+      <p class="explain-tagline">Qo'llanmadagi barcha algoritmlar bitta sahifada: bir qarashda complexity va qachon qo'llash haqidagi bir qatorli qoida.</p>
+      <a href="index.html" class="explain-back">← Qo'llanmaga qaytish</a>
+    </div>
+  </header>
+
+  <section class="explain-section" id="cheatsheet">
+    <div class="i-en">
+      <div class="cheat-table-wrap">
+        <table class="cheat-table">
+          <thead>
+            <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Reach for it when…</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="algos/bubble-sort.html">Bubble Sort</a></td><td>O(n²)</td><td>O(1)</td><td>Teaching sorting, tiny arrays, or nearly-sorted data with early-exit — never large data.</td></tr>
+            <tr><td><a href="algos/binary-search.html">Binary Search</a></td><td>O(log n)</td><td>O(1)</td><td>Sorted data with O(1) random access; exact match or boundary questions.</td></tr>
+            <tr><td><a href="algos/bfs.html">Breadth-First Search</a></td><td>O(V + E)</td><td>O(V)</td><td>Shortest path in equal-cost graphs, level-order traversal, or grid spread problems.</td></tr>
+            <tr><td><a href="algos/two-pointers.html">Two Pointers</a></td><td>O(n)</td><td>O(1)</td><td>Sorted array, pair/triplet hitting a target sum — replaces an O(n²) nested loop.</td></tr>
+            <tr><td><a href="algos/sliding-window.html">Sliding Window</a></td><td>O(n)</td><td>O(1)</td><td>Aggregate (sum/max/count) over every fixed-length-k contiguous subarray or substring.</td></tr>
+            <tr><td><a href="algos/fast-slow-pointers.html">Fast &amp; Slow Pointers</a></td><td>O(n)</td><td>O(1)</td><td>Cycle detection or middle-of-list in a linked list with O(1) space.</td></tr>
+            <tr><td><a href="algos/prefix-sum.html">Prefix Sum + Hash Map</a></td><td>O(n)</td><td>O(n)</td><td>Counting/finding contiguous subarrays summing to a target, especially with negatives.</td></tr>
+            <tr><td><a href="algos/dfs.html">Depth-First Search</a></td><td>O(V + E)</td><td>O(V)</td><td>Exhaustive path search (backtracking), connected components, cycle detection, topological ordering.</td></tr>
+            <tr><td><a href="algos/dp-1d.html">1D Dynamic Programming</a></td><td>O(n)</td><td>O(n)</td><td>Answer for n follows from a few earlier positions; overlapping subproblems over one sequence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="i-uz">
+      <div class="cheat-table-wrap">
+        <table class="cheat-table">
+          <thead>
+            <tr><th>Algoritm</th><th>Time</th><th>Space</th><th>Qachon qo'llang…</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="algos/bubble-sort.html">Bubble Sort</a></td><td>O(n²)</td><td>O(1)</td><td>Saralashni o'rgatish, juda kichik array yoki deyarli saralangan ma'lumot — katta ma'lumotga emas.</td></tr>
+            <tr><td><a href="algos/binary-search.html">Binary Search</a></td><td>O(log n)</td><td>O(1)</td><td>Saralangan, O(1) random access'li ma'lumot; aniq moslik yoki boundary savollar.</td></tr>
+            <tr><td><a href="algos/bfs.html">Breadth-First Search</a></td><td>O(V + E)</td><td>O(V)</td><td>Bir xil narxli grafda eng qisqa yo'l, level-order traversal yoki grid tarqalish masalalari.</td></tr>
+            <tr><td><a href="algos/two-pointers.html">Two Pointers</a></td><td>O(n)</td><td>O(1)</td><td>Saralangan array, target yig'indiga teng juftlik/uchlik — O(n²) nested loop o'rniga.</td></tr>
+            <tr><td><a href="algos/sliding-window.html">Sliding Window</a></td><td>O(n)</td><td>O(1)</td><td>Belgilangan k uzunlikdagi har bir contiguous subarray bo'yicha agregat (sum/max/count).</td></tr>
+            <tr><td><a href="algos/fast-slow-pointers.html">Fast &amp; Slow Pointers</a></td><td>O(n)</td><td>O(1)</td><td>Linked list'da cycle aniqlash yoki o'rtani topish, O(1) xotira bilan.</td></tr>
+            <tr><td><a href="algos/prefix-sum.html">Prefix Sum + Hash Map</a></td><td>O(n)</td><td>O(n)</td><td>Target yig'indili contiguous subarray'larni sanash/topish, ayniqsa manfiy sonlar bilan.</td></tr>
+            <tr><td><a href="algos/dfs.html">Depth-First Search</a></td><td>O(V + E)</td><td>O(V)</td><td>To'liq yo'l qidiruvi (backtracking), bog'langan komponentlar, cycle aniqlash, topological sort.</td></tr>
+            <tr><td><a href="algos/dp-1d.html">1D Dynamic Programming</a></td><td>O(n)</td><td>O(n)</td><td>n uchun javob oldingi bir necha pozitsiyadan kelib chiqsa; overlapping subproblem'lar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="js/explain.js" defer></script>
+</body>
+</html>

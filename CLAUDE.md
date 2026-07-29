@@ -40,6 +40,10 @@ Adding/editing a specimen must follow the existing DOM shape exactly, since `app
 
 Fixed section order/IDs, don't reorder: `explain-header → #intuition → #how-it-works → #complexity → #mistakes → #when-to-use → #leetcode → #quiz → nav.pn-nav`. The `#leetcode` section ends in a Python solution with English-only code comments. `nav.pn-nav` is a non-wrapping 01→09 prev/next chain. Loads `../css/styles.css`, `../css/explain.css`, `../js/explain.js`, `../js/viz-common.js`, and its own `../js/viz/viz-<name>.js` — no `app.js`, no `translations.js`.
 
+## Other root pages
+
+`cheatsheet.html` is a root-level page that reuses the explain-page whole-block i18n mechanism (`.i-en`/`.i-uz` + `lang-en`/`lang-uz` body class) and loads `js/explain.js` standalone — explain.js only records `afg-progress` on `algos/*.html` paths, so this page never pollutes progress.
+
 ## Commits
 
 Strict Conventional Commits (`feat:`, `fix:`, `docs:`), lowercase type, imperative mood, one focused commit per unit of work (e.g. one commit per new explanation page).
