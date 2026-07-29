@@ -110,33 +110,6 @@
     });
   }
 
-  /* ---------- playback (single pass, replayable) ---------- */
-
-  function createPlayer(svgEl, frames, values){
-    var pendingTimeout = null;
-
-    function play(){
-      if (pendingTimeout !== null) {
-        clearTimeout(pendingTimeout);
-        pendingTimeout = null;
-      }
-      var index = 0;
-      function tick(){
-        renderFrame(svgEl, frames[index], values);
-        var hold = frames[index].holdMs;
-        index++;
-        if (index >= frames.length) {
-          pendingTimeout = null;
-          return;
-        }
-        pendingTimeout = setTimeout(tick, hold);
-      }
-      tick();
-    }
-
-    return { play: play };
-  }
-
   /* ---------- wiring ---------- */
 
   document.addEventListener('DOMContentLoaded', function(){
@@ -146,7 +119,7 @@
     var svgEl = document.getElementById('bs-intuition-svg');
     if (svgEl) {
       var frames = buildPrefixSumFrames(VALUES, K);
-      var player = createPlayer(svgEl, frames, VALUES);
+      var player = window.createVizPlayer(svgEl, frames, function(el, frame){ renderFrame(el, frame, VALUES); });
       player.play();
 
       var replayBtn = document.getElementById('bs-viz-replay');

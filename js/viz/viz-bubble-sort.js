@@ -130,33 +130,6 @@
     });
   }
 
-  /* ---------- playback (single pass, replayable) ---------- */
-
-  function createPlayer(svgEl, frames){
-    var pendingTimeout = null;
-
-    function play(){
-      if (pendingTimeout !== null) {
-        clearTimeout(pendingTimeout);
-        pendingTimeout = null;
-      }
-      var index = 0;
-      function tick(){
-        renderFrame(svgEl, frames[index]);
-        var hold = frames[index].holdMs;
-        index++;
-        if (index >= frames.length) {
-          pendingTimeout = null;
-          return;
-        }
-        pendingTimeout = setTimeout(tick, hold);
-      }
-      tick();
-    }
-
-    return { play: play };
-  }
-
   /* ---------- complexity staircase ---------- */
 
   function buildComplexityFrames(){
@@ -179,7 +152,7 @@
     if (!svgEl) return;
 
     var frames = buildBubbleSortFrames([5, 3, 8, 1, 7, 2, 6]);
-    var player = createPlayer(svgEl, frames);
+    var player = window.createVizPlayer(svgEl, frames, renderFrame);
     player.play();
 
     var replayBtn = document.getElementById('bs-viz-replay');
@@ -214,7 +187,7 @@
     var complexitySvg = document.getElementById('bs-complexity-svg');
     if (complexitySvg) {
       var complexityFrames = buildComplexityFrames();
-      var complexityPlayer = createPlayer(complexitySvg, complexityFrames);
+      var complexityPlayer = window.createVizPlayer(complexitySvg, complexityFrames, renderFrame);
       complexityPlayer.play();
 
       var complexityReplayBtn = document.getElementById('bs-complexity-replay');

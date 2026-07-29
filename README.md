@@ -28,13 +28,17 @@ An interactive, bilingual (English / Uzbek) field guide to nine common algorithm
 ## Project structure
 
 ```
-index.html       — page markup
-styles.css       — all styles
-translations.js  — I18N object with English and Uzbek strings
-app.js           — visualizations, i18n wiring, sound, all logic
-explain.css      — styles for the explanation pages
-explain.js       — shared chrome for explanation pages: language/mute persistence, quiz reveal
-algos/           — one explanation page per algorithm (e.g. bubble-sort.html, binary-search.html, dfs.html)
+index.html          — page markup
+css/
+  styles.css        — all styles for the main page
+  explain.css       — styles for the explanation pages
+js/
+  translations.js   — I18N object with English and Uzbek strings
+  app.js            — visualizations, i18n wiring, sound, all logic
+  explain.js        — shared chrome for explanation pages: language/mute persistence, quiz reveal
+  viz-common.js     — shared animation player for explanation-page figures
+  viz/              — one figure-animation script per explanation page (viz-bubble-sort.js, …)
+algos/              — one explanation page per algorithm (e.g. bubble-sort.html, binary-search.html, dfs.html)
 ```
 
 `translations.js` must load before `app.js` (it defines the global `I18N` object). Language choice (`afg-lang`) is stored in `localStorage` and shared between `app.js` and `explain.js`, so a preference set on one page carries over to every other page.

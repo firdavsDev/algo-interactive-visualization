@@ -37,7 +37,7 @@ Adding/editing a specimen must follow the existing DOM shape exactly, since `app
 
 ## Explain pages (algos/*.html)
 
-Fixed section order/IDs, don't reorder: `explain-header → #intuition → #how-it-works → #complexity → #mistakes → #when-to-use → #leetcode → #quiz → nav.pn-nav`. The `#leetcode` section ends in a Python solution with English-only code comments. `nav.pn-nav` is a non-wrapping 01→09 prev/next chain. Loads `../styles.css`, `../explain.css`, `../explain.js` — no `app.js`, no `translations.js`.
+Fixed section order/IDs, don't reorder: `explain-header → #intuition → #how-it-works → #complexity → #mistakes → #when-to-use → #leetcode → #quiz → nav.pn-nav`. The `#leetcode` section ends in a Python solution with English-only code comments. `nav.pn-nav` is a non-wrapping 01→09 prev/next chain. Loads `../css/styles.css`, `../css/explain.css`, `../js/explain.js`, `../js/viz-common.js`, and its own `../js/viz/viz-<name>.js` — no `app.js`, no `translations.js`.
 
 ## Commits
 
