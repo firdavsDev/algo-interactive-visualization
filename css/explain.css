@@ -179,3 +179,19 @@ pre.code code{ background:none; color:inherit; font-family:inherit; }
   color:var(--ink); text-decoration:none;
 }
 .cheat-table td a:hover{ color:var(--rust); }
+
+/* ---------- print: black-on-white handout, chrome hidden, answers revealed.
+   Kept last in the file with explicit colors so it also overrides dark mode. ---------- */
+@media print{
+  .sound-toggle, .viz-plate, .viz-replay, .pn-nav, .explain-back{ display:none !important; }
+  .quiz-a[hidden]{ display:block !important; }
+  html, body{ background:#fff !important; background-image:none !important; color:#111 !important; }
+  .explain-wrap, .explain-section, .quiz-item, .quiz-q, .quiz-a, .cheat-table-wrap{
+    background:#fff !important; color:#111 !important; border-color:#999 !important;
+  }
+  h1, h2, h3, .explain-num, .explain-tagline, .quiz-q::before, .cheat-table th, .cheat-table td,
+  .cheat-table td a{ color:#111 !important; }
+  pre.code{ background:#fff !important; color:#111 !important; border:1px solid #999 !important; }
+  .explain-section, .quiz-item, pre.code, .cheat-table tr{ break-inside:avoid; }
+  a{ color:#111 !important; }
+}
