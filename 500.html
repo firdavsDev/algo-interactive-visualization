@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>500 · Expedition Trouble — The Algorithm Field Guide</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23EFE6D3'/><rect x='6' y='18' width='5' height='8' fill='%23B5442E'/><rect x='13.5' y='12' width='5' height='14' fill='%23C99A2E'/><rect x='21' y='6' width='5' height='20' fill='%231F3D2E'/></svg>">
+<script>try{if(localStorage.getItem('afg-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Spectral:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Decorative only: static hosting (GitHub Pages) never serves a custom 500 page automatically.
+     Kept self-contained (like 404.html) for completeness and possible future hosting. -->
+<style>
+  :root{
+    --paper:#EFE6D3; --plate:#FBF8F1; --ink:#1F3D2E; --ink-soft:#3C5A47;
+    --ink-faint:#8A9A8E; --rust:#B5442E; --mustard:#C99A2E; --line:#C9BC9C;
+    --ink-rgb:31,61,46;
+  }
+  html[data-theme="dark"]{
+    --paper:#141F19; --plate:#0F1813; --ink:#D8E4D8; --ink-soft:#A8BCA9;
+    --ink-faint:#6B7F70; --rust:#E06A4E; --mustard:#E0B14A; --line:#2E4034;
+    --ink-rgb:216,228,216;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:var(--paper); color:var(--ink);
+    font-family:'Spectral',serif; font-size:17px; line-height:1.6;
+    background-image:radial-gradient(circle at 1px 1px, rgba(var(--ink-rgb),0.06) 1px, transparent 0);
+    background-size:22px 22px; padding:28px;
+  }
+  .card{ max-width:520px; background:var(--plate); border:1px solid var(--ink); padding:44px 40px; }
+  .num{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--rust); margin-bottom:16px;
+  }
+  h1{ font-family:'Fraunces',serif; font-weight:600; font-size:34px; margin:0 0 14px; letter-spacing:-0.01em; }
+  p{ margin:0 0 24px; color:var(--ink-soft); }
+  a.home{
+    font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.03em;
+    padding:12px 18px; border:1px solid var(--ink); color:var(--ink);
+    text-decoration:none; display:inline-block; transition:background .15s ease, color .15s ease;
+  }
+  a.home:hover{ background:var(--ink); color:var(--plate); }
+  body:not(.lang-uz) .i-uz{ display:none; }
+  body.lang-uz .i-en{ display:none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="i-en">
+    <div class="num">Field report · error 500</div>
+    <h1>The expedition hit trouble.</h1>
+    <p>Something went wrong on our side of the trail. Give it a moment, then try again — the specimens aren't going anywhere.</p>
+    <a class="home" href="/">← Back to the Field Guide</a>
+  </div>
+  <div class="i-uz">
+    <div class="num">Dala hisoboti · 500 xato</div>
+    <h1>Ekspeditsiyada muammo yuz berdi.</h1>
+    <p>Yo'lning bizning tomonimizda nimadir xato ketdi. Biroz kuting va qayta urinib ko'ring — namunalar hech qayerga ketmaydi.</p>
+    <a class="home" href="/">← Qo'llanmaga qaytish</a>
+  </div>
+</div>
+<script>
+  try{ if(localStorage.getItem('afg-lang')==='uz') document.body.classList.add('lang-uz'); }catch(e){}
+  /* Project-page deployment root differs from local dev root (see README live-demo URL). */
+  if (location.hostname.endsWith('github.io')) {
+    document.querySelectorAll('a.home').forEach(function(a){ a.href = '/algo-interactive-visualization/'; });
+  }
+</script>
+</body>
+</html>

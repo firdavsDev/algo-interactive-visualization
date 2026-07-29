@@ -44,6 +44,8 @@ Fixed section order/IDs, don't reorder: `explain-header → #intuition → #how-
 
 `cheatsheet.html` is a root-level page that reuses the explain-page whole-block i18n mechanism (`.i-en`/`.i-uz` + `lang-en`/`lang-uz` body class) and loads `js/explain.js` standalone — explain.js only records `afg-progress` on `algos/*.html` paths, so this page never pollutes progress.
 
+`404.html` and `500.html` are fully self-contained (inline styles/scripts, no shared css/js) because GitHub Pages serves 404.html at arbitrary URL depths where relative paths break; their home links default to `/` (local dev) and an inline script rewrites them to the project-page root `/algo-interactive-visualization/` on `*.github.io`. 500.html is decorative only — static hosting never serves it automatically.
+
 ## Commits
 
 Strict Conventional Commits (`feat:`, `fix:`, `docs:`), lowercase type, imperative mood, one focused commit per unit of work (e.g. one commit per new explanation page).
